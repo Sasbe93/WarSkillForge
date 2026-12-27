@@ -16,7 +16,7 @@ import sys, os, re, glob
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
-LEVELMAP = re.compile(r'\blevel[- ](?:based|map|areas?)\b|\blevel\s*\d+', re.I)
+LEVELMAP = re.compile(r'\blevel[- _](?:based|map|areas?)(?![a-z])|\blevel\s*\d+', re.I)
 
 
 def read_map_script(path):
