@@ -14,7 +14,7 @@ from w3common import open_map
 from check_ability_balance import objs_lv
 ORD={'Ahea':'healon','Ainf':'innerfireon','Aslo':'slowon','Acrs':'curseon','Afae':'faeriefireon','Afa2':'faeriefireon',
      'Arai':'raisedeadon','Ablo':'bloodluston','Aweb':'webon','Aadm':'autodispelon','Adis':'autodispelon','Apsh':'phaseshifton',
-     'Acpf':'flamingarrows','Aspo':'spiritofvengeance','Arpb':'replenishon','Arpm':'replenishon','Afrb':'flamingattack','Afla':'flamingarrows','Acs7':'carrionscarabson','Arej':''}
+     'Acpf':'flamingarrows','Arpb':'replenishon','Arpm':'replenishon','Afrb':'flamingattack','Afla':'flamingarrows','Acs7':'carrionscarabson','Arej':''}
 STOCK={'hmpr':'Ahea,Ainf','hsor':'Aslo','uban':'Acrs','edot':'Afae','unec':'Arai','oshm':'Ablo','ucry':'Aweb','edry':'Aadm','hspt':'Adis','ofad':'','nfrs':'','nfrb':''}
 def check(f):
     m,names=open_map(f); j=m.read('war3map.j').decode('utf8','replace') if 'war3map.j' in names else ''

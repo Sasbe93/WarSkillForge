@@ -16,7 +16,8 @@ import re, sys, struct, io, os, json
 sys.path.insert(0, 'tools/lib/wc3')
 from mpqread import MPQ
 PASSIVE_BASES = {'Acar', 'AUau', 'AHad', 'AEar', 'AUav', 'ACbh', 'AHbh', 'AEev', 'AHab', 'AOac', 'AOcr', 'AUts', 'AEah', 'AOae',
-                 'ACev', 'ACcr', 'ACac', 'ACat', 'ACav', 'ACba', 'ACes', 'ACds', 'AUcb', 'Apiv', 'ACdv', 'AOre'}
+                 'ACev', 'ACcr', 'ACac', 'ACat', 'ACav', 'ACba', 'ACes', 'ACds', 'AUcb', 'Apiv', 'ACdv', 'AOre',
+                 'Aspo', 'Atru', 'Apo2'}  # Aspo/Apo2 slow poison and Atru true shot aura are passive
 
 
 def parse_w3a(b):
