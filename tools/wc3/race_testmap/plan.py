@@ -103,9 +103,9 @@ def worker_return_tests(U,A):
         har=[ab for ab in abils(w) if base(ab) in CW.HARVEST]
         if not har: continue
         res=set(CW.HARVEST[base(har[0])])
-        halls=[h for h in str(first(md,'ubui') or '').split(',') if h and (accepts(h) or accepts(U[h][0] if h in U else h))]
+        halls=[h for h in str(first(md,'ubui') or '').split(',') if h and accepts(h)]   # worker_return_custom_accepts: only what the building itself accepts (custom uabi), never its stock base
         for h in halls:
-            want=accepts(U[h][0] if h in U else h)|accepts(h)
+            want=accepts(h)   # worker_return_custom_accepts: the stock base's return abilities do not count
             hn=str(first(U[h][1],'unam') if h in U else h); wn=str(first(md,'unam') or w)
             for r,p1,met in (('gold',1,'GOLD'),('lumber',2,'LUMBER')):
                 if r not in res or r not in want: continue
