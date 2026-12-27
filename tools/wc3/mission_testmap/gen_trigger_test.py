@@ -552,7 +552,7 @@ function TT_HeroRevive takes nothing returns nothing
         if IsUnitType(u, UNIT_TYPE_HERO) and TT_UnitAlive(u) then
             call GroupAddUnit(h, u)
         endif
-        if IsUnitType(u, UNIT_TYPE_STRUCTURE) and TT_UnitAlive(u) and GetUnitAbilityLevel(u, 'Arev') > 0 then
+        if IsUnitType(u, UNIT_TYPE_STRUCTURE) and TT_UnitAlive(u) and TT_IsReviveAltar(u) then
             set alt = u
         endif
     endloop
@@ -584,7 +584,7 @@ function TT_HeroRevive takes nothing returns nothing
             call TT_HeroTrainLock(alt)
         endif
         if alt == null then
-            call TT_Res(2, "hero revive :: no altar of the player (no building with Arev) - revived by script")
+            call TT_Res(2, "hero revive :: no altar of the player (no building with Arev or urev) - revived by script")
         else
             call SetPlayerState(gTTOwner, PLAYER_STATE_RESOURCE_GOLD, GetPlayerState(gTTOwner, PLAYER_STATE_RESOURCE_GOLD) + 5000)
             call SetPlayerState(gTTOwner, PLAYER_STATE_RESOURCE_LUMBER, GetPlayerState(gTTOwner, PLAYER_STATE_RESOURCE_LUMBER) + 5000)
@@ -1592,6 +1592,9 @@ function TT_Report takes nothing returns nothing
     else
         call TT_Res(3, "voiced lines: " + I2S(gTTUnvoiced) + " unvoiced, " + I2S(gTTSilent) + " without sound length, of " + I2S(gTTLines))
     endif
+    // timers: expire one-shot mission timers still running, give their callbacks a moment, then report
+    call TT_FastForward()
+    call TriggerSleepAction(0.10)
     // timers
     call TT_Log("fast-forward: " + I2S(gTTFF) + " mission timer(s) expired early instead of waited for (no test step waits more than " + I2S(R2I(TT_STEPMAX)) + " s)")
     if gTTSleepInTimer == 0 then
@@ -2067,9 +2070,96 @@ def estimate_drive_steps(drive_src):
     branches = len(re.findall(r'\b(?:if|elseif)\b', drive_src))
     return min(128, max(32, (max(nums) + 16 if nums else 0), branches * 2 + 8))
 
+def revive_altar_types(UU):
+    """Unit type ids that revive heroes through the 'Revives Heroes' flag (w3u urev / stock profile Revive=1).
+    urev is object data, not an ability, so JASS cannot query it: the harness checks these type ids instead."""
+    try:
+        import check_hero_revive as CH
+        SR = set(CH.stock_revive())
+    except Exception:
+        SR = {'halt', 'oalt', 'ualt', 'eate'}
+    ids = set(SR)
+    for uid, (base, mods) in (UU or {}).items():
+        urev = (mods or {}).get('urev')
+        if isinstance(urev, dict) and urev: urev = list(urev.values())[-1]
+        if urev is None:
+            if base in SR: ids.add(uid)
+        elif str(urev).strip() in ('1', '1.0', 'True', 'true'):
+            ids.add(uid)
+        else:
+            ids.discard(uid)
+    return sorted(i for i in ids if re.fullmatch(r'\w{4}', i))
+
+def altar_lib(A):
+    lines = ["// altar = building with the revive ability Arev, or a type that revives heroes via the urev flag (resolved from object data)",
+             "function TT_IsReviveAltar takes unit u returns boolean", "    local integer id = GetUnitTypeId(u)",
+             "    if GetUnitAbilityLevel(u, 'Arev') > 0 then", "        return true", "    endif"]
+    for t in A.get('altar_types', ['halt', 'oalt', 'ualt', 'eate']):
+        lines += ["    if id == '%s' then" % t, "        return true", "    endif"]
+    return lines + ["    return false", "endfunction"]
+
+def execfunc_threads(J):
+    """Rewrite mission call ExecuteFunc("X") into TT_EF_X(), which runs X as the action of a trigger via
+    TriggerExecute. The called code then runs in its own thread (GetTriggeringTrigger() != null there), so a wait inside
+    it is not a wait on the caller's thread and is not reported as a sleep inside a timer callback. A global flag could
+    not do this: it would leak into other threads while the called thread sleeps.
+    JASS/pjass need every function declared before use, and ExecuteFunc exists exactly to call functions defined later,
+    so the call site uses a native (TriggerExecute on a global trigger gTT_EFT_X). The action functions sit before the
+    first mission function and reach X by name through ExecuteFunc, which keeps the new trigger thread. The triggers are
+    created at the very start of main, before the initialization triggers run. Each target gets its own trigger, so
+    nested calls do not share state. Only calls naming an existing 'takes nothing returns nothing' function are rewritten."""
+    fns = {m.group(1) for m in re.finditer(r'^function\s+(\w+)\s+takes\s+nothing\s+returns\s+nothing\s*$', J, re.M)}
+    used = []
+    def sub(m):
+        n = m.group(1)
+        if n not in fns or n.startswith('TT_'): return m.group(0)
+        if n not in used: used.append(n)
+        return 'call TT_EF_' + n + '()'
+    J2 = re.sub(r'\bcall\s+ExecuteFunc\s*\(\s*"(\w+)"\s*\)', sub, J)
+    if not used: return J
+    acts = ''.join('function TT_EF_%s_Act takes nothing returns nothing\n    call ExecuteFunc("%s")\nendfunction\n' % (n, n) for n in used)
+    first = re.search(r'^function\s', J2, re.M)
+    # no function at all: nothing to place the actions before, leave the script alone
+    if not first:
+        print('NOTE ExecuteFunc rewrite skipped: script has no function')
+        return J
+    J2 = J2[:first.start()] + acts + J2[first.start():]
+    gm = re.search(r'^endglobals\s*$', J2, re.M)
+    gl = ''.join('    trigger gTT_EFT_%s = null\n' % n for n in used)
+    if gm:
+        J2 = J2[:gm.start()] + gl + J2[gm.start():]
+    else:
+        J2 = 'globals\n' + gl + 'endglobals\n' + J2
+    setup = ''.join('    set gTT_EFT_%s = CreateTrigger()\n    call TriggerAddAction(gTT_EFT_%s, function TT_EF_%s_Act)\n' % (n, n, n) for n in used)
+    mm = re.search(r'^function main takes nothing returns nothing\n', J2, re.M)
+    if mm:
+        pos = mm.end()
+        while True:   # locals must stay first in main
+            lm = re.match(r'[ \t]*local\s[^\n]*\n', J2[pos:])
+            if not lm: break
+            pos += lm.end()
+        J2 = J2[:pos] + setup + J2[pos:]
+        for n in used:
+            J2 = J2.replace('call TT_EF_%s()' % n, 'call TriggerExecute(gTT_EFT_%s)' % n)
+        return J2
+    # No main (e.g. a Lua-root or library-style script): create each trigger lazily at its first call instead.
+    print('NOTE ExecuteFunc rewrite: no function main found, triggers are created lazily at the call sites')
+    for n in used:
+        lazy = ('if gTT_EFT_%s == null then\n'
+                '        set gTT_EFT_%s = CreateTrigger()\n'
+                '        call TriggerAddAction(gTT_EFT_%s, function TT_EF_%s_Act)\n'
+                '    endif\n'
+                '    call TriggerExecute(gTT_EFT_%s)') % (n, n, n, n, n)
+        J2 = J2.replace('call TT_EF_%s()' % n, lazy)
+    return J2
+
 def build_script(J, A, variant, title, logdir, scale, holdmax=30, tscale=0.25, w1=0.5, w2=1.5, diff=1, fullvis=False, drivesteps=0):
     J = J.replace('\r\n', '\n')
     assert 'TT_Start' not in J, 'map is already a trigger test variant'
+    # Give mission ExecuteFunc calls their own trigger thread (TriggerExecute). Community tests confirm that
+    # ExecuteFunc itself starts a new thread in which TriggerSleepAction works; the trigger action keeps calling
+    # the target through ExecuteFunc, so the called code still runs in a thread of its own.
+    J = execfunc_threads(J)
     # 0) difficulty dialog: answered automatically
     J, A['ds'] = ds_autochoose(J, diff)
     if A['ds']: A['untestable'] = [u for u in A['untestable'] if u != 'dialog button in DS_Show']
@@ -2204,6 +2294,7 @@ def build_script(J, A, variant, title, logdir, scale, holdmax=30, tscale=0.25, w
                 "        if IssueImmediateOrderById(alt, '%s') then" % _h, '            call IssueImmediateOrderById(alt, 851976)', '            set names = names + "(trainable!)"', '        endif', '    endif']
     gen += ['    if bad == 0 then', '        call TT_Res(1, "hero training :: the altar offers only the revive (%d hero types locked)")' % len(_hids),
             '    else', '        call TT_Res(3, "hero training :: the altar can still train new heroes:" + names + " - SetPlayerTechMaxAllowed(p, id, 0) or HERO_TRAIN_OK :: id :: reason")', '    endif', 'endfunction']
+    gen += altar_lib(A)
     gen += HR_LIB.rstrip('\n').split('\n')
     gen += ['function TT_HeroReviveStep takes nothing returns nothing',
             '    call TT_Res(2, "hero revive :: skipped, a hero death ends this mission")' if hdef else '    call TT_HeroRevive()', 'endfunction']
@@ -2436,6 +2527,11 @@ def main():
         print('INFO map is already a trigger test variant - skipping trigger_test_gen')
         print('RESULT OK (0 targets, 0 deaths, 0 not auto-testable)')
         sys.exit(0)
+    try:
+        import objread
+        A['altar_types'] = revive_altar_types(objread.read(m.read('war3map.w3u'), False) if m.read('war3map.w3u') else {})
+    except Exception as e:
+        A['notes'].append('revive altar type lookup failed: %s' % e)
     res = []
     for variant in (['main', 'defeat'] if a.check else [a.variant]):
         TJ, timers = build_script(J, A, variant, title, logdir, a.scale, a.holdmax, a.tscale, diff=a.difficulty, fullvis=fullvis, drivesteps=a.drive_steps)
