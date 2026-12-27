@@ -171,13 +171,104 @@ def icon_fit(path):
             W.append('icon_fit_weak: %s %s uses %s (shows %s); its name is about %s%s' % (oid, name, icon, ','.join(sorted(tags)), max(need, key=need.get), pr))
     return F, W
 
+
+# --- icon pixel anatomy (frame-zone pixels carry the variant signals) ---
+# 64x64 grid: outer 4 px = frame zone (BTN bevel), inner 56x56 = core. Gold corner brackets in the frame zone mark
+# autocast/toggle art (both On and Off); disabled twins are greyscale, darker and have no bevel.
+def _lum(p):
+    return 0.299 * p[0] + 0.587 * p[1] + 0.114 * p[2]
+
+
+def _frame_pixels(im):
+    px = im.load(); w, h = im.size
+    return [px[x, y] for y in range(h) for x in range(w) if x < 4 or y < 4 or x >= w - 4 or y >= h - 4]
+
+
+def _gold_corners(im):
+    px = im.load(); w, h = im.size; n = 0
+    for cx, cy in ((0, 0), (w - 12, 0), (0, h - 12), (w - 12, h - 12)):
+        gold = 0
+        for y in range(cy, cy + 12):
+            for x in range(cx, cx + 12):
+                if not (x < 4 or y < 4 or x >= w - 4 or y >= h - 4):
+                    continue
+                r, g, b = px[x, y][:3]
+                if r >= 150 and g >= 110 and b <= 110 and r - b >= 70:
+                    gold += 1
+        if gold >= 4:
+            n += 1
+    return n
+
+
+def _has_bevel(im):
+    px = im.load(); w, h = im.size
+    top = sum(_lum(px[x, y]) for x in range(6, w - 6) for y in (1, 2)) / (2 * (w - 12))
+    bot = sum(_lum(px[x, h - 1 - y]) for x in range(6, w - 6) for y in (1, 2)) / (2 * (w - 12))
+    return top - bot > 40
+
+
+def anatomy(path):
+    """pixel anatomy of imported custom icons; returns a list of FAIL strings"""
+    import statistics
+    m = _Dir(path) if os.path.isdir(path) else MPQ(open(path, 'rb').read())
+    names = [n for n in (m.read('(listfile)') or b'').decode('latin1').splitlines() if n.strip()]
+    if os.path.isdir(path) and not names:
+        for root, _, fs in os.walk(path):
+            for f in fs:
+                names.append(os.path.relpath(os.path.join(root, f), path))
+    E = []
+    imgs = {}
+    for n in names:
+        f = n.replace('/', '\\').split('\\')[-1].upper()
+        if not f.endswith('.BLP') or not f.startswith(('BTN', 'PASBTN', 'DISBTN', 'DISPASBTN', 'ATC', 'DISATC')):
+            continue
+        im = blp_image(m.read(n))
+        if im is None:
+            continue
+        im = im.convert('RGB').resize((64, 64)); imgs[f] = im
+        px = im.load()
+        dis = f.startswith('DIS')
+        auto = bool(re.search(r'(ON|OFF)\.BLP$', f)) and not dis
+        if dis:
+            sat = max(max(px[x, y]) - min(px[x, y]) for y in range(64) for x in range(64))
+            if sat > 24:
+                E.append('icon_anatomy: disabled %s is not greyscale (channel spread %d)' % (n, sat))
+            if _has_bevel(im):
+                E.append('icon_anatomy: disabled %s still has the bevel frame' % n)
+            continue
+        fr = _frame_pixels(im)
+        spread = sum(max(p) - min(p) for p in fr) / len(fr)
+        if spread > 30:
+            E.append('icon_anatomy: %s bevel is coloured (mean channel spread %.0f), stock bevels are neutral grey' % (n, spread))
+        core = [_lum(px[x, y]) for y in range(8, 56) for x in range(8, 56)]
+        sd = statistics.pstdev(core)
+        if sd < 12:
+            E.append('icon_anatomy: %s core is flat (luminance deviation %.1f), placeholder art' % (n, sd))
+        g = _gold_corners(im)
+        if auto and g < 4:
+            E.append('icon_anatomy: autocast/toggle %s has gold corner brackets in %d/4 corners' % (n, g))
+        if not auto and g >= 3:
+            E.append('icon_anatomy: %s has gold autocast corner brackets but is not an On/Off variant' % n)
+    for f, im in imgs.items():
+        if f.startswith('BTN') and f.endswith('ON.BLP'):
+            off = f[:-6] + 'OFF.BLP'
+            if off in imgs:
+                a = im.crop((8, 8, 56, 56)).convert('L'); b = imgs[off].crop((8, 8, 56, 56)).convert('L')
+                diff = sum(abs(p - q) for p, q in zip(a.tobytes(), b.tobytes())) / (48 * 48)
+                if diff > 12:
+                    E.append('icon_anatomy: autocast cores of %s and %s differ (mean %.1f); On/Off must share the same core art' % (f, off, diff))
+    return list(dict.fromkeys(E))
+
 if __name__ == '__main__':
     rc = 0
     for p in sys.argv[1:]:
         n, E = check(p)
         print('%s: %d custom abilities' % (p, n))
+        AN = anatomy(p)
+        for e in AN: print('  FAIL ' + e)
+        E = E + AN
         for e in E: print('  FAIL ' + e)
-        F, W = icon_fit(p); E = E + F
+        F, W = ([], []) if os.path.isdir(p) else icon_fit(p); E = E + F
         for e in F: print('  FAIL ' + e)
         for w in W: print('  WARN ' + w)
         print('  RESULT ' + ('OK' if not E else '%d problems' % len(E))); rc |= bool(E)
