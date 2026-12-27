@@ -61,4 +61,9 @@ jobs:
           python3 tools/wc3/selftest_hero_identity.py
           python3 tools/wc3/selftest_quest_status_label.py
           python3 tools/wc3/selftest_credits_quest.py
+          python3 tools/wc3/selftest_base_trees.py
+          python3 tools/wc3/selftest_base_readability.py
+          python3 tools/wc3/selftest_place_preview_review.py
+          python3 tools/wc3/selftest_area_ecology.py
+          python3 tools/wc3/selftest_speaker_registry.py
           python3 tools/gen_tools_overview.py --check
