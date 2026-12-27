@@ -1,0 +1,110 @@
+#!/usr/bin/env python3
+"""Regression selftest: check_custom_race_inheritance.py compares inherited list fields (upgr, uabi, ...) against the real
+stock data, or against the committed fallback table tools/wc3/stock_unit_lists.json when the stock data is not installed,
+and always prints which source it uses. It also fails custom buildings that inherit the blight placement requirement
+(upar=blighted) from an undead base in a non-undead race.
+
+Run from the repository root:
+  python3 tools/wc3/selftest_custom_race_inheritance.py
+"""
+import json
+import os
+import struct
+import subprocess
+import sys
+import tempfile
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
+sys.path.insert(0, os.path.join(ROOT, "tools", "lib", "wc3"))
+from mpq import write_mpq  # noqa: E402
+
+CHECK = os.path.join(HERE, "check_custom_race_inheritance.py")
+ERRORS = []
+
+
+def need(cond, msg):
+    if not cond:
+        ERRORS.append(msg)
+
+
+def w3u(custom):
+    """custom: list of (base, new id, {field: value}) -> war3map.w3u bytes"""
+    out = struct.pack("<i", 2) + struct.pack("<i", 0) + struct.pack("<i", len(custom))
+    for base, new, mods in custom:
+        b = base.encode() + new.encode() + struct.pack("<i", len(mods))
+        for fid, v in mods.items():
+            if isinstance(v, int):
+                b += fid.encode() + struct.pack("<i", 0) + struct.pack("<i", v) + b"\0\0\0\0"
+            else:
+                b += fid.encode() + struct.pack("<i", 3) + v.encode() + b"\0" + b"\0\0\0\0"
+        out += b
+    return out
+
+
+def run(td, name, custom, units, env=None):
+    d = os.path.join(td, name)
+    os.makedirs(d)
+    mp = os.path.join(d, "Race.w3x")
+    j = "function main takes nothing returns nothing\n" + "".join("    call CreateUnit(Player(0), '%s', 0, 0, 0)\n" % u["id"] for u in units) + "endfunction\n"
+    write_mpq(mp, {"war3map.j": j.encode(), "war3map.w3u": w3u(custom)})
+    json.dump({"name": "Test Race", "units": units, "upgrades": []}, open(os.path.join(d, "race_test.json"), "w"))
+    e = dict(os.environ)
+    if env:
+        e.update(env)
+    p = subprocess.run([sys.executable, CHECK, mp], capture_output=True, text=True, env=e, cwd=ROOT)
+    return p.returncode, p.stdout + p.stderr
+
+
+ALL_EMPTY = {f: "" for f in ("ubui", "utra", "ures", "upgr", "uabi", "uhab", "usei", "umki")}
+NOSTOCK = {"WC3_STOCK_DATA": "/nonexistent/wc3-stock-data"}
+
+
+def main():
+    worker = {"id": "h001", "name": "Worker", "kind": "unit"}
+    hall = {"id": "h000", "name": "Hall", "kind": "building"}
+    with tempfile.TemporaryDirectory() as td:
+        # 1) peasant-based worker overrides every list except upgr: inherits Rhlh,Rguv -> must FAIL (both sources)
+        mods = dict(ALL_EMPTY)
+        mods.pop("upgr")
+        mods["urac"] = "human"
+        for label, env in (("stock data", None), ("fallback", NOSTOCK)):
+            rc, out = run(td, "upgr_" + label.replace(" ", "_"), [("hpea", "h001", mods)], [worker], env)
+            need(rc != 0 and "upgr inherited from hpea" in out,
+                 "%s: peasant-based worker without upgr override (inherits Rhlh,Rguv) not reported: rc=%s\n%s" % (label, rc, out))
+            need("INFO custom_race_inheritance: stock lists from" in out, "%s: no INFO line naming the stock list source" % label)
+            if label == "fallback":
+                need("fallback" in out, "fallback: INFO line does not say the committed fallback table is used:\n" + out)
+        # 2) same worker with upgr overridden to empty -> PASS
+        good = dict(ALL_EMPTY)
+        good["urac"] = "human"
+        rc, out = run(td, "upgr_ok", [("hpea", "h001", good)], [worker])
+        need(rc == 0, "peasant-based worker overriding every list field should pass: rc=%s\n%s" % (rc, out))
+
+        # 3) blight: human race, building on Crypt (uzig) without upar override -> FAIL
+        crypt = dict(ALL_EMPTY)
+        crypt["urac"] = "human"
+        units = [worker, hall]
+        for label, env in (("stock data", None), ("fallback", NOSTOCK)):
+            rc, out = run(td, "blight_" + label.replace(" ", "_"), [("hpea", "h001", good), ("uzig", "h000", crypt)], units, env)
+            need(rc != 0 and "h000" in out and "needs blight" in out,
+                 "%s: human building on Crypt base inheriting upar=blighted not reported: rc=%s\n%s" % (label, rc, out))
+        # 4) same building with upar set empty -> PASS
+        fixed = dict(crypt)
+        fixed["upar"] = ""
+        rc, out = run(td, "blight_ok", [("hpea", "h001", good), ("uzig", "h000", fixed)], units)
+        need(rc == 0, "human building on Crypt base with upar empty should pass: rc=%s\n%s" % (rc, out))
+        # 5) undead race, building on Crypt keeping blight -> PASS (blight is correct for undead)
+        uw = dict(ALL_EMPTY)
+        uw["urac"] = "undead"
+        ub = dict(ALL_EMPTY)
+        rc, out = run(td, "blight_undead", [("uaco", "h001", uw), ("uzig", "h000", ub)], units)
+        need("needs blight" not in out, "undead race building on Crypt base must keep blight without FAIL:\n" + out)
+    for e in ERRORS:
+        print("FAIL", e)
+    print("RESULT selftest_custom_race_inheritance: %s (%d FAIL)" % ("FAIL" if ERRORS else "PASS", len(ERRORS)))
+    return 1 if ERRORS else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

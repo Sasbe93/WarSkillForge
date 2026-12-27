@@ -4,7 +4,7 @@ For maps with race_*.json next to them: every race unit (units[] in the JSON) is
 Stock lists the custom type does NOT override are inherited. FAIL if the effective
   ubui (builds) / utra (trains) / ures (researches) / upgr (upgrades used) / uabi (abilities) / uhab (hero abilities) / urev / usei / umki
 contain an id that is neither a race unit/upgrade from the JSON, nor a custom ability defined in war3map.w3a, nor listed in the
-JSON "allowed" list (e.g. AInv). Base types missing from the STOCK table: every list field must be overridden explicitly,
+JSON "allowed" list (e.g. AInv). Base types missing from the stock data: every list field must be overridden explicitly,
 otherwise FAIL (unknown inheritance). Race field (race_info_panel/race_level_display: a creep-based race unit showed 'Level 4'): the unit info panel shows the creep level for units whose
 race (urac) is creeps/other/neutral (also critters/demon/commoner/naga). Every race unit needs an effective urac of human/orc/undead/nightelf;
 FAIL if urac is not overridden on a neutral base (ids starting n/N) or set to a non-playable race. A delivered map that cannot be changed
@@ -21,29 +21,79 @@ from voice_gender import VOICE,BASE as VBASE
 import re
 PLAY=('human','orc','undead','nightelf')
 FIELDS=('ubui','utra','ures','upgr','uabi','uhab','urev','usei','umki')
-# stock list values (non-empty fields only) for base types used by custom races; extend when using a new base
-STOCK={
- 'ewsp':{'ubui':'etol,emow,eaom,eaow,eate,eaoe,edob,etrp,eden','uabi':'Awha,Aren,Adtn,Ault'},
- 'eaow':{'utra':'earc,esen,ebal','ures':'Reib,Remk,Repm,Roen,Rews','uabi':'Aro1,Aeat,Aent'},
- 'eaom':{'utra':'edry,edoc,emtg','ures':'Redt,Redc,Resi','uabi':'Aro1,Aeat,Aent'},
- 'etol':{'utra':'ewsp','ures':'Rews','uabi':'Aro1,Aeat,Aent,Abdt','upgr':'etoa'},
- 'emow':{'uabi':'Ambt,Aro1'},
- 'nfrl':{}, 'nfrs':{'uabi':'ACrj'}, 'nfrb':{'uabi':'ACsh'},
- 'Ekee':{'uabi':'AInv','uhab':'AEer,AEfn,AEah,AEtq'},'Emoo':{'uabi':'AInv','uhab':'AHfa,AEst,AEar,AEsf'},
- 'Edem':{'uabi':'AInv','uhab':'AEmb,AEim,AEev,AEme'},'Ewar':{'uabi':'AInv','uhab':'AEbl,AEfk,AEsh,AEsv'},
- 'Otch':{'uabi':'AInv','uhab':'AOsh,AOae,AOre,AOws'},'Hpal':{'uabi':'AInv','uhab':'AHhb,AHds,AHad,AHre'},
- 'hpea':{'ubui':'htow,hhou,hbar,hbla,hwtw,halt,harm,hars,hlum,hgra,hvlt','uabi':'Ahar,Ahrp,Amil,Arep'},
- 'opeo':{'ubui':'ogre,otrb,obar,ofor,oalt,obea,osld,otto,ovln,owtw','uabi':'Ahar,Arep,Asal'},
- 'uaco':{'ubui':'unpl,uzig,usep,ugrv,uaod,utod,uslh,ubon,usap,utom','uabi':'Aaha,Arpl,Auns'},
- 'hbar':{'utra':'hfoo,hrif,hkni','ures':'Rhde,Rhri,Rhan'},'obar':{'utra':'ogru,ohun,ocat','ures':'Robs,Rotr,Robk'},
- 'hlum':{'ures':'Rhlh,Rhac','uabi':'Arlm'},'htow':{'utra':'hpea','ures':'Rhpm','uabi':'Amic','upgr':'hkee'},
-}
+# Stock list values come from the real stock data (external/wc3data/warpack-stock-data-0.0.1/data/units, git-ignored) when it is
+# installed; otherwise from the committed fallback table tools/wc3/stock_unit_lists.json (generated from the same stock data,
+# every stock unit). The hand-written table missed inherited upgr lists (e.g. hpea Rhlh,Rguv) and had wrong lists, so custom
+# units inheriting stock upgrade lists passed. The source used is always printed (INFO).
+def _clean(v):
+    v=str(v or '').strip()
+    return '' if v in ('_','-') else v
+def _slk(path):
+    cols,rows,cur,rid={},{},None,None
+    for l in open(path,encoding='latin1'):
+        if not l.startswith('C;'): continue
+        xm=re.search(r';X(\d+)',l); ym=re.search(r';Y(\d+)',l); km=re.search(r';K(.*)$',l.rstrip('\r\n'))
+        if xm: x=int(xm.group(1))
+        if ym: cur=int(ym.group(1))
+        v=km.group(1) if km else ''
+        if v.startswith('"') and v.endswith('"'): v=v[1:-1]
+        if cur==1: cols[x]=v
+        elif x==1: rid=v; rows[rid]={}
+        elif rid: rows[rid][cols.get(x,x)]=v
+    return rows
+def _ini(path):
+    out,cur={},None
+    for l in open(path,encoding='latin1'):
+        l=l.strip(); m=re.match(r'^\[(\w{4})\]$',l)
+        if m: cur=out.setdefault(m.group(1),{}); continue
+        if cur is not None and '=' in l and not l.startswith('//'):
+            k,v=l.split('=',1); cur[k.strip()]=v.strip()
+    return out
+def load_stock_dir(U):
+    bal=_slk(os.path.join(U,'unitbalance.slk')); ab=_slk(os.path.join(U,'unitabilities.slk')); da=_slk(os.path.join(U,'unitdata.slk'))
+    prof={}
+    for f in sorted(glob.glob(os.path.join(U,'*unitfunc.txt'))):
+        for k,v in _ini(f).items(): prof.setdefault(k,{}).update(v)
+    pm={'ubui':'Builds','utra':'Trains','ures':'Researches','usei':'Sellitems','umki':'Makeitems'}
+    out={}
+    for uid in sorted(set(bal)|set(ab)|set(da)|set(prof)):
+        e={}
+        for fld,pk in pm.items():
+            v=_clean(prof.get(uid,{}).get(pk))
+            if v: e[fld]=v
+        for fld,src,col in (('upgr',bal,'upgrades'),('uabi',ab,'abilList'),('uhab',ab,'heroAbilList')):
+            v=_clean(src.get(uid,{}).get(col))
+            if v: e[fld]=v
+        for fld,v in (('urev',_clean(prof.get(uid,{}).get('Revive'))),('upar',_clean(bal.get(uid,{}).get('requirePlace'))),('urac',_clean(da.get(uid,{}).get('race')))):
+            if v: e[fld]=v
+        if bal.get(uid,{}).get('isbldg')=='1': e['isbldg']=1
+        out[uid]=e
+    return out
+STOCK_SOURCE=''
+def load_stock():
+    global STOCK_SOURCE
+    root=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','..')
+    D=os.environ.get('WC3_STOCK_DATA',os.path.join(root,'external','wc3data','warpack-stock-data-0.0.1','data'))
+    U=os.path.join(D,'units')
+    if all(os.path.isfile(os.path.join(U,f)) for f in ('unitbalance.slk','unitabilities.slk','unitdata.slk')) and glob.glob(os.path.join(U,'*unitfunc.txt')):
+        try:
+            st=load_stock_dir(U)
+            if st:
+                STOCK_SOURCE='stock data %s'%os.path.normpath(U)
+                return st
+        except Exception as ex:  # unreadable stock data: use the fallback, say so
+            print('INFO custom_race_inheritance: stock data %s could not be read (%s)'%(U,ex))
+    fb=os.path.join(os.path.dirname(os.path.abspath(__file__)),'stock_unit_lists.json')
+    STOCK_SOURCE='committed fallback table tools/wc3/stock_unit_lists.json (stock data not installed at %s)'%os.path.normpath(U)
+    return json.load(open(fb))
+STOCK=load_stock()
 def ids(v): return [x.strip() for x in str(v or '').split(',') if x.strip()]
 def check(f,races):
     m,names=open_map(f)
     w3u=objs(m.read('war3map.w3u'),False) if 'war3map.w3u' in names else {}
     w3a=objs(m.read('war3map.w3a'),True) if 'war3map.w3a' in names else {}
     fail=0
+    print('INFO custom_race_inheritance: stock lists from %s (%d stock units)'%(STOCK_SOURCE,len(STOCK)))
     jn='war3map.j' if 'war3map.j' in names else 'scripts\\war3map.j'
     used=m.read(jn) or b''; doo=m.read('war3mapUnits.doo') or b''  # race units never placed/created in the map are skipped
     for rp in races:
@@ -68,6 +118,19 @@ def check(f,races):
                 if vg!=g:
                     tag='WARN' if ('VOICE_OK '+uid) in dn2 else 'FAIL'
                     print('%s %s (%s): gender %s but sound set %s is %s'%(tag,uid,u['name'],g,snd,vg or 'unknown')); fail+=tag=='FAIL'
+            # blight_construction: a custom building on an undead base inherits requirePlace=blighted and cannot be built without blight
+            if u.get('kind')=='building' or (st or {}).get('isbldg'):
+                if 'upar' in md: pv,psrc=md['upar'],'override'
+                elif st is None: pv,psrc=None,None
+                else: pv,psrc=st.get('upar',''),'inherited from '+base
+                if pv is not None and 'blighted' in str(pv).lower():
+                    race_eff=md.get('urac') or (st or {}).get('urac','')
+                    others=[(w3u[x['id']][1].get('urac') or STOCK.get(w3u[x['id']][0],{}).get('urac','')) for x in R.get('units',[]) if x['id'] in w3u and x['id']!=uid]
+                    others=[o for o in others if o in PLAY]
+                    race_major=max(set(others),key=others.count) if others else ''
+                    if race_eff!='undead' or (race_major and race_major!='undead'):
+                        print('FAIL %s (%s) base %s: placement requirement upar=%s (%s) needs blight, but the building/race is not undead (urac %s, race %s); set upar empty for non-undead construction'%(uid,u['name'],base,pv,psrc,race_eff or '?',race_major or '?'))
+                        fail+=1
             for fld in FIELDS:
                 if fld in md: val,src=md[fld],'override'
                 elif st is None:

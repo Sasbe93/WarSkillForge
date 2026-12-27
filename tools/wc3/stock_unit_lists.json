@@ -1,0 +1,3839 @@
+{
+"Aimp": {},
+"Ecen": {
+"uabi": "AInv,SCc1",
+"uhab": "AEer,AEfn,AEah,AEtq",
+"urac": "nightelf"
+},
+"Edem": {
+"uabi": "AInv,Ault",
+"uhab": "AEmb,AEim,AEev,AEme",
+"upgr": "Reuv",
+"urac": "nightelf"
+},
+"Edmm": {
+"uabi": "AInv,Ault",
+"uhab": "AEmb,AEim,AEev,AEme",
+"upgr": "Reuv",
+"urac": "nightelf"
+},
+"Eevi": {
+"uabi": "AInv,Ault,ANcl",
+"uhab": "AEmb,AEim,AEev,AEvi",
+"urac": "nightelf"
+},
+"Eevm": {
+"uabi": "AInv,Ault,ANcl",
+"uhab": "AEmb,AEim,AEev,AEvi",
+"urac": "nightelf"
+},
+"Efur": {
+"uabi": "AInv,Ault",
+"uhab": "AEer,AEfn,AEah,AEtq",
+"urac": "nightelf"
+},
+"Eidm": {
+"uabi": "AInv,Ault",
+"uhab": "AEmb,AEim,AEev",
+"urac": "nightelf"
+},
+"Eill": {
+"uabi": "AInv,Ault",
+"uhab": "AEmb,AEim,AEev,AEIl",
+"urac": "nightelf"
+},
+"Eilm": {
+"uabi": "AInv,Ault",
+"uhab": "AEmb,AEim,AEev,AEIl",
+"urac": "nightelf"
+},
+"Ekee": {
+"uabi": "AInv,Ault",
+"uhab": "AEer,AEfn,AEah,AEtq",
+"upgr": "Reuv",
+"urac": "nightelf"
+},
+"Ekgg": {
+"uabi": "AInv,Ault",
+"uhab": "AEer,AEfn,AEah,AEtq",
+"urac": "nightelf"
+},
+"Emfr": {
+"uabi": "AInv,Ault",
+"uhab": "AEer,AEfn,AEah,AEtq",
+"urac": "nightelf"
+},
+"Emns": {
+"uabi": "AInv,Ault",
+"uhab": "AEer,AEfn,AEah,AEtq",
+"urac": "nightelf"
+},
+"Emoo": {
+"uabi": "Ashm,AInv,Ault",
+"uhab": "AHfa,AEst,AEar,AEsf",
+"upgr": "Reuv",
+"urac": "nightelf"
+},
+"Etyr": {
+"uabi": "AInv,Ashm,Ault",
+"uhab": "AHfa,AEst,AEar,AEsf",
+"urac": "nightelf"
+},
+"Ewar": {
+"uabi": "Ashm,AInv,Ault",
+"uhab": "AEbl,AEfk,AEsh,AEsv",
+"upgr": "Reuv",
+"urac": "nightelf"
+},
+"Ewrd": {
+"uabi": "Ashm,AInv,Ault",
+"uhab": "AEbl,AEfk,AEsh,AEsv",
+"urac": "nightelf"
+},
+"HERO": {},
+"Haah": {
+"uabi": "AInv",
+"uhab": "AHbz,AHab,AHwe,AHmt",
+"urac": "human"
+},
+"Hamg": {
+"uabi": "AInv",
+"uhab": "AHbz,AHab,AHwe,AHmt",
+"urac": "human"
+},
+"Hant": {
+"uabi": "AInv",
+"uhab": "AHbz,AHab,AHwe,AHmt",
+"urac": "human"
+},
+"Hapm": {
+"uabi": "AInv",
+"urac": "human"
+},
+"Harf": {
+"uabi": "AInv",
+"uhab": "AHhb,AHds,AHre,AHad",
+"urac": "human"
+},
+"Hart": {
+"uabi": "AInv",
+"uhab": "AHhb,AHds,AHre,AHad",
+"urac": "human"
+},
+"Hblm": {
+"uabi": "AInv,Asph",
+"uhab": "AHfs,AHbn,AHdr,AHpx",
+"urac": "human"
+},
+"Hddt": {
+"uabi": "AInv",
+"uhab": "AOcr,ANsb",
+"urac": "human"
+},
+"Hdgo": {
+"uabi": "AInv",
+"uhab": "AHhb,AHds,AHre,AHad",
+"urac": "human"
+},
+"Hgam": {
+"uabi": "AInv",
+"uhab": "AHbz,AHab,AHwe,AHmt",
+"urac": "human"
+},
+"Hhkl": {
+"uabi": "AInv",
+"uhab": "AHhb,AHds,AHre,AHad",
+"urac": "human"
+},
+"Hjai": {
+"uabi": "AInv",
+"uhab": "AHbz,AHab,AHwe,AHmt",
+"urac": "human"
+},
+"Hjnd": {
+"uabi": "AInv,Ault",
+"uhab": "AHca,AEst,AEar,AEsf",
+"urac": "human"
+},
+"Hkal": {
+"uabi": "AInv,Asph",
+"uhab": "AHfs,AHbn,AHdr,AHpx",
+"urac": "human"
+},
+"Hlgr": {
+"uabi": "AInv",
+"uhab": "ANsh,AHhb,AHad,ANav",
+"urac": "human"
+},
+"Hmbr": {
+"uabi": "AInv",
+"uhab": "AHtc,AHtb,AHbh,AHav",
+"urac": "human"
+},
+"Hmgd": {
+"uabi": "AInv",
+"uhab": "AHhb,AHds,AHre,AHad",
+"urac": "human"
+},
+"Hmkg": {
+"uabi": "AInv",
+"uhab": "AHtc,AHtb,AHbh,AHav",
+"urac": "human"
+},
+"Hpal": {
+"uabi": "AInv",
+"uhab": "AHhb,AHds,AHre,AHad",
+"urac": "human"
+},
+"Hpb1": {
+"uabi": "AInv",
+"uhab": "AHhb,AHds,AHre,AHad",
+"urac": "human"
+},
+"Hpb2": {
+"uabi": "AInv",
+"uhab": "AHhb,AHds,AHre,AHad",
+"urac": "human"
+},
+"Hssa": {
+"uabi": "AInv",
+"uhab": "AHab,ANbf,ANrf",
+"urac": "human"
+},
+"Huth": {
+"uabi": "AInv",
+"uhab": "AHhb,AHds,AHre,AHad",
+"urac": "human"
+},
+"Hvsh": {
+"uabi": "AInv",
+"uhab": "ANfl,ANfa,ANms,ANto",
+"urac": "naga"
+},
+"Hvwd": {
+"uabi": "AInv,Ault",
+"uhab": "AHca,AEst,AEar,AEsf",
+"urac": "human"
+},
+"Naka": {
+"uabi": "AInv,Apiv,Ahid",
+"uhab": "ACs7,AOcl,AEsh,ANr2",
+"urac": "creeps"
+},
+"Nal2": {
+"uabi": "AInv",
+"uhab": "ANhs,ANab,ANcr,ANtm",
+"urac": "creeps"
+},
+"Nal3": {
+"uabi": "AInv",
+"uhab": "ANhs,ANab,ANcr,ANtm",
+"urac": "creeps"
+},
+"Nalc": {
+"uabi": "AInv",
+"uhab": "ANhs,ANab,ANcr,ANtm",
+"urac": "creeps"
+},
+"Nalm": {
+"uabi": "AInv",
+"uhab": "ANhs,ANab,ANcr,ANtm",
+"urac": "creeps"
+},
+"Nbbc": {
+"uabi": "AInv",
+"uhab": "AOwk,AOcr,AOmi,AOww",
+"urac": "orc"
+},
+"Nbrn": {
+"uabi": "AInv",
+"uhab": "ANsi,ANba,ANdr,ANch",
+"urac": "creeps"
+},
+"Nbst": {
+"uabi": "AInv",
+"uhab": "ANsg,ANsq,ANsw,ANst",
+"urac": "creeps"
+},
+"Nfir": {
+"uabi": "AInv",
+"uhab": "ANia,ANso,ANlm,ANvc",
+"urac": "creeps"
+},
+"Nkjx": {
+"urac": "undead"
+},
+"Nklj": {
+"urac": "undead"
+},
+"Nmag": {
+"uabi": "AInv",
+"uhab": "ANrf,ANht,ANca,ANdo",
+"urac": "undead"
+},
+"Nman": {
+"uabi": "AInv",
+"uhab": "AOsh,AHtc,AOeq,ANrn",
+"urac": "undead"
+},
+"Nmsr": {
+"uabi": "AInv",
+"uhab": "ANrf",
+"urac": "creeps"
+},
+"Nngs": {
+"uabi": "AInv",
+"uhab": "ANfl,ANfa,ANms,ANto",
+"urac": "creeps"
+},
+"Npbm": {
+"uabi": "AInv",
+"uhab": "ANbf,ANdh,ANdb,ANef",
+"urac": "creeps"
+},
+"Npld": {
+"uabi": "AInv",
+"uhab": "AOsh,AHtc,AOeq,ANrn",
+"urac": "undead"
+},
+"Nplh": {
+"uabi": "AInv",
+"uhab": "ANrf,ANht,ANca,ANdo",
+"urac": "creeps"
+},
+"Nrob": {
+"uabi": "AInv,ANde",
+"uhab": "ANsy,ANcs,ANeg,ANrg",
+"urac": "creeps"
+},
+"Nsjs": {
+"uabi": "AInv",
+"uhab": "ANcf,Acdh,Acdb,Acef,Aamk",
+"urac": "orc"
+},
+"Nswt": {
+"uabi": "AInv",
+"uhab": "ANfl,ANfa,ANms,ANto",
+"urac": "creeps"
+},
+"Ntin": {
+"uabi": "AInv",
+"uhab": "ANsy,ANcs,ANeg,ANrg",
+"urac": "creeps"
+},
+"Obla": {
+"uabi": "AInv",
+"uhab": "AOwk,AOcr,AOmi,AOww",
+"urac": "orc"
+},
+"Ocb2": {
+"uabi": "AInv",
+"uhab": "AOs2,AOr2,AOr3,AOw2,Aamk",
+"urac": "orc"
+},
+"Ocbh": {
+"uabi": "AInv",
+"uhab": "AOsh,AOae,AOre,AOws",
+"urac": "orc"
+},
+"Odrt": {
+"uabi": "AInv",
+"uhab": "AOfs,AOsf,AOcl,AOeq",
+"urac": "orc"
+},
+"Ofar": {
+"uabi": "AInv",
+"uhab": "AOfs,AOsf,AOcl,AOeq",
+"urac": "orc"
+},
+"Ogld": {
+"uabi": "AInv",
+"urac": "orc"
+},
+"Ogrh": {
+"uabi": "AInv",
+"uhab": "AOwk,AOcr,AOmi,AOww",
+"urac": "orc"
+},
+"Opgh": {
+"uabi": "AInv",
+"uhab": "AOwk,AOcr,AOmi,AOww",
+"urac": "orc"
+},
+"Orex": {
+"uabi": "AInv",
+"uhab": "Arsg,Arsq,ANsb,Arsp,Aamk",
+"urac": "orc"
+},
+"Orkn": {
+"uabi": "AInv",
+"uhab": "ANhw,ANhx,Arsw,AOls,Aamk",
+"urac": "orc"
+},
+"Osam": {
+"uabi": "AInv",
+"uhab": "AOwk,AOcr,AOmi,AOww",
+"urac": "orc"
+},
+"Oshd": {
+"uabi": "AInv",
+"uhab": "AOhw,AOhx,AOsw,AOvd",
+"urac": "orc"
+},
+"Otcc": {
+"uabi": "AInv",
+"uhab": "AOsh,AOae,AOre,AOws",
+"urac": "orc"
+},
+"Otch": {
+"uabi": "AInv",
+"uhab": "AOsh,AOae,AOre,AOws",
+"urac": "orc"
+},
+"Othr": {
+"uabi": "AInv",
+"uhab": "AOfs,AOsf,AOcl,AOeq",
+"urac": "orc"
+},
+"Oths": {
+"uabi": "AInv",
+"uhab": "AOfs,AOsf,AOcl,AOeq",
+"urac": "orc"
+},
+"Uanb": {
+"uabi": "AInv",
+"uhab": "AUim,AUts,AUcb,AUls",
+"urac": "undead"
+},
+"Ubal": {
+"uabi": "AInv",
+"uhab": "AUsl,AUav,ANr3,AOeq,ACf3",
+"urac": "undead"
+},
+"Uclc": {
+"uabi": "AInv",
+"uhab": "AUfn,AUfu,AUdr,AUdd",
+"urac": "undead"
+},
+"Ucrl": {
+"uabi": "AInv",
+"uhab": "AUim,AUts,AUcb,AUls",
+"urac": "undead"
+},
+"Udea": {
+"uabi": "AInv",
+"uhab": "AUdc,AUdp,AUau,AUan",
+"urac": "undead"
+},
+"Udre": {
+"uabi": "AInv",
+"uhab": "AUav,AUsl,AUcs,AUin",
+"urac": "undead"
+},
+"Udth": {
+"uabi": "AInv",
+"uhab": "AUsl,AEsh,AUcs,AUdd",
+"urac": "undead"
+},
+"Uear": {
+"uabi": "AInv",
+"uhab": "AUdc,AUdp,AUau,AUan",
+"urac": "undead"
+},
+"Uktl": {
+"uabi": "AInv",
+"uhab": "AUfn,AUfu,AUdr,AUdd",
+"urac": "undead"
+},
+"Ulic": {
+"uabi": "AInv",
+"uhab": "AUfn,AUfu,AUdr,AUdd",
+"urac": "undead"
+},
+"Umal": {
+"uabi": "AInv",
+"uhab": "AUsl,AUcs,ANsl,ANdc",
+"urac": "undead"
+},
+"Usyl": {
+"uabi": "AInv",
+"uhab": "ANsi,ANba,ANdr,ANch",
+"urac": "undead"
+},
+"Utic": {
+"uabi": "AInv",
+"uhab": "AUsl,AUcs,ANrc,ANfd",
+"urac": "undead"
+},
+"Uvar": {
+"uabi": "AInv",
+"uhab": "AUsl,AUav,ANrf,ANdo",
+"urac": "undead"
+},
+"Uvng": {
+"uabi": "AInv",
+"uhab": "AUav,AUsl,AUcs,AUin",
+"urac": "undead"
+},
+"Uwar": {
+"uabi": "AInv,ACm2",
+"uhab": "ANrc,ANdp,ANfd,AHbh",
+"urac": "undead"
+},
+"eaoe": {
+"isbldg": 1,
+"uabi": "Abds,Aeat,Aro1",
+"upgr": "Renb,Rgfo",
+"urac": "nightelf",
+"ures": "Resi,Redc,Rers,Rehs,Reeb",
+"utra": "edry,edoc,emtg"
+},
+"eaom": {
+"isbldg": 1,
+"uabi": "Abds,Aeat,Aro1",
+"upgr": "Renb,Rgfo",
+"urac": "nightelf",
+"ures": "Reib,Remk,Resc,Remg,Repb",
+"utra": "earc,esen,ebal"
+},
+"eaow": {
+"isbldg": 1,
+"uabi": "Abds,Aeat,Aro1",
+"upgr": "Renb,Rgfo",
+"urac": "nightelf",
+"ures": "Redt,Reec",
+"utra": "ehip,edot,efdr"
+},
+"earc": {
+"uabi": "Aco2,Ashm,Aien,Ault,Aegr,Aeib,Aemk",
+"upgr": "Resm,Rema,Reib,Remk,Reuv,Repm",
+"urac": "nightelf"
+},
+"eate": {
+"isbldg": 1,
+"uabi": "Abds",
+"upgr": "Rgfo",
+"urac": "nightelf",
+"urev": "1",
+"utra": "Edem,Ekee,Emoo,Ewar"
+},
+"ebal": {
+"uabi": "Aimp,Ault",
+"upgr": "Resm,Reuv,Repb",
+"urac": "nightelf"
+},
+"ebsh": {
+"uabi": "Ault",
+"urac": "nightelf"
+},
+"echm": {
+"uabi": "Acor,Alit,Ault",
+"upgr": "Resw,Rerh,Recb,Reuv",
+"urac": "nightelf"
+},
+"edcm": {
+"uabi": "Abrf,Ara2,Aien,Ault",
+"upgr": "Resw,Rerh,Reuv,Redc,Repm",
+"urac": "nightelf"
+},
+"eden": {
+"isbldg": 1,
+"uabi": "Abds,Aall,Aeat,Aro1,Apit",
+"umki": "moon,plcl,dust,phea,pman,stwp,spre,oven,pams",
+"upgr": "Renb,Rgfo",
+"urac": "nightelf"
+},
+"edes": {
+"uabi": "Ault",
+"urac": "nightelf"
+},
+"edob": {
+"isbldg": 1,
+"uabi": "Abds",
+"upgr": "Rgfo",
+"urac": "nightelf",
+"ures": "Resm,Rema,Resw,Rerh,Reuv,Rews"
+},
+"edoc": {
+"uabi": "Abrf,Arej,Aroa,Aien,Ault",
+"upgr": "Redc,Reuv,Repm,Reeb",
+"urac": "nightelf"
+},
+"edos": {
+"isbldg": 1,
+"uabi": "Abds",
+"upgr": "Rgfo",
+"urac": "nightelf",
+"ures": "Recb",
+"utra": "echm"
+},
+"edot": {
+"uabi": "Acyc,Arav,Afae,Aien,Ault",
+"upgr": "Redt,Reuv,Repm,Reec",
+"urac": "nightelf"
+},
+"edry": {
+"uabi": "Aadm,Amim,Aspo,Aien,Ault",
+"upgr": "Resw,Rerh,Resi,Reuv,Repm",
+"urac": "nightelf"
+},
+"edtm": {
+"uabi": "Arav,Afa2,Ault",
+"upgr": "Resw,Rerh,Reuv,Redt",
+"urac": "nightelf"
+},
+"efdr": {
+"uabi": "Amim,Amfl,Apsh,Ault",
+"upgr": "Resw,Rerh,Reuv",
+"urac": "nightelf"
+},
+"efon": {
+"uabi": "Ault",
+"upgr": "Reuv,Renb",
+"urac": "nightelf"
+},
+"egol": {
+"isbldg": 1,
+"uabi": "Abds,Aenc,Slo2,Adri,Aegm",
+"upgr": "Rgfo",
+"urac": "nightelf"
+},
+"ehip": {
+"uabi": "Aco3,Ault",
+"upgr": "Resw,Rerh,Reht,Reuv",
+"urac": "nightelf"
+},
+"ehpr": {
+"uabi": "Adec,Ault,Aeib,Aemk",
+"upgr": "Resm,Rema,Reib,Remk,Reht,Reuv",
+"urac": "nightelf"
+},
+"eilw": {
+"urac": "nightelf"
+},
+"emow": {
+"isbldg": 1,
+"uabi": "Abds,Ambt,Aews",
+"upgr": "Rews,Rgfo",
+"urac": "nightelf"
+},
+"emtg": {
+"uabi": "Atau,Agra,Arsk,Assk,Aien,Ault",
+"upgr": "Resw,Rerh,Rers,Rehs,Repm,Reuv",
+"urac": "nightelf"
+},
+"enec": {
+"urac": "nightelf"
+},
+"ensh": {
+"uabi": "Aesr,Ashm,Amgr",
+"upgr": "Resm,Rema,Resc,Reuv",
+"urac": "nightelf"
+},
+"esen": {
+"uabi": "Aesn,Ashm,Amgl,Aien,Ault",
+"upgr": "Resm,Rema,Resc,Reuv,Remg,Repm",
+"urac": "nightelf"
+},
+"eshd": {
+"uabi": "Ashm",
+"upgr": "Resm,Rema,Reib,Remk,Reuv",
+"urac": "nightelf"
+},
+"eshy": {
+"isbldg": 1,
+"uabi": "Abds,Ane2",
+"upgr": "Rgfo",
+"urac": "nightelf"
+},
+"espv": {
+"uabi": "ACmi,Asp1,ACrk,Avng,Ault",
+"upgr": "Reuv",
+"urac": "nightelf"
+},
+"etoa": {
+"isbldg": 1,
+"uabi": "Aent,Aeat,Aro1,Abdl,Atol,Arlm",
+"upgr": "Renb,Rgfo",
+"urac": "nightelf",
+"ures": "Renb,Repm",
+"utra": "ewsp"
+},
+"etoe": {
+"isbldg": 1,
+"uabi": "Aent,Aeat,Aro1,Abdl,Atol,Arlm",
+"upgr": "Renb,Rgfo",
+"urac": "nightelf",
+"ures": "Renb,Repm",
+"utra": "ewsp"
+},
+"etol": {
+"isbldg": 1,
+"uabi": "Aent,Aeat,Aro1,Abdl,Atol,Arlm",
+"upgr": "Renb,Rgfo",
+"urac": "nightelf",
+"ures": "Renb,Repm",
+"utra": "ewsp"
+},
+"etrp": {
+"isbldg": 1,
+"uabi": "Abds,Aeat,Aro2",
+"upgr": "Renb,Rgfo",
+"urac": "nightelf"
+},
+"etrs": {
+"uabi": "Sch5,Slo3,Sdro",
+"urac": "nightelf"
+},
+"even": {
+"uabi": "Avul,Ault",
+"upgr": "Reuv",
+"urac": "nightelf"
+},
+"ewsp": {
+"uabi": "Adtn,Aren,Awha,Ault",
+"ubui": "etol,emow,edos,eaom,eate,eaow,eaoe,edob,etrp,eden",
+"upgr": "Reuv",
+"urac": "nightelf"
+},
+"halt": {
+"isbldg": 1,
+"uabi": "Abds",
+"upgr": "Rhac,Rgfo",
+"urac": "human",
+"urev": "1",
+"utra": "Hamg,Hmkg,Hpal,Hblm"
+},
+"harm": {
+"isbldg": 1,
+"uabi": "Abds",
+"upgr": "Rhac,Rgfo",
+"urac": "human",
+"ures": "Rhgb,Rhfl,Rhrt,Rhfc,Rhfs",
+"utra": "hgyr,hmtm,hmtt,hrtt"
+},
+"haro": {
+"isbldg": 1,
+"uabi": "Abds",
+"urac": "human"
+},
+"hars": {
+"isbldg": 1,
+"uabi": "Abds",
+"upgr": "Rhac,Rgfo",
+"urac": "human",
+"ures": "Rhpt,Rhst,Rhse,Rhss",
+"utra": "hmpr,hsor,hspt"
+},
+"hatw": {
+"isbldg": 1,
+"uabi": "Abds,Afbt,AHta,Adts",
+"upgr": "Rhac,Rgfo",
+"urac": "human"
+},
+"hbar": {
+"isbldg": 1,
+"uabi": "Abds",
+"upgr": "Rhac,Rgfo",
+"urac": "human",
+"ures": "Rhde,Rhan,Rhri",
+"utra": "hfoo,hrif,hkni"
+},
+"hbew": {
+"urac": "human"
+},
+"hbla": {
+"isbldg": 1,
+"uabi": "Abds",
+"upgr": "Rhac,Rgfo",
+"urac": "human",
+"ures": "Rhme,Rhar,Rhla,Rhra"
+},
+"hbot": {
+"uabi": "Sch5,Slo3,Sdro",
+"urac": "human"
+},
+"hbsh": {
+"urac": "human"
+},
+"hcas": {
+"isbldg": 1,
+"uabi": "Abdl,Amic,Argl",
+"upgr": "Rhac,Rgfo",
+"urac": "human",
+"ures": "Rhpm",
+"utra": "hpea"
+},
+"hcth": {
+"uabi": "Adef",
+"upgr": "Rhar,Rhme",
+"urac": "human"
+},
+"hctw": {
+"isbldg": 1,
+"uabi": "Abds,Adts,Afsh",
+"upgr": "Rhac,Rgfo",
+"urac": "human"
+},
+"hdes": {
+"urac": "human"
+},
+"hdhw": {
+"uabi": "Aclf,Amls,Ahan",
+"upgr": "Rhla,Rhme,Rguv,Rhan,Rhcd",
+"urac": "human"
+},
+"hfoo": {
+"uabi": "Adef,Aihn",
+"upgr": "Rhar,Rhme,Rhde,Rhpm,Rguv",
+"urac": "human"
+},
+"hgra": {
+"isbldg": 1,
+"uabi": "Abds",
+"upgr": "Rhac,Rgfo",
+"urac": "human",
+"ures": "Rhhb,Rhcd",
+"utra": "hgry,hdhw"
+},
+"hgry": {
+"uabi": "Asth,Ahan",
+"upgr": "Rhan,Rhla,Rhhb,Rhme,Rguv",
+"urac": "human"
+},
+"hgtw": {
+"isbldg": 1,
+"uabi": "Abds,Adts",
+"upgr": "Rhac,Rgfo",
+"urac": "human"
+},
+"hgyr": {
+"uabi": "Agyb,Agyv,Aflk",
+"upgr": "Rhar,Rhra,Rhgb,Rhfc,Rguv",
+"urac": "human"
+},
+"hhdl": {
+"upgr": "Rhan",
+"urac": "human"
+},
+"hhes": {
+"uabi": "Adef",
+"upgr": "Rhar,Rhme,Rhde,Rhpm,Rguv",
+"urac": "human"
+},
+"hhou": {
+"isbldg": 1,
+"uabi": "Abds",
+"upgr": "Rhac,Rgfo",
+"urac": "human"
+},
+"hkee": {
+"isbldg": 1,
+"uabi": "Abdl,Amic,Argl",
+"upgr": "Rhac,Rgfo",
+"urac": "human",
+"ures": "Rhpm",
+"utra": "hpea"
+},
+"hkni": {
+"uabi": "Aihn,Ahsb,Ahan",
+"upgr": "Rhar,Rhme,Rhan,Rhpm,Rguv,Rhsb",
+"urac": "human"
+},
+"hlum": {
+"isbldg": 1,
+"uabi": "Abds,Arlm",
+"upgr": "Rhac,Rgfo",
+"urac": "human",
+"ures": "Rhac,Rhlh"
+},
+"hmil": {
+"uabi": "Ahar,Amil,Ahrp",
+"ubui": "htow,hhou,hbar,hbla,hwtw,halt,harm,hars,hlum,hgra,hvlt",
+"upgr": "Rhar,Rhme,Rguv",
+"urac": "human"
+},
+"hmpr": {
+"uabi": "Ahea,Ainf,Adis,Aihn",
+"upgr": "Rhpt,Rhpm,Rguv",
+"urac": "human"
+},
+"hmtm": {
+"uabi": "Afla,Afsh",
+"upgr": "Rhla,Rhra,Rhfl,Rhfs,Rguv",
+"urac": "human"
+},
+"hmtt": {
+"uabi": "Srtt,Aroc",
+"upgr": "Rhar,Rhra,Rhrt,Rguv",
+"urac": "human"
+},
+"hpea": {
+"uabi": "Ahar,Amil,Ahrp,Ahlh",
+"ubui": "htow,hhou,hbar,hbla,hwtw,halt,harm,hars,hlum,hgra,hvlt",
+"upgr": "Rhlh,Rguv",
+"urac": "human"
+},
+"hphx": {
+"uabi": "Aphx,ACmi,ACrk,Apxf,Ahpe",
+"upgr": "Rguv",
+"urac": "human"
+},
+"hprt": {
+"urac": "human"
+},
+"hpxe": {
+"uabi": "Aphx,ACrk,ACmi",
+"urac": "human"
+},
+"hrdh": {
+"urac": "human"
+},
+"hrif": {
+"uabi": "Aihn,Ahri",
+"upgr": "Rhla,Rhra,Rhri,Rhpm,Rguv",
+"urac": "human"
+},
+"hrrh": {
+"uabi": "Ahar,Amil,Ahrp,Ahlh",
+"ubui": "htow,hhou,hbar,hbla,hwtw,halt,harm,hars,hlum,hgra,hvlt",
+"upgr": "Rhlh,Rguv",
+"urac": "human"
+},
+"hrtt": {
+"uabi": "Aroc",
+"upgr": "Rhar,Rhra,Rguv",
+"urac": "human"
+},
+"hshy": {
+"isbldg": 1,
+"uabi": "Ane2,Abds",
+"upgr": "Rhac,Rgfo",
+"urac": "human"
+},
+"hsor": {
+"uabi": "Aivs,Aply,Aslo,Aihn",
+"upgr": "Rhst,Rhpm,Rguv",
+"urac": "human"
+},
+"hspt": {
+"uabi": "Asps,Acmg,Amim,Afbk,Aihn",
+"upgr": "Rhar,Rhme,Rhss,Rhpm,Rguv",
+"urac": "human"
+},
+"htow": {
+"isbldg": 1,
+"uabi": "Abdl,Argl",
+"upgr": "Rhac,Rgfo",
+"urac": "human",
+"ures": "Rhpm",
+"utra": "hpea"
+},
+"hvlt": {
+"isbldg": 1,
+"uabi": "Abds,Aall,Apit",
+"umki": "sreg,mcri,plcl,phea,pman,stwp,tsct,ofr2,ssan",
+"upgr": "Rhac,Rgfo",
+"urac": "human"
+},
+"hwat": {
+"upgr": "Rguv",
+"urac": "human"
+},
+"hwt2": {
+"upgr": "Rguv",
+"urac": "human"
+},
+"hwt3": {
+"upgr": "Rguv",
+"urac": "human"
+},
+"hwtw": {
+"isbldg": 1,
+"uabi": "Abds,Adts",
+"upgr": "Rhac,Rgfo",
+"urac": "human"
+},
+"nadk": {
+"uabi": "Afrc",
+"urac": "creeps"
+},
+"nadr": {
+"uabi": "Advc,ACdv,Afrc,ACmi",
+"urac": "creeps"
+},
+"nadw": {
+"uabi": "Afrc",
+"urac": "creeps"
+},
+"nahy": {
+"uabi": "Aspo,Awrh,ACdv,Advc,Aspy",
+"urac": "creeps"
+},
+"nalb": {
+"uabi": "Awan",
+"urac": "critters"
+},
+"nanb": {
+"urac": "creeps"
+},
+"nanc": {
+"urac": "creeps"
+},
+"nane": {
+"uabi": "ACvs,ACss",
+"urac": "creeps"
+},
+"nanm": {
+"uabi": "Abu5",
+"urac": "creeps"
+},
+"nano": {
+"uabi": "ACac",
+"urac": "creeps"
+},
+"nanw": {
+"urac": "creeps"
+},
+"narg": {
+"uabi": "ACmi",
+"urac": "creeps"
+},
+"nass": {
+"uabi": "Ashm,ACvs",
+"urac": "creeps"
+},
+"nba2": {
+"uabi": "ACcr,Adsm,Awrs,ACrf,ACsk",
+"urac": "demon"
+},
+"nbal": {
+"uabi": "ACcr,Adsm,Awrs,ACrf,ACsk",
+"urac": "demon"
+},
+"nban": {
+"uabi": "Ashm",
+"urac": "creeps"
+},
+"nbda": {
+"uabi": "ACrj,ACev",
+"urac": "creeps"
+},
+"nbdk": {
+"urac": "creeps"
+},
+"nbdm": {
+"uabi": "ACev",
+"urac": "creeps"
+},
+"nbdo": {
+"uabi": "ACev,ACav,ACbf",
+"urac": "creeps"
+},
+"nbdr": {
+"urac": "creeps"
+},
+"nbds": {
+"uabi": "ACfn,ACev",
+"urac": "creeps"
+},
+"nbdw": {
+"uabi": "ACev",
+"urac": "creeps"
+},
+"nbee": {
+"uabi": "Ahar,Ahrp",
+"upgr": "Rhlh,Rguv",
+"urac": "human"
+},
+"nbel": {
+"uabi": "Asps,Amim,Aiun",
+"urac": "human"
+},
+"nbfl": {
+"isbldg": 1,
+"uabi": "Avul",
+"urac": "orc"
+},
+"nbld": {
+"uabi": "Ashm,ACav,ACds",
+"urac": "creeps"
+},
+"nbnb": {
+"uabi": "Abu5",
+"urac": "creeps"
+},
+"nbot": {
+"uabi": "Sch5,Slo3,Sdro",
+"urac": "creeps"
+},
+"nbrg": {
+"uabi": "Ashm",
+"urac": "creeps"
+},
+"nbse": {
+"isbldg": 1,
+"uabi": "Avul",
+"urac": "other"
+},
+"nbsm": {
+"isbldg": 1,
+"urac": "undead"
+},
+"nbsp": {
+"urac": "other"
+},
+"nbsw": {
+"isbldg": 1,
+"uabi": "Avul",
+"urac": "other"
+},
+"nbt1": {
+"isbldg": 1,
+"urac": "human"
+},
+"nbt2": {
+"isbldg": 1,
+"urac": "human"
+},
+"nbwd": {
+"isbldg": 1,
+"urac": "nightelf"
+},
+"nbwm": {
+"uabi": "Advc,ACdv,ACmi",
+"urac": "creeps"
+},
+"nbzd": {
+"uabi": "Advc,ACdv,Alit,ACmi",
+"urac": "creeps"
+},
+"nbzk": {
+"uabi": "Alit",
+"urac": "creeps"
+},
+"nbzw": {
+"uabi": "Alit",
+"urac": "creeps"
+},
+"ncap": {
+"isbldg": 1,
+"uabi": "Aeat,Aro2",
+"upgr": "Renb",
+"urac": "nightelf"
+},
+"ncat": {
+"uabi": "Abof",
+"upgr": "Roar,Rora,Robf,Rguv",
+"urac": "creeps"
+},
+"ncaw": {
+"isbldg": 1,
+"uabi": "Aeat,Aro1",
+"upgr": "Renb",
+"urac": "nightelf"
+},
+"ncb0": {
+"isbldg": 1,
+"urac": "other"
+},
+"ncb1": {
+"isbldg": 1,
+"urac": "other"
+},
+"ncb2": {
+"isbldg": 1,
+"urac": "other"
+},
+"ncb3": {
+"isbldg": 1,
+"urac": "other"
+},
+"ncb4": {
+"isbldg": 1,
+"urac": "other"
+},
+"ncb5": {
+"isbldg": 1,
+"urac": "other"
+},
+"ncb6": {
+"isbldg": 1,
+"urac": "other"
+},
+"ncb7": {
+"isbldg": 1,
+"urac": "other"
+},
+"ncb8": {
+"isbldg": 1,
+"urac": "other"
+},
+"ncb9": {
+"isbldg": 1,
+"urac": "other"
+},
+"ncba": {
+"isbldg": 1,
+"urac": "other"
+},
+"ncbb": {
+"isbldg": 1,
+"urac": "other"
+},
+"ncbc": {
+"isbldg": 1,
+"urac": "other"
+},
+"ncbd": {
+"isbldg": 1,
+"urac": "other"
+},
+"ncbe": {
+"isbldg": 1,
+"urac": "other"
+},
+"ncbf": {
+"isbldg": 1,
+"urac": "other"
+},
+"nccd": {
+"uabi": "A01X,A01V",
+"urac": "human"
+},
+"ncco": {
+"uabi": "A01X,A01V",
+"urac": "human"
+},
+"nccr": {
+"uabi": "A01X,A01V",
+"urac": "human"
+},
+"nccu": {
+"uabi": "A01X,A01V",
+"urac": "human"
+},
+"ncea": {
+"urac": "creeps"
+},
+"ncen": {
+"urac": "creeps"
+},
+"ncer": {
+"urac": "creeps"
+},
+"ncfs": {
+"urac": "creeps"
+},
+"ncg1": {
+"uabi": "Asd2",
+"urac": "other"
+},
+"ncg2": {
+"uabi": "Asd3",
+"urac": "other"
+},
+"ncg3": {
+"uabi": "Asd3",
+"urac": "other"
+},
+"ncgb": {
+"uabi": "Asdg",
+"urac": "other"
+},
+"nchg": {
+"uabi": "Asal",
+"upgr": "Roar,Rome,Robs,Ropg",
+"urac": "orc"
+},
+"nchp": {
+"uabi": "Anh2,ACif,Adsm",
+"urac": "human"
+},
+"nchr": {
+"uabi": "Aens,Asal",
+"upgr": "Roar,Rome,Roen,Ropg",
+"urac": "orc"
+},
+"nchw": {
+"uabi": "Awfb,Suhf,Scri",
+"urac": "orc"
+},
+"ncim": {
+"uabi": "ACsa",
+"urac": "creeps"
+},
+"nckb": {
+"uabi": "Aakb,Advc,Adev",
+"upgr": "Rwdm",
+"urac": "orc"
+},
+"ncks": {
+"uabi": "ACbl,ACdm",
+"urac": "creeps"
+},
+"ncmw": {
+"isbldg": 1,
+"uabi": "Ambt",
+"urac": "demon"
+},
+"ncnk": {
+"uabi": "SCae,ACrn,Awrs",
+"urac": "creeps"
+},
+"ncnt": {
+"isbldg": 1,
+"urac": "other"
+},
+"ncop": {
+"isbldg": 1,
+"uabi": "Avul",
+"urac": "other"
+},
+"ncp2": {
+"isbldg": 1,
+"uabi": "Avul",
+"urac": "other"
+},
+"ncp3": {
+"isbldg": 1,
+"uabi": "Avul",
+"urac": "other"
+},
+"ncpn": {
+"uabi": "Ahar,Arep,Asal",
+"ubui": "ogre,otrb,obar,ofor,oalt,obea,osld,otto,owtw",
+"upgr": "Ropg",
+"urac": "orc"
+},
+"ncrb": {
+"uabi": "Awan",
+"urac": "critters"
+},
+"nct1": {
+"isbldg": 1,
+"urac": "other"
+},
+"nct2": {
+"isbldg": 1,
+"urac": "other"
+},
+"ncta": {
+"isbldg": 1,
+"uabi": "Aent,Aeat,Aro1,Atol",
+"upgr": "Renb",
+"urac": "nightelf"
+},
+"ncte": {
+"isbldg": 1,
+"uabi": "Aent,Aeat,Aro1,Atol",
+"upgr": "Renb",
+"urac": "nightelf"
+},
+"nctl": {
+"isbldg": 1,
+"uabi": "Aent,Aeat,Aro1,Atol",
+"upgr": "Renb",
+"urac": "nightelf"
+},
+"ndch": {
+"isbldg": 1,
+"urac": "other"
+},
+"nder": {
+"uabi": "Awan",
+"urac": "critters"
+},
+"ndfl": {
+"isbldg": 1,
+"uabi": "Avul",
+"urac": "orc"
+},
+"ndgt": {
+"isbldg": 1,
+"urac": "human"
+},
+"ndh0": {
+"isbldg": 1,
+"uabi": "Abds",
+"urac": "other"
+},
+"ndh1": {
+"isbldg": 1,
+"uabi": "Abds",
+"urac": "other"
+},
+"ndh2": {
+"isbldg": 1,
+"uabi": "Abdl,Argl",
+"urac": "other",
+"urev": "1",
+"utra": "ndrl"
+},
+"ndh3": {
+"isbldg": 1,
+"urac": "other",
+"utra": "ndrn,ndrt,ndsa,ncat"
+},
+"ndh4": {
+"isbldg": 1,
+"urac": "other",
+"utra": "ndrs,ndrh"
+},
+"ndke": {
+"isbldg": 1,
+"urac": "other",
+"utra": "nfel,ninf,nbal"
+},
+"ndkw": {
+"isbldg": 1,
+"urac": "other",
+"utra": "nfel,ninf,nbal"
+},
+"ndmg": {
+"isbldg": 1,
+"urac": "undead",
+"utra": "nfel,ninf,nbal"
+},
+"ndmu": {
+"urac": "creeps"
+},
+"ndog": {
+"uabi": "Awan",
+"urac": "critters"
+},
+"ndqn": {
+"urac": "creeps"
+},
+"ndqp": {
+"uabi": "ACdr,ACss",
+"urac": "creeps"
+},
+"ndqs": {
+"uabi": "ACdc,ACua,ACch",
+"urac": "creeps"
+},
+"ndqt": {
+"urac": "creeps"
+},
+"ndqv": {
+"uabi": "ACsi",
+"urac": "creeps"
+},
+"ndr1": {
+"upgr": "Rguv",
+"urac": "other"
+},
+"ndr2": {
+"upgr": "Rguv",
+"urac": "other"
+},
+"ndr3": {
+"upgr": "Rguv",
+"urac": "other"
+},
+"ndrb": {
+"isbldg": 1,
+"upgr": "Rosp",
+"urac": "orc",
+"utra": "nrwm"
+},
+"ndrd": {
+"uabi": "ACim",
+"urac": "creeps"
+},
+"ndrf": {
+"urac": "creeps"
+},
+"ndrg": {
+"isbldg": 1,
+"uabi": "Ane2,Avul",
+"urac": "other"
+},
+"ndrh": {
+"uabi": "Ache,ACbb",
+"urac": "creeps"
+},
+"ndrj": {
+"urac": "creeps"
+},
+"ndrk": {
+"isbldg": 1,
+"uabi": "Ane2,Avul",
+"urac": "other"
+},
+"ndrl": {
+"uabi": "Ahar,Arep",
+"ubui": "ndh2,ndh3,ndh4,nbt2",
+"upgr": "Ropg",
+"urac": "creeps"
+},
+"ndrm": {
+"uabi": "Anh1",
+"urac": "creeps"
+},
+"ndrn": {
+"urac": "creeps"
+},
+"ndro": {
+"isbldg": 1,
+"uabi": "Ane2,Avul",
+"urac": "other"
+},
+"ndrp": {
+"uabi": "ACen",
+"urac": "creeps"
+},
+"ndrr": {
+"isbldg": 1,
+"uabi": "Ane2,Avul",
+"urac": "other"
+},
+"ndrs": {
+"uabi": "ACsw,ACba,AChv",
+"urac": "creeps"
+},
+"ndrt": {
+"uabi": "Apiv,ACev,ACen",
+"urac": "creeps"
+},
+"ndru": {
+"isbldg": 1,
+"uabi": "Ane2,Avul",
+"urac": "other"
+},
+"ndrv": {
+"uabi": "ACwe",
+"urac": "creeps"
+},
+"ndrw": {
+"urac": "creeps"
+},
+"ndrz": {
+"isbldg": 1,
+"uabi": "Ane2,Avul",
+"urac": "other"
+},
+"ndsa": {
+"uabi": "Alit",
+"urac": "creeps"
+},
+"ndt1": {
+"isbldg": 1,
+"urac": "human"
+},
+"ndt2": {
+"isbldg": 1,
+"urac": "human"
+},
+"ndtb": {
+"urac": "creeps"
+},
+"ndth": {
+"uabi": "Anh2,ACsl",
+"urac": "creeps"
+},
+"ndtp": {
+"uabi": "Anh1",
+"urac": "creeps"
+},
+"ndtr": {
+"urac": "creeps"
+},
+"ndtt": {
+"uabi": "ACen",
+"urac": "creeps"
+},
+"ndtw": {
+"uabi": "ACat",
+"urac": "creeps"
+},
+"ndwm": {
+"uabi": "Awan",
+"urac": "critters"
+},
+"nech": {
+"uabi": "Awan",
+"urac": "critters"
+},
+"necr": {
+"uabi": "Awan",
+"urac": "critters"
+},
+"nef0": {
+"isbldg": 1,
+"urac": "human"
+},
+"nef1": {
+"isbldg": 1,
+"urac": "human"
+},
+"nef2": {
+"isbldg": 1,
+"urac": "human"
+},
+"nef3": {
+"isbldg": 1,
+"urac": "human"
+},
+"nef4": {
+"isbldg": 1,
+"urac": "human"
+},
+"nef5": {
+"isbldg": 1,
+"urac": "human"
+},
+"nef6": {
+"isbldg": 1,
+"urac": "human"
+},
+"nef7": {
+"isbldg": 1,
+"urac": "human"
+},
+"nefm": {
+"isbldg": 1,
+"urac": "human"
+},
+"negf": {
+"isbldg": 1,
+"urac": "human"
+},
+"negm": {
+"isbldg": 1,
+"urac": "human"
+},
+"negt": {
+"isbldg": 1,
+"urac": "human"
+},
+"negz": {
+"uabi": "Asds",
+"urac": "orc"
+},
+"nehy": {
+"uabi": "ACff",
+"urac": "creeps"
+},
+"nelb": {
+"uabi": "ACmi,ACfn",
+"urac": "creeps"
+},
+"nele": {
+"uabi": "ACmi",
+"urac": "creeps"
+},
+"nemi": {
+"uabi": "Ahea,Ainf,Adis",
+"upgr": "Rhpt",
+"urac": "human"
+},
+"nenc": {
+"urac": "creeps"
+},
+"nenf": {
+"uabi": "Ashm,ACev",
+"urac": "creeps"
+},
+"nenp": {
+"uabi": "Aenr,ACvs",
+"urac": "creeps"
+},
+"nepl": {
+"uabi": "Aenr,Aap3",
+"urac": "creeps"
+},
+"nerd": {
+"uabi": "ACpa,ANfb",
+"urac": "creeps"
+},
+"ners": {
+"uabi": "ACdm,ACsl",
+"urac": "creeps"
+},
+"nerw": {
+"uabi": "ACbh,ACfd,ACmf",
+"urac": "creeps"
+},
+"net1": {
+"isbldg": 1,
+"urac": "human"
+},
+"net2": {
+"isbldg": 1,
+"urac": "human"
+},
+"nfa1": {
+"uabi": "ARal",
+"urac": "other"
+},
+"nfa2": {
+"uabi": "ARal",
+"urac": "other"
+},
+"nfac": {
+"uabi": "ARal",
+"urac": "other"
+},
+"nfbr": {
+"uabi": "Awan",
+"urac": "critters"
+},
+"nfel": {
+"uabi": "Ambb",
+"urac": "demon"
+},
+"nfgb": {
+"uabi": "ACce",
+"urac": "creeps"
+},
+"nfgl": {
+"uabi": "ACsh,ACcr",
+"urac": "creeps"
+},
+"nfgo": {
+"isbldg": 1,
+"uabi": "ACfb,ACch,ACtn",
+"urac": "creeps"
+},
+"nfgt": {
+"urac": "creeps"
+},
+"nfgu": {
+"urac": "creeps"
+},
+"nfh0": {
+"isbldg": 1,
+"urac": "other"
+},
+"nfh1": {
+"isbldg": 1,
+"urac": "other"
+},
+"nfnp": {
+"isbldg": 1,
+"uabi": "ACnr,ANre,Avul",
+"urac": "nightelf"
+},
+"nfod": {
+"uabi": "ACad,ACsi",
+"urac": "creeps"
+},
+"nfoh": {
+"isbldg": 1,
+"uabi": "Avul,ACnr",
+"urac": "other"
+},
+"nfor": {
+"uabi": "ACcs,ACpu",
+"urac": "creeps"
+},
+"nfot": {
+"uabi": "ACsl,ACmf",
+"urac": "creeps"
+},
+"nfov": {
+"uabi": "Acht,ACce,ACvp",
+"urac": "creeps"
+},
+"nfpc": {
+"urac": "creeps"
+},
+"nfpe": {
+"uabi": "AChv,ACfn",
+"urac": "creeps"
+},
+"nfpl": {
+"urac": "creeps"
+},
+"nfps": {
+"uabi": "ACf2,ACdm",
+"urac": "creeps"
+},
+"nfpt": {
+"uabi": "ACsw",
+"urac": "creeps"
+},
+"nfpu": {
+"uabi": "Awrs,ACac",
+"urac": "creeps"
+},
+"nfr1": {
+"isbldg": 1,
+"urac": "other"
+},
+"nfr2": {
+"isbldg": 1,
+"urac": "other"
+},
+"nfra": {
+"uabi": "Awrs,ACac",
+"urac": "creeps"
+},
+"nfrb": {
+"uabi": "ACff",
+"urac": "creeps"
+},
+"nfre": {
+"uabi": "ACr2,ACls",
+"urac": "creeps"
+},
+"nfrg": {
+"urac": "creeps"
+},
+"nfrl": {
+"urac": "creeps"
+},
+"nfrm": {
+"isbldg": 1,
+"uabi": "Avul",
+"urac": "undead"
+},
+"nfro": {
+"uabi": "Awan",
+"urac": "critters"
+},
+"nfrp": {
+"urac": "creeps"
+},
+"nfrs": {
+"uabi": "ACr2",
+"urac": "creeps"
+},
+"nfrt": {
+"isbldg": 1,
+"urac": "human"
+},
+"nfsh": {
+"uabi": "Anh2,ACif,ACd2",
+"urac": "creeps"
+},
+"nfsp": {
+"uabi": "Anh1,ACdm",
+"urac": "creeps"
+},
+"nft1": {
+"isbldg": 1,
+"urac": "human"
+},
+"nft2": {
+"isbldg": 1,
+"urac": "human"
+},
+"nftb": {
+"urac": "creeps"
+},
+"nftk": {
+"uabi": "ACat",
+"urac": "creeps"
+},
+"nftr": {
+"urac": "creeps"
+},
+"nftt": {
+"uabi": "ACen",
+"urac": "creeps"
+},
+"nfv0": {
+"isbldg": 1,
+"urac": "nightelf"
+},
+"nfv1": {
+"isbldg": 1,
+"urac": "nightelf"
+},
+"nfv2": {
+"isbldg": 1,
+"urac": "nightelf"
+},
+"nfv3": {
+"isbldg": 1,
+"urac": "nightelf"
+},
+"nfv4": {
+"isbldg": 1,
+"urac": "nightelf"
+},
+"ngad": {
+"isbldg": 1,
+"uabi": "Ane2,Andt,Avul",
+"urac": "other"
+},
+"ngbl": {
+"urac": "orc"
+},
+"ngdk": {
+"urac": "creeps"
+},
+"nggd": {
+"uabi": "ACmi,ACtb",
+"urac": "creeps"
+},
+"nggg": {
+"uabi": "ACmi,ACtb,ACtc",
+"urac": "creeps"
+},
+"nggm": {
+"uabi": "ACmi,ACtb,ACtc",
+"urac": "creeps"
+},
+"nggr": {
+"uabi": "ACmi,ACtb,ACtc",
+"urac": "creeps"
+},
+"ngh1": {
+"uabi": "ACps",
+"urac": "creeps"
+},
+"ngh2": {
+"uabi": "ACps,ACcs",
+"urac": "creeps"
+},
+"ngir": {
+"uabi": "Ahr3",
+"urac": "creeps"
+},
+"nglm": {
+"uabi": "Amnx,Amin",
+"urac": "creeps"
+},
+"ngme": {
+"isbldg": 1,
+"uabi": "Aneu,Avul,Apit",
+"urac": "other",
+"usei": "stwp,bspd,dust,tret,prvt,cnob,stel,pnvl,shea,spro,pinv"
+},
+"ngna": {
+"urac": "creeps"
+},
+"ngnb": {
+"urac": "creeps"
+},
+"ngnh": {
+"isbldg": 1,
+"urac": "other"
+},
+"ngni": {
+"isbldg": 1,
+"urac": "undead"
+},
+"ngno": {
+"urac": "creeps"
+},
+"ngns": {
+"uabi": "ACvs",
+"urac": "creeps"
+},
+"ngnv": {
+"uabi": "ACac",
+"urac": "creeps"
+},
+"ngnw": {
+"uabi": "ACpu",
+"urac": "creeps"
+},
+"ngob": {
+"isbldg": 1,
+"urac": "nightelf"
+},
+"ngog": {
+"uabi": "Awan",
+"urac": "critters"
+},
+"ngol": {
+"isbldg": 1,
+"uabi": "Agld,Avul",
+"urac": "other"
+},
+"ngos": {
+"uabi": "ACbl,Ansk,Awrs,ACac",
+"urac": "creeps"
+},
+"ngow": {
+"uabi": "ANbh,ACbl,ACro",
+"urac": "creeps"
+},
+"ngrd": {
+"uabi": "Advc,ACdv,ACmi",
+"urac": "creeps"
+},
+"ngrk": {
+"uabi": "ACmi,ACsw",
+"urac": "creeps"
+},
+"ngrw": {
+"urac": "creeps"
+},
+"ngsp": {
+"uabi": "Asds",
+"urac": "creeps"
+},
+"ngst": {
+"uabi": "ACmi,ACtb",
+"urac": "creeps"
+},
+"ngt2": {
+"isbldg": 1,
+"urac": "other"
+},
+"ngwr": {
+"isbldg": 1,
+"urac": "human"
+},
+"ngz1": {
+"upgr": "Rguv",
+"urac": "creeps"
+},
+"ngz2": {
+"uabi": "ANbh",
+"upgr": "Rguv",
+"urac": "creeps"
+},
+"ngz3": {
+"uabi": "ANbh,ANbl",
+"upgr": "Rguv",
+"urac": "creeps"
+},
+"ngz4": {
+"uabi": "ANb2,ACrk",
+"upgr": "Rguv",
+"urac": "other"
+},
+"ngza": {
+"uabi": "ANb2,ACrk",
+"upgr": "Rguv",
+"urac": "other"
+},
+"ngzc": {
+"uabi": "ACrk",
+"upgr": "Rguv",
+"urac": "other"
+},
+"ngzd": {
+"uabi": "ANbh,ACrk",
+"upgr": "Rguv",
+"urac": "other"
+},
+"nhar": {
+"urac": "creeps"
+},
+"nhcn": {
+"isbldg": 1,
+"uabi": "Avul",
+"urac": "nightelf"
+},
+"nhdc": {
+"uabi": "ACcs",
+"urac": "creeps"
+},
+"nhea": {
+"upgr": "Resm,Rema,Reib,Remk,Reuv,Repm",
+"urac": "human"
+},
+"nheb": {
+"isbldg": 1,
+"urac": "human",
+"ures": "Rhde",
+"utra": "hhes,nhea,nws1"
+},
+"nhef": {
+"urac": "human"
+},
+"nhem": {
+"urac": "human"
+},
+"nhew": {
+"uabi": "Ahar,Ahrp",
+"ubui": "htow,hhou,hbar,hbla,hwtw,halt,nnsg,hars,hlum,nnsa,hvlt",
+"upgr": "Rhlh,Rguv",
+"urac": "human"
+},
+"nhfp": {
+"urac": "creeps"
+},
+"nhhr": {
+"uabi": "ACrd,ACca",
+"urac": "creeps"
+},
+"nhmc": {
+"uabi": "Awan",
+"urac": "critters"
+},
+"nhn2": {
+"isbldg": 1,
+"urac": "other"
+},
+"nhns": {
+"isbldg": 1,
+"urac": "other"
+},
+"nhrh": {
+"uabi": "ACcs,ACsl",
+"urac": "creeps"
+},
+"nhrq": {
+"uabi": "ACr2,ACcy",
+"urac": "creeps"
+},
+"nhrr": {
+"urac": "creeps"
+},
+"nhrw": {
+"uabi": "ACff",
+"urac": "creeps"
+},
+"nhyc": {
+"uabi": "Advc,ACdv,ANth,Ansk",
+"upgr": "Rguv,Rnam,Rnat",
+"urac": "naga"
+},
+"nhyd": {
+"uabi": "Aspo, Aspt",
+"urac": "creeps"
+},
+"nhyh": {
+"uabi": "Aspo",
+"urac": "creeps"
+},
+"nhym": {
+"uabi": "ACsw,ACpy,ACc3",
+"urac": "human"
+},
+"nico": {
+"isbldg": 1,
+"urac": "other"
+},
+"nina": {
+"uabi": "ANin",
+"urac": "creeps"
+},
+"ninc": {
+"urac": "creeps"
+},
+"ninf": {
+"uabi": "ACmi,ANpi,ACrk",
+"urac": "demon"
+},
+"ninm": {
+"uabi": "ACbc",
+"urac": "creeps"
+},
+"nitb": {
+"isbldg": 1,
+"urac": "human"
+},
+"nith": {
+"uabi": "Anh2,ACf2,ACd2",
+"urac": "creeps"
+},
+"nitp": {
+"uabi": "Anh1",
+"urac": "creeps"
+},
+"nitr": {
+"urac": "creeps"
+},
+"nits": {
+"urac": "creeps"
+},
+"nitt": {
+"uabi": "ACen",
+"urac": "creeps"
+},
+"nitw": {
+"uabi": "ACat",
+"urac": "creeps"
+},
+"njg1": {
+"urac": "creeps"
+},
+"njga": {
+"urac": "creeps"
+},
+"njgb": {
+"uabi": "ACtc",
+"urac": "creeps"
+},
+"njks": {
+"urac": "human"
+},
+"nkob": {
+"urac": "creeps"
+},
+"nkog": {
+"uabi": "ACsw,ACdm",
+"urac": "creeps"
+},
+"nkol": {
+"uabi": "ACac,ACbh",
+"urac": "creeps"
+},
+"nkot": {
+"uabi": "ACbh",
+"urac": "creeps"
+},
+"nlds": {
+"uabi": "Aenw,Aslp",
+"urac": "creeps"
+},
+"nlkl": {
+"uabi": "ACce,ACav",
+"urac": "creeps"
+},
+"nlpd": {
+"urac": "creeps"
+},
+"nlpr": {
+"urac": "creeps"
+},
+"nlps": {
+"urac": "creeps"
+},
+"nlrv": {
+"uabi": "ACcv,ACf2",
+"urac": "creeps"
+},
+"nlsn": {
+"urac": "creeps"
+},
+"nltc": {
+"uabi": "Anh1,ACf2",
+"urac": "creeps"
+},
+"nltl": {
+"uabi": "Alit,ACpu",
+"urac": "creeps"
+},
+"nlur": {
+"urac": "creeps"
+},
+"nlv1": {
+"upgr": "Rguv",
+"urac": "other"
+},
+"nlv2": {
+"upgr": "Rguv",
+"urac": "other"
+},
+"nlv3": {
+"upgr": "Rguv",
+"urac": "other"
+},
+"nmam": {
+"urac": "creeps"
+},
+"nmbg": {
+"uabi": "Anh1",
+"urac": "creeps"
+},
+"nmcf": {
+"urac": "creeps"
+},
+"nmdm": {
+"uabi": "Amrf",
+"urac": "human"
+},
+"nmdr": {
+"urac": "creeps"
+},
+"nmed": {
+"uabi": "Amrf",
+"urac": "human"
+},
+"nmer": {
+"isbldg": 1,
+"uabi": "Ane2,Avul",
+"urac": "other"
+},
+"nmfs": {
+"uabi": "ACcn",
+"urac": "creeps"
+},
+"nmg0": {
+"isbldg": 1,
+"urac": "other"
+},
+"nmg1": {
+"isbldg": 1,
+"urac": "other"
+},
+"nmg2": {
+"isbldg": 1,
+"urac": "other"
+},
+"nmgd": {
+"uabi": "ACmi,ACcb,ACtc",
+"urac": "creeps"
+},
+"nmgr": {
+"uabi": "ACmi,ACcb",
+"urac": "creeps"
+},
+"nmgv": {
+"isbldg": 1,
+"urac": "human"
+},
+"nmgw": {
+"uabi": "ACmi",
+"urac": "creeps"
+},
+"nmh0": {
+"isbldg": 1,
+"urac": "other"
+},
+"nmh1": {
+"isbldg": 1,
+"urac": "other"
+},
+"nmit": {
+"urac": "creeps"
+},
+"nmmu": {
+"uabi": "ACcr",
+"urac": "creeps"
+},
+"nmoo": {
+"isbldg": 1,
+"uabi": "Avul,ANre",
+"urac": "other"
+},
+"nmpe": {
+"uabi": "ANha,Arep",
+"ubui": "nnfm,nntg,nntt,nnsg,nnsa,nnad",
+"urac": "naga"
+},
+"nmpg": {
+"uabi": "Aap3",
+"urac": "creeps"
+},
+"nmr0": {
+"isbldg": 1,
+"uabi": "Ane2,Avul",
+"urac": "other"
+},
+"nmr2": {
+"isbldg": 1,
+"uabi": "Ane2,Avul",
+"urac": "other"
+},
+"nmr3": {
+"isbldg": 1,
+"uabi": "Ane2,Avul",
+"urac": "other"
+},
+"nmr4": {
+"isbldg": 1,
+"uabi": "Ane2,Avul",
+"urac": "other"
+},
+"nmr5": {
+"isbldg": 1,
+"uabi": "Ane2,Avul",
+"urac": "other"
+},
+"nmr6": {
+"isbldg": 1,
+"uabi": "Ane2,Avul",
+"urac": "other"
+},
+"nmr7": {
+"isbldg": 1,
+"uabi": "Ane2,Avul",
+"urac": "other"
+},
+"nmr8": {
+"isbldg": 1,
+"uabi": "Ane2,Avul",
+"urac": "other"
+},
+"nmr9": {
+"isbldg": 1,
+"uabi": "Ane2,Avul",
+"urac": "other"
+},
+"nmra": {
+"isbldg": 1,
+"uabi": "Ane2,Avul",
+"urac": "other"
+},
+"nmrb": {
+"isbldg": 1,
+"uabi": "Ane2,Avul",
+"urac": "other"
+},
+"nmrc": {
+"isbldg": 1,
+"uabi": "Ane2,Avul",
+"urac": "other"
+},
+"nmrd": {
+"isbldg": 1,
+"uabi": "Ane2,Avul",
+"urac": "other"
+},
+"nmre": {
+"isbldg": 1,
+"uabi": "Ane2,Avul",
+"urac": "other"
+},
+"nmrf": {
+"isbldg": 1,
+"uabi": "Ane2,Avul",
+"urac": "other"
+},
+"nmrk": {
+"isbldg": 1,
+"uabi": "Aneu,Asid,Avul,Asud,Apit",
+"urac": "other"
+},
+"nmrl": {
+"urac": "creeps"
+},
+"nmrm": {
+"uabi": "ACvs,Ashm",
+"urac": "creeps"
+},
+"nmrr": {
+"uabi": "ACen",
+"urac": "creeps"
+},
+"nmrv": {
+"uabi": "ACac",
+"urac": "creeps"
+},
+"nmsc": {
+"uabi": "AChx,ACcs",
+"urac": "creeps"
+},
+"nmsh": {
+"urac": "orc"
+},
+"nmsn": {
+"uabi": "ACsw,ACdm",
+"urac": "creeps"
+},
+"nmtw": {
+"urac": "creeps"
+},
+"nmyr": {
+"uabi": "ANen,Asb1",
+"upgr": "Rguv,Rnam,Rnat,Rnsb,Rnen",
+"urac": "naga"
+},
+"nmys": {
+"uabi": "Asb1",
+"upgr": "Rguv,Rnam,Rnat,Rnsb,Rnen",
+"urac": "naga"
+},
+"nnad": {
+"isbldg": 1,
+"uabi": "Abds",
+"urac": "naga",
+"urev": "1"
+},
+"nndk": {
+"urac": "creeps"
+},
+"nndr": {
+"uabi": "ACmi,ACcr",
+"urac": "creeps"
+},
+"nnfm": {
+"isbldg": 1,
+"uabi": "Abds",
+"urac": "naga"
+},
+"nnht": {
+"urac": "creeps"
+},
+"nnmg": {
+"upgr": "Rguv,Rnam,Rnat",
+"urac": "naga"
+},
+"nnom": {},
+"nnrg": {
+"uabi": "Asb2,ACcv,ACcb,ACwe,ACsk",
+"upgr": "Rguv,Rnam,Rnat,Rnsb",
+"urac": "naga"
+},
+"nnrs": {
+"uabi": "Asb2",
+"upgr": "Rguv,Rnam,Rnat,Rnsb",
+"urac": "naga"
+},
+"nnsa": {
+"isbldg": 1,
+"uabi": "Abds",
+"urac": "naga",
+"ures": "Rnsw,Rnsi",
+"utra": "nnsw,nwgs"
+},
+"nnsg": {
+"isbldg": 1,
+"uabi": "Abds",
+"urac": "naga",
+"ures": "Rnen",
+"utra": "nmyr,nsnp,nhyc"
+},
+"nnsu": {
+"uabi": "Acny,ACfu,ANpa,Ahnl",
+"upgr": "Rnsw,Rguv",
+"urac": "naga"
+},
+"nnsw": {
+"uabi": "Acny,ACfu,ANpa",
+"upgr": "Rnsw,Rguv",
+"urac": "naga"
+},
+"nntg": {
+"isbldg": 1,
+"uabi": "Abds",
+"urac": "naga"
+},
+"nntt": {
+"isbldg": 1,
+"uabi": "Argl,Abds",
+"urac": "naga",
+"ures": "Rnat,Rnam,Rnsb",
+"utra": "nmpe,nnmg"
+},
+"nnwa": {
+"uabi": "Assp",
+"urac": "creeps"
+},
+"nnwl": {
+"uabi": "ACwb,ACrd,Aspa",
+"urac": "creeps"
+},
+"nnwq": {
+"uabi": "ACua,ACca,ACrd,Aspa",
+"urac": "creeps"
+},
+"nnwr": {
+"uabi": "ACrd,ACdm,Aspa",
+"urac": "creeps"
+},
+"nnws": {
+"uabi": "Assp",
+"urac": "creeps"
+},
+"nnzg": {
+"isbldg": 1,
+"urac": "other"
+},
+"noga": {
+"uabi": "SCae,ANta,ACbh",
+"urac": "creeps"
+},
+"nogl": {
+"uabi": "ACav,ACsh",
+"urac": "creeps"
+},
+"nogm": {
+"urac": "creeps"
+},
+"nogn": {
+"uabi": "ACro",
+"urac": "creeps"
+},
+"nogo": {
+"uabi": "ACen",
+"urac": "creeps"
+},
+"nogr": {
+"urac": "creeps"
+},
+"nomg": {
+"uabi": "ACbb",
+"urac": "creeps"
+},
+"now2": {
+"uabi": "Avul,ACmi,Adtg",
+"urac": "nightelf"
+},
+"now3": {
+"uabi": "Avul,ACmi,Adtg",
+"urac": "nightelf"
+},
+"nowb": {
+"urac": "creeps"
+},
+"nowe": {
+"urac": "creeps"
+},
+"nowk": {
+"uabi": "ACbh,Awrs",
+"urac": "creeps"
+},
+"nowl": {
+"uabi": "Avul,ACmi,Adtg",
+"urac": "nightelf"
+},
+"npfl": {
+"urac": "creeps"
+},
+"npfm": {
+"uabi": "ACbk,ACde",
+"urac": "creeps"
+},
+"npgf": {
+"isbldg": 1,
+"uabi": "Aspi",
+"upgr": "Rosp",
+"urac": "orc"
+},
+"npgr": {
+"isbldg": 1,
+"urac": "orc"
+},
+"npig": {
+"uabi": "Awan",
+"urac": "critters"
+},
+"nplb": {
+"urac": "creeps"
+},
+"nplg": {
+"urac": "creeps"
+},
+"npn1": {
+"uabi": "Apig,ACrk",
+"urac": "creeps"
+},
+"npn2": {
+"uabi": "Adsm,ACcy,ACrk,ANwk",
+"urac": "creeps"
+},
+"npn3": {
+"uabi": "ACmi,ACpv,ANta,ACrk",
+"urac": "creeps"
+},
+"npn4": {
+"uabi": "Apig,ACrk",
+"urac": "creeps"
+},
+"npn5": {
+"uabi": "Adsm,ACcy,ACrk,ANwk",
+"urac": "creeps"
+},
+"npn6": {
+"uabi": "ACmi,ACpv,ANta,ACrk",
+"urac": "creeps"
+},
+"npng": {
+"uabi": "Awan",
+"urac": "critters"
+},
+"npnw": {
+"uabi": "Awan",
+"urac": "critters"
+},
+"nqb1": {
+"upgr": "Rguv",
+"urac": "other"
+},
+"nqb2": {
+"uabi": "Afzy",
+"upgr": "Rguv",
+"urac": "other"
+},
+"nqb3": {
+"uabi": "Afzy",
+"upgr": "Rguv",
+"urac": "other"
+},
+"nqb4": {
+"uabi": "Afzy",
+"upgr": "Rguv",
+"urac": "other"
+},
+"nqbh": {
+"uabi": "ACev",
+"urac": "creeps"
+},
+"nrac": {
+"uabi": "Awan",
+"urac": "critters"
+},
+"nrat": {
+"uabi": "Awan",
+"urac": "critters"
+},
+"nrdk": {
+"urac": "creeps"
+},
+"nrdr": {
+"urac": "creeps"
+},
+"nrel": {
+"urac": "creeps"
+},
+"nrog": {
+"uabi": "Ashm",
+"urac": "creeps"
+},
+"nrvd": {
+"uabi": "ACrd,ACdc,ACad",
+"urac": "creeps"
+},
+"nrvf": {
+"uabi": "ACim",
+"urac": "creeps"
+},
+"nrvi": {
+"uabi": "ACvp,ACfn",
+"urac": "creeps"
+},
+"nrvl": {
+"uabi": "ACpu,ACcl",
+"urac": "creeps"
+},
+"nrvs": {
+"uabi": "ACbz",
+"urac": "creeps"
+},
+"nrwm": {
+"uabi": "Advc,ACdv,ACmi",
+"urac": "creeps"
+},
+"nrzb": {
+"urac": "creeps"
+},
+"nrzg": {
+"uabi": "ACah,ACtb",
+"urac": "creeps"
+},
+"nrzm": {
+"uabi": "AChw,ACs9",
+"urac": "creeps"
+},
+"nrzs": {
+"urac": "creeps"
+},
+"nrzt": {
+"urac": "creeps"
+},
+"nsat": {
+"uabi": "ACpu",
+"urac": "creeps"
+},
+"nsbm": {
+"uabi": "ACvs,ACen,Aspd",
+"urac": "creeps"
+},
+"nsbs": {
+"uabi": "Asb3",
+"upgr": "Rguv,Rnam,Rnat,Rnsb",
+"urac": "naga"
+},
+"nsc2": {
+"urac": "creeps"
+},
+"nsc3": {
+"urac": "creeps"
+},
+"nsca": {
+"urac": "creeps"
+},
+"nscb": {
+"urac": "creeps"
+},
+"nsce": {
+"urac": "creeps"
+},
+"nsea": {
+"uabi": "Awan",
+"urac": "critters"
+},
+"nsel": {
+"uabi": "ACbh",
+"urac": "creeps"
+},
+"nser": {
+"urac": "human"
+},
+"nsgb": {
+"uabi": "ACpv,Awrs,ACtb",
+"urac": "creeps"
+},
+"nsgg": {
+"uabi": "ACmi",
+"urac": "creeps"
+},
+"nsgh": {
+"uabi": "ACpv,ACen",
+"urac": "creeps"
+},
+"nsgn": {
+"uabi": "ACpv",
+"urac": "creeps"
+},
+"nsgt": {
+"uabi": "ACvs,ACen",
+"urac": "creeps"
+},
+"nsha": {
+"uabi": "Awan",
+"urac": "critters"
+},
+"nshe": {
+"uabi": "Awan",
+"urac": "critters"
+},
+"nshf": {
+"uabi": "Awan",
+"urac": "critters"
+},
+"nshp": {
+"isbldg": 1,
+"uabi": "Ane2,Avul",
+"urac": "other"
+},
+"nshr": {
+"isbldg": 1,
+"urac": "undead"
+},
+"nshw": {
+"uabi": "Awan",
+"urac": "critters"
+},
+"nska": {
+"urac": "creeps"
+},
+"nske": {
+"urac": "creeps"
+},
+"nskf": {
+"uabi": "ACsa",
+"urac": "creeps"
+},
+"nskg": {
+"urac": "creeps"
+},
+"nskk": {
+"uabi": "Awan",
+"urac": "critters"
+},
+"nskm": {
+"uabi": "ACcw",
+"urac": "creeps"
+},
+"nsko": {
+"urac": "creeps"
+},
+"nslf": {
+"uabi": "ACsw",
+"urac": "creeps"
+},
+"nslh": {
+"urac": "creeps"
+},
+"nsll": {
+"uabi": "ACim,ACrf,Advc,ACdv",
+"urac": "creeps"
+},
+"nslm": {
+"uabi": "ACsw",
+"urac": "creeps"
+},
+"nsln": {
+"uabi": "ACsw",
+"urac": "creeps"
+},
+"nslr": {
+"uabi": "ACim,ACfb",
+"urac": "creeps"
+},
+"nslv": {
+"uabi": "ACbl,Ambd,ACdm",
+"urac": "creeps"
+},
+"nsno": {
+"uabi": "Awan",
+"urac": "critters"
+},
+"nsnp": {
+"uabi": "Aspo,Asb3",
+"upgr": "Rguv,Rnam,Rnat,Rnsb",
+"urac": "naga"
+},
+"nsns": {
+"uabi": "ACsw,ACdm",
+"urac": "creeps"
+},
+"nsoc": {
+"uabi": "ACdc",
+"urac": "creeps"
+},
+"nsog": {
+"urac": "creeps"
+},
+"nspb": {
+"urac": "creeps"
+},
+"nspc": {
+"urac": "orc"
+},
+"nspd": {
+"urac": "creeps"
+},
+"nspg": {
+"urac": "creeps"
+},
+"nspp": {
+"urac": "creeps"
+},
+"nspr": {
+"urac": "creeps"
+},
+"nsqa": {
+"uabi": "ACtc,ACfr,ACrn",
+"urac": "creeps"
+},
+"nsqe": {
+"uabi": "ACbh,ACfr",
+"urac": "creeps"
+},
+"nsqo": {
+"uabi": "ACrj,ACro",
+"urac": "creeps"
+},
+"nsqt": {
+"urac": "creeps"
+},
+"nsra": {
+"urac": "creeps"
+},
+"nsrh": {
+"uabi": "ACpu",
+"urac": "creeps"
+},
+"nsrn": {
+"uabi": "ACbl,ACcl",
+"urac": "creeps"
+},
+"nsrv": {
+"urac": "creeps"
+},
+"nsrw": {
+"uabi": "ACmo,ACad",
+"urac": "creeps"
+},
+"nssn": {
+"urac": "nightelf"
+},
+"nssp": {
+"uabi": "ACvs",
+"urac": "creeps"
+},
+"nsth": {
+"uabi": "ACbl,ACua,ACad",
+"urac": "creeps"
+},
+"nstl": {
+"uabi": "Ambd,ACrd",
+"urac": "creeps"
+},
+"nsts": {
+"uabi": "ACcs,Ashm",
+"urac": "creeps"
+},
+"nstw": {
+"uabi": "Alit,ACls,ACcl,Advc,ACdv",
+"urac": "creeps"
+},
+"nsty": {
+"urac": "creeps"
+},
+"nsw1": {
+"upgr": "Rguv",
+"urac": "creeps"
+},
+"nsw2": {
+"uabi": "Afbb",
+"upgr": "Rguv",
+"urac": "creeps"
+},
+"nsw3": {
+"uabi": "Afbb,Ambb",
+"upgr": "Rguv",
+"urac": "creeps"
+},
+"ntav": {
+"isbldg": 1,
+"uabi": "Ane2,Avul,Aawa",
+"urac": "other"
+},
+"nten": {
+"isbldg": 1,
+"urac": "other"
+},
+"nth0": {
+"isbldg": 1,
+"urac": "other"
+},
+"nth1": {
+"isbldg": 1,
+"urac": "other"
+},
+"nthl": {
+"uabi": "Alit,ACt2",
+"urac": "creeps"
+},
+"nthr": {
+"urac": "nightelf"
+},
+"ntka": {
+"urac": "creeps"
+},
+"ntkc": {
+"uabi": "ACac",
+"urac": "creeps"
+},
+"ntkf": {
+"urac": "creeps"
+},
+"ntkh": {
+"uabi": "ACdm,Anh1",
+"urac": "creeps"
+},
+"ntks": {
+"uabi": "ACif",
+"urac": "creeps"
+},
+"ntkt": {
+"uabi": "ACen",
+"urac": "creeps"
+},
+"ntkw": {
+"urac": "creeps"
+},
+"ntn2": {
+"isbldg": 1,
+"urac": "other"
+},
+"ntn3": {
+"isbldg": 1,
+"urac": "other"
+},
+"ntnt": {
+"isbldg": 1,
+"urac": "other"
+},
+"ntor": {
+"uabi": "Atdg,Atsp,Aasl",
+"urac": "other"
+},
+"ntrd": {
+"uabi": "ACc2,ACdv,Advc,ANt2",
+"urac": "creeps"
+},
+"ntrg": {
+"uabi": "ANth",
+"urac": "creeps"
+},
+"ntrh": {
+"uabi": "ANth",
+"urac": "creeps"
+},
+"ntrs": {
+"uabi": "ANth",
+"urac": "creeps"
+},
+"ntrt": {
+"uabi": "ANth",
+"urac": "creeps"
+},
+"ntrv": {
+"urac": "creeps"
+},
+"ntt1": {
+"isbldg": 1,
+"urac": "human"
+},
+"ntt2": {
+"isbldg": 1,
+"urac": "other"
+},
+"ntws": {
+"urac": "creeps"
+},
+"ntx2": {
+"isbldg": 1,
+"urac": "human"
+},
+"nubk": {
+"urac": "creeps"
+},
+"nubr": {
+"uabi": "ACen",
+"urac": "creeps"
+},
+"nubw": {
+"uabi": "ACuf",
+"urac": "creeps"
+},
+"nvde": {
+"uabi": "ACfl,ACde",
+"urac": "creeps"
+},
+"nvdg": {
+"uabi": "ACf2,ACcl",
+"urac": "creeps"
+},
+"nvdl": {
+"urac": "creeps"
+},
+"nvdw": {
+"uabi": "ACcw",
+"urac": "creeps"
+},
+"nvil": {
+"urac": "commoner"
+},
+"nvk2": {
+"urac": "commoner"
+},
+"nvl2": {
+"urac": "commoner"
+},
+"nvlk": {
+"urac": "commoner"
+},
+"nvlw": {
+"urac": "commoner"
+},
+"nvr0": {
+"isbldg": 1,
+"urac": "nightelf"
+},
+"nvr1": {
+"isbldg": 1,
+"urac": "nightelf"
+},
+"nvr2": {
+"isbldg": 1,
+"urac": "nightelf"
+},
+"nvul": {
+"uabi": "Awan",
+"urac": "critters"
+},
+"nw2w": {
+"uabi": "ACfb,ACuf,ACcr",
+"upgr": "Rost",
+"urac": "orc"
+},
+"nwad": {
+"uabi": "Adt1,Aeth,Avul",
+"urac": "orc"
+},
+"nwar": {
+"uabi": "Srtt,Aroc",
+"upgr": "Rhar,Rhra,Rhrt,Rguv",
+"urac": "human"
+},
+"nwat": {
+"uabi": "ACbl",
+"urac": "nightelf"
+},
+"nwc1": {
+"isbldg": 1,
+"urac": "orc"
+},
+"nwc2": {
+"isbldg": 1,
+"urac": "orc"
+},
+"nwc3": {
+"isbldg": 1,
+"urac": "orc"
+},
+"nwc4": {
+"isbldg": 1,
+"urac": "orc"
+},
+"nwe1": {
+"uabi": "ANtr",
+"upgr": "Rguv",
+"urac": "other"
+},
+"nwe2": {
+"uabi": "ANtr,Alit",
+"upgr": "Rguv",
+"urac": "other"
+},
+"nwe3": {
+"uabi": "ANtr,Alit,Apiv",
+"upgr": "Rguv",
+"urac": "other"
+},
+"nwen": {
+"urac": "creeps"
+},
+"nwgs": {
+"uabi": "Andm",
+"upgr": "Rguv,Rnam,Rnat,Rnsi",
+"urac": "naga"
+},
+"nwgt": {
+"isbldg": 1,
+"uabi": "Awrp,Avul",
+"urac": "other"
+},
+"nwiz": {
+"urac": "creeps"
+},
+"nwld": {
+"uabi": "ACct,ACro",
+"urac": "creeps"
+},
+"nwlg": {
+"uabi": "ACct",
+"urac": "creeps"
+},
+"nwlt": {
+"urac": "creeps"
+},
+"nwna": {
+"uabi": "Awrs,ACbh,ACrn",
+"urac": "creeps"
+},
+"nwnr": {
+"uabi": "ACbh",
+"urac": "creeps"
+},
+"nwns": {
+"uabi": "ACrj,ACro",
+"urac": "creeps"
+},
+"nwrg": {
+"uabi": "ACmi",
+"urac": "creeps"
+},
+"nws1": {
+"uabi": "ACen",
+"upgr": "Rhla",
+"urac": "human"
+},
+"nws2": {},
+"nwwd": {
+"uabi": "ACct,ACro",
+"urac": "creeps"
+},
+"nwwf": {
+"urac": "creeps"
+},
+"nwwg": {
+"uabi": "ACct",
+"urac": "creeps"
+},
+"nwzd": {
+"uabi": "ACrd,ACba,ACpy",
+"urac": "creeps"
+},
+"nwzg": {
+"uabi": "ACpu,ACls",
+"urac": "creeps"
+},
+"nwzr": {
+"uabi": "ACf2",
+"urac": "creeps"
+},
+"nwzw": {
+"uabi": "ACbl",
+"urac": "creeps"
+},
+"nzep": {
+"uabi": "Sch3,Achd,Aloa,Adro",
+"urac": "creeps"
+},
+"nzin": {
+"isbldg": 1,
+"uabi": "Avul",
+"urac": "other"
+},
+"nzlc": {
+"urac": "undead"
+},
+"nzof": {
+"urac": "undead"
+},
+"nzom": {
+"urac": "undead"
+},
+"oalt": {
+"isbldg": 1,
+"uabi": "Abds,Aspi",
+"upgr": "Rosp,Rgfo",
+"urac": "orc",
+"urev": "1",
+"utra": "Obla,Ofar,Otch,Oshd"
+},
+"oang": {},
+"obai": {
+"uabi": "Acpf,Aspl,Adcn,Aast,Aion,ACsk",
+"upgr": "Rowt,Ropm,Rguv",
+"urac": "orc"
+},
+"obar": {
+"isbldg": 1,
+"uabi": "Abds,Aspi",
+"upgr": "Rosp,Rgfo",
+"urac": "orc",
+"ures": "Robs,Rotr,Robk,Robf",
+"utra": "ogru,ohun,otbk,ocat"
+},
+"obea": {
+"isbldg": 1,
+"uabi": "Abds,Aspi",
+"upgr": "Rosp,Rgfo",
+"urac": "orc",
+"ures": "Roen,Rovs,Rwdm,Rolf",
+"utra": "orai,okod,owyv,otbr"
+},
+"obot": {
+"uabi": "Sch5,Slo3,Sdro",
+"urac": "orc"
+},
+"ocat": {
+"uabi": "Abof",
+"upgr": "Roar,Rora,Robf,Rolf,Rguv",
+"urac": "orc"
+},
+"ocbw": {
+"isbldg": 1,
+"uabi": "Abds,Aspi,Abun,Sbtl,Astd,Arbr,Aorb",
+"upgr": "Rosp,Rorb,Rgfo",
+"urac": "orc"
+},
+"odes": {
+"urac": "orc"
+},
+"odkt": {
+"uabi": "ACmo,ACad",
+"urac": "orc"
+},
+"odoc": {
+"uabi": "Aeye,Ahwd,Asta,Aion,Aotr",
+"upgr": "Rowd,Rotr,Ropm,Rguv",
+"urac": "orc"
+},
+"oeye": {
+"uabi": "Adt1,Aeth",
+"urac": "orc"
+},
+"ofor": {
+"isbldg": 1,
+"uabi": "Abds,Aspi,Arlm",
+"upgr": "Rosp,Rgfo",
+"urac": "orc",
+"ures": "Rome,Roar,Rora,Rosp,Rorb"
+},
+"ofrt": {
+"isbldg": 1,
+"uabi": "Abdl,Aspi,Argl,Aosp",
+"upgr": "Rosp,Rgfo",
+"urac": "orc",
+"ures": "Ropg,Ropm",
+"utra": "opeo"
+},
+"ogre": {
+"isbldg": 1,
+"uabi": "Abdl,Aspi,Argl,Aosp",
+"upgr": "Rosp,Rgfo",
+"urac": "orc",
+"ures": "Ropg,Ropm",
+"utra": "opeo"
+},
+"ogrk": {
+"uabi": "Asal,Aion",
+"upgr": "Roar,Rome,Robs,Ropg,Ropm,Rguv",
+"urac": "orc"
+},
+"ogru": {
+"uabi": "Asal,Aion,Aobs",
+"upgr": "Roar,Rome,Robs,Ropg,Ropm,Rguv",
+"urac": "orc"
+},
+"ohun": {
+"uabi": "Sbsk,Aion,Absk,Aobk,Aotr",
+"upgr": "Roar,Rora,Rotr,Ropm,Robk,Rguv",
+"urac": "orc"
+},
+"ohwd": {
+"uabi": "Aoar",
+"urac": "orc"
+},
+"ojgn": {
+"urac": "orc"
+},
+"okod": {
+"uabi": "Aakb,Advc,Adev,Apak",
+"upgr": "Rwdm,Rguv",
+"urac": "orc"
+},
+"omtg": {
+"upgr": "Roar,Rome",
+"urac": "orc"
+},
+"onzg": {
+"uabi": "Aens,Asal,Aion",
+"upgr": "Roar,Rome,Roen,Ropg,Ropm,Rguv",
+"urac": "orc"
+},
+"oosc": {
+"urac": "orc"
+},
+"opeo": {
+"uabi": "Ahar,Arep,Asal",
+"ubui": "ogre,otrb,orbr,obar,ofor,oalt,obea,osld,otto,owtw,ovln",
+"upgr": "Ropg,Rguv",
+"urac": "orc"
+},
+"orai": {
+"uabi": "Aens,Asal,Aion",
+"upgr": "Roar,Rome,Roen,Ropg,Ropm,Rguv",
+"urac": "orc"
+},
+"orbr": {},
+"oshm": {
+"uabi": "Ablo,Alsh,Apg2,Aion",
+"upgr": "Rost,Ropm,Rguv",
+"urac": "orc"
+},
+"oshy": {
+"isbldg": 1,
+"uabi": "Ane2,Abds",
+"upgr": "Rosp,Rgfo",
+"urac": "orc"
+},
+"osld": {
+"isbldg": 1,
+"uabi": "Abds,Aspi",
+"upgr": "Rosp,Rgfo",
+"urac": "orc",
+"ures": "Rowd,Rost",
+"utra": "oshm,odoc"
+},
+"osp1": {
+"uabi": "ACmi",
+"upgr": "Rguv",
+"urac": "orc"
+},
+"osp2": {
+"uabi": "ACmi",
+"upgr": "Rguv",
+"urac": "orc"
+},
+"osp3": {
+"uabi": "ACmi",
+"upgr": "Rguv",
+"urac": "orc"
+},
+"osp4": {
+"uabi": "ACmi",
+"upgr": "Rguv",
+"urac": "orc"
+},
+"ospm": {
+"uabi": "Acpf,Aspl,Adcn,Aast,Aion,ACsk",
+"upgr": "Rowt,Ropm,Rguv",
+"urac": "orc"
+},
+"ospw": {
+"uabi": "Acpf,Aspl,Adcn,Aast,Aion,ACsk",
+"upgr": "Rowt,Ropm,Rguv",
+"urac": "orc"
+},
+"ostr": {
+"isbldg": 1,
+"uabi": "Abdl,Aspi,Argl,Aosp",
+"upgr": "Rosp,Rgfo",
+"urac": "orc",
+"ures": "Ropg,Ropm",
+"utra": "opeo"
+},
+"osw1": {
+"upgr": "Rguv",
+"urac": "orc"
+},
+"osw2": {
+"uabi": "ACct",
+"upgr": "Rguv",
+"urac": "orc"
+},
+"osw3": {
+"uabi": "ACct,Apiv",
+"upgr": "Rguv",
+"urac": "orc"
+},
+"oswy": {
+"urac": "orc"
+},
+"otau": {
+"uabi": "Awar,Aion",
+"upgr": "Roar,Rome,Rows,Ropm,Rguv",
+"urac": "orc"
+},
+"otbk": {
+"uabi": "Absk,Aion,Aobk,Aotr",
+"upgr": "Roar,Rora,Rotr,Ropm,Rguv",
+"urac": "orc"
+},
+"otbr": {
+"uabi": "Aliq,Auco,Aotr",
+"upgr": "Roar,Rora,Rguv,Rotr",
+"urac": "orc"
+},
+"otot": {
+"uabi": "Aeth",
+"urac": "orc"
+},
+"otrb": {
+"isbldg": 1,
+"uabi": "Abds,Aspi,Abun,Abtl,Astd,Arbr,Aorb",
+"upgr": "Rosp,Rorb,Rgfo",
+"urac": "orc"
+},
+"otto": {
+"isbldg": 1,
+"uabi": "Abds,Aspi",
+"upgr": "Rosp,Rgfo",
+"urac": "orc",
+"ures": "Rows,Rowt",
+"utra": "otau,ospm"
+},
+"ovlj": {
+"uabi": "Aeye,Ahwd,Asta,Aion",
+"upgr": "Rowd,Rotr,Ropm,Rguv",
+"urac": "orc"
+},
+"ovln": {
+"isbldg": 1,
+"uabi": "Abds,Aall,Aspi,Apit",
+"umki": "shas,hslv,plcl,phea,pman,stwp,tgrh,oli2",
+"upgr": "Rosp,Rgfo",
+"urac": "orc"
+},
+"owad": {
+"uabi": "Aens,Asal,Aion",
+"upgr": "Roar,Rome,Roen,Ropg,Ropm,Rguv",
+"urac": "orc"
+},
+"owar": {
+"upgr": "Roar,Rome",
+"urac": "orc"
+},
+"ownr": {
+"urac": "orc"
+},
+"owtw": {
+"isbldg": 1,
+"uabi": "Abds,Arbr,Aspi,Aorb",
+"upgr": "Rosp,Rorb,Rgfo",
+"urac": "orc"
+},
+"owyv": {
+"uabi": "Aven",
+"upgr": "Roar,Rora,Rovs,Rguv",
+"urac": "orc"
+},
+"uabc": {
+"uabi": "Aap1",
+"upgr": "Ruar,Rume,Rupc",
+"urac": "undead"
+},
+"uabo": {
+"uabi": "Aap1,Aiun,Acn2",
+"upgr": "Ruar,Rume,Rupc,Rupm,Rguv,Ruac",
+"urac": "undead"
+},
+"uaco": {
+"uabi": "Aaha,Arst,Alam,Auns",
+"ubui": "unpl,uzig,usep,ugrv,uaod,utod,uslh,ubon,usap,ugol,utom",
+"upgr": "Rguv",
+"urac": "undead"
+},
+"uaod": {
+"isbldg": 1,
+"uabi": "Abgs",
+"upar": "blighted",
+"upgr": "Rgfo",
+"urac": "undead",
+"urev": "1",
+"utra": "Udea,Ulic,Udre,Ucrl"
+},
+"uarb": {
+"uabi": "Sch3,Achd,Aloa,Adro",
+"urac": "undead"
+},
+"uban": {
+"uabi": "Aam2,Acrs,Aps2,Aiun",
+"upgr": "Ruba,Rupm,Rguv",
+"urac": "undead"
+},
+"ubdd": {
+"urac": "undead"
+},
+"ubdr": {
+"urac": "undead"
+},
+"ubon": {
+"isbldg": 1,
+"uabi": "Abgs",
+"upar": "blighted",
+"upgr": "Rgfo",
+"urac": "undead",
+"ures": "Rufb",
+"utra": "ufro"
+},
+"ubot": {
+"uabi": "Sch5,Slo3,Sdro",
+"urac": "undead"
+},
+"ubsp": {
+"uabi": "Advm,Afak,Aave,Aabs,ACmi",
+"upgr": "Rura,Rucr,Rusp,Rguv",
+"urac": "undead"
+},
+"ucrm": {
+"uabi": "Aweb,Aspa,Abur,Aiun",
+"upgr": "Rura,Rucr,Ruwb,Rubu,Rupm,Rguv",
+"urac": "undead"
+},
+"ucry": {
+"uabi": "Aweb,Aspa,Abur,Aiun",
+"upgr": "Rura,Rucr,Ruwb,Rubu,Rupm,Rguv",
+"urac": "undead"
+},
+"ucs1": {
+"upgr": "Rguv",
+"urac": "undead"
+},
+"ucs2": {
+"uabi": "Abu2",
+"upgr": "Rguv",
+"urac": "undead"
+},
+"ucs3": {
+"uabi": "Abu3",
+"upgr": "Rguv",
+"urac": "undead"
+},
+"ucsB": {
+"uabi": "Abu2",
+"upgr": "Rguv",
+"urac": "undead"
+},
+"ucsC": {
+"uabi": "Abu3",
+"upgr": "Rguv",
+"urac": "undead"
+},
+"udes": {
+"urac": "undead"
+},
+"ufro": {
+"uabi": "Afrz,Afrc",
+"upgr": "Rura,Rucr,Rufb,Rguv",
+"urac": "undead"
+},
+"ugar": {
+"uabi": "Astn,Aatp",
+"upgr": "Rura,Rucr,Rusf,Rguv",
+"urac": "undead"
+},
+"ugho": {
+"uabi": "Acan,Ahrl,Aiun,Augf",
+"upgr": "Ruar,Rume,Rugf,Rupm,Rguv,Ruac",
+"urac": "undead"
+},
+"ugol": {
+"isbldg": 1,
+"uabi": "Abgs,Abgm",
+"upgr": "Rgfo",
+"urac": "undead"
+},
+"ugrm": {
+"uabi": "Astn,ACmi",
+"upgr": "Rura,Rucr,Rusf,Rguv",
+"urac": "undead"
+},
+"ugrv": {
+"isbldg": 1,
+"uabi": "Abgs,Agyd,Arlm",
+"upar": "blighted",
+"upgr": "Rgfo",
+"urac": "undead",
+"ures": "Rume,Ruar,Rura,Rucr"
+},
+"uktg": {
+"urac": "undead"
+},
+"uktn": {
+"uabi": "Acri,Arai,Auhf",
+"urac": "undead"
+},
+"uloc": {
+"uabi": "Aloc",
+"urac": "undead"
+},
+"umtw": {
+"uabi": "Sch2,Amel,Amed,Apts,Aexh",
+"upgr": "Rupc,Rume,Rguv",
+"urac": "undead"
+},
+"unec": {
+"uabi": "Acri,Arai,Aiun,Auhf,Ausm",
+"upgr": "Rune,Rusm,Rupm,Rguv",
+"urac": "undead"
+},
+"unp1": {
+"isbldg": 1,
+"uabi": "Abgl,Arlm,Afr2",
+"upgr": "Rgfo",
+"urac": "undead",
+"ures": "Rupm",
+"utra": "uaco"
+},
+"unp2": {
+"isbldg": 1,
+"uabi": "Abgl,Arlm,Afr2",
+"upgr": "Rgfo",
+"urac": "undead",
+"ures": "Rupm",
+"utra": "uaco"
+},
+"unpl": {
+"isbldg": 1,
+"uabi": "Abgl,Arlm",
+"upgr": "Rgfo",
+"urac": "undead",
+"ures": "Rupm",
+"utra": "uaco"
+},
+"uobs": {
+"uabi": "Arpl,Arpm,Aave",
+"upgr": "Rusp,Rguv",
+"urac": "undead"
+},
+"uplg": {
+"uabi": "Aap2",
+"upgr": "Rguv",
+"urac": "undead"
+},
+"usap": {
+"isbldg": 1,
+"uabi": "Abgs,Asac",
+"upar": "blighted",
+"upgr": "Rgfo",
+"urac": "undead"
+},
+"usep": {
+"isbldg": 1,
+"uabi": "Abgs",
+"upar": "blighted",
+"upgr": "Rgfo",
+"urac": "undead",
+"ures": "Ruwb,Rugf,Rusf,Rubu,Ruac",
+"utra": "ugho,ucry,ugar"
+},
+"ushd": {
+"uabi": "Atru,Agho,Augh",
+"upgr": "Rguv",
+"urac": "undead"
+},
+"ushp": {
+"isbldg": 1,
+"uabi": "Abgs,Ane2",
+"urac": "undead"
+},
+"uske": {
+"upgr": "Ruar,Rume,Rguv,Rusm",
+"urac": "undead"
+},
+"uskm": {
+"upgr": "Ruar,Rume,Rguv,Rusm",
+"urac": "undead"
+},
+"uslh": {
+"isbldg": 1,
+"uabi": "Abgs",
+"upar": "blighted",
+"upgr": "Rgfo",
+"urac": "undead",
+"ures": "Rupc,Rusp,Ruex",
+"utra": "umtw,uabo,uobs"
+},
+"uswb": {
+"uabi": "ACam,Acrs",
+"urac": "undead"
+},
+"utod": {
+"isbldg": 1,
+"uabi": "Abgs",
+"upar": "blighted",
+"upgr": "Rgfo",
+"urac": "undead",
+"ures": "Rune,Ruba,Rusm",
+"utra": "unec,uban"
+},
+"utom": {
+"isbldg": 1,
+"uabi": "Aall,Abgs,Apit",
+"umki": "rnec,dust,skul,phea,pman,stwp,ocor,shea,ritd",
+"upar": "blighted",
+"upgr": "Rgfo",
+"urac": "undead"
+},
+"uubs": {
+"urac": "undead"
+},
+"uzg1": {
+"isbldg": 1,
+"uabi": "Abgs",
+"upar": "blighted",
+"upgr": "Rgfo",
+"urac": "undead"
+},
+"uzg2": {
+"isbldg": 1,
+"uabi": "Abgs,Afra",
+"upar": "blighted",
+"upgr": "Rgfo",
+"urac": "undead"
+},
+"uzig": {
+"isbldg": 1,
+"uabi": "Abgs",
+"upar": "blighted",
+"upgr": "Rgfo",
+"urac": "undead"
+},
+"zcso": {
+"uabi": "Arng",
+"urac": "other"
+},
+"zhyd": {
+"urac": "other"
+},
+"zjug": {
+"urac": "other"
+},
+"zmar": {
+"upgr": "Rhla,Rhra,Rhri",
+"urac": "other"
+},
+"zshv": {
+"uabi": "ACcl",
+"urac": "other"
+},
+"zsmc": {
+"urac": "other"
+},
+"zzrg": {
+"urac": "other"
+}
+}
