@@ -488,11 +488,13 @@ endfunction
 function SQ_Done takes quest q, string title returns nothing
     call SQ_Unmark(q)
     call QuestSetCompleted(q, true)
+    call ForceQuestDialogUpdate()   // quest_status_label: refresh the quest dialog so the status label sits under the title
     call QuestMessageBJ(GetPlayersAll(), bj_QUESTMESSAGE_COMPLETED, "|cffffcc00" + SQ_Kind(q) + " COMPLETED|r\n" + title)
 endfunction
 function SQ_Fail takes quest q, string title returns nothing
     call SQ_Unmark(q)
     call QuestSetFailed(q, true)
+    call ForceQuestDialogUpdate()   // quest_status_label: refresh the quest dialog so the status label sits under the title
     call QuestMessageBJ(GetPlayersAll(), bj_QUESTMESSAGE_FAILED, "|cffff0000" + SQ_Kind(q) + " FAILED|r\n" + title)
 endfunction
 
