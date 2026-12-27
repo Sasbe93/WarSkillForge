@@ -116,16 +116,34 @@ def reaches(text, target, FB, seen=None):
     calls = re.findall(r'\bcall\s+(\w+)\s*\(', text) + re.findall(r'ExecuteFunc\(\s*"(\w+)"', text)
     J = FB.get('__J__', '')
     for tv in re.findall(r'TriggerExecute\(\s*(\w+)\s*\)', text):   # TriggerExecute(gTrigEnd) -> its action functions
-        calls += re.findall(r'TriggerAddAction\(\s*%s\s*,\s*function\s+(\w+)\s*\)' % re.escape(tv), J)
+        calls += trigger_actions(tv, text, FB, J)
     # Also follow delayed timers started from this block (TimerStart(..., function Cb))
     calls += re.findall(r'TimerStart\([^\n;]*?function\s+(\w+)\s*\)', text)
     for tv in re.findall(r'TriggerRegisterTimerEvent(?:Periodic)?\(\s*(\w+)\s*,', text):
-        calls += re.findall(r'TriggerAddAction\(\s*%s\s*,\s*function\s+(\w+)\s*\)' % re.escape(tv), J)
+        calls += trigger_actions(tv, text, FB, J)
     for c in set(calls):
         if c in seen or c not in FB: continue
         seen.add(c)
         if reaches(FB[c], target, FB, seen): return True
     return False
+
+def trigger_actions(tv, text, FB, J):
+    """Action functions bound to trigger variable tv with TriggerAddAction.
+    A local trigger variable is only visible inside its own function, so a local name reused in other
+    functions (e.g. local trigger t in several delayed wrappers) must not pull in their actions:
+    for a local, only the function body that contains text is searched."""
+    pat = r'TriggerAddAction\(\s*%s\s*,\s*function\s+(\w+)\s*\)' % re.escape(tv)
+    loc = re.compile(r'\blocal\s+trigger\s+(?:array\s+)?%s\b' % re.escape(tv))
+    if loc.search(text):
+        return re.findall(pat, text)
+    if text.strip():
+        scopes = [b for n, b in FB.items() if n != '__J__' and isinstance(b, str) and text in b and loc.search(b)]
+        if scopes:
+            out = []
+            for b in scopes:
+                out += re.findall(pat, b)
+            return out
+    return re.findall(pat, J)
 
 ORDER_RE = re.compile(r'\b(?:IssueTargetOrder(?:ById)?|IssuePointOrder(?:ById|Loc)?|IssueImmediateOrder(?:ById)?|GroupTargetOrder|GroupPointOrder|GR_Hit|SR_Pursue)\s*\(')
 def orders_units(fn, FB, seen=None):
