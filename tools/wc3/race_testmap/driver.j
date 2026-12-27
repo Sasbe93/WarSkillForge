@@ -241,14 +241,20 @@ endfunction
 function RT_Setup takes integer i returns nothing
     local integer md = gTMode[i]
     local integer k
+    local integer lv
     set gRTFaceWant = 0.0
     // current_ability_level_b: research the ability's own tech requirement (parallel tests run before the research block)
     set k = 0
     loop
         exitwhen k >= 4
-        if gTAReq[i * 4 + k] != 0 and GetPlayerTechCount(gRTP, gTAReq[i * 4 + k], true) < 1 then
-            call SetPlayerTechResearched(gRTP, gTAReq[i * 4 + k], 1)
-            call RT_Log("  tech requirement " + RT_Id(gTAReq[i * 4 + k]) + " researched for this test")
+        // areq_levels: research to the level the ability requires (arqa), not always level 1
+        set lv = gTAReqLv[i * 4 + k]
+        if lv < 1 then
+            set lv = 1
+        endif
+        if gTAReq[i * 4 + k] != 0 and GetPlayerTechCount(gRTP, gTAReq[i * 4 + k], true) < lv then
+            call SetPlayerTechResearched(gRTP, gTAReq[i * 4 + k], lv)
+            call RT_Log("  tech requirement " + RT_Id(gTAReq[i * 4 + k]) + " researched to level " + I2S(lv) + " for this test")
         endif
         set k = k + 1
     endloop

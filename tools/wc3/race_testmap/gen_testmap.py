@@ -11,6 +11,21 @@ GEN='tools/lib/wc3'; sys.path.insert(0,GEN)
 import numpy as np, objread, plan
 from mpq import write_mpq
 import style as ST
+def areq_levels(mods):
+    """areq_levels: [(requirement id, required level from arqa)] of an ability's own areq/arqa fields, default level 1."""
+    aq=[]; lv_of={}
+    AREQL=mods.get('arqa',{})   # areq_levels: required research level per areq entry (arqa), default 1
+    for lvk,v in mods.get('areq',{}).items():
+        ids_=[x.strip() for x in str(v).split(',') if x.strip()]
+        am=[x.strip() for x in str(AREQL.get(lvk,AREQL.get(0,''))).split(',')]
+        for j,x in enumerate(ids_):
+            try: n_=int(float(am[j] if j<len(am) and am[j] else (am[0] if len(am)==1 and am[0] else 1)))
+            except ValueError: n_=1
+            n_=max(1,n_)
+            if x not in lv_of: aq.append(x)
+            lv_of[x]=max(lv_of.get(x,0),n_)
+    return [(x,lv_of[x]) for x in aq]
+
 def jstr(s): return s.replace('\\','\\\\').replace('"',"'").replace('\n',' ')
 def rid(s): return "'%s'"%s if s and s!='0' and len(s)==4 else '0'
 def main():
@@ -61,7 +76,7 @@ def main():
        '    constant integer RT_HALL = %s'%rid(hall),'    constant integer RT_NS = 11','    constant integer RT_NL = %d'%LAY['nl'],'    constant integer RT_MBROWS = %d'%(7+LAY['nl']+8),'    constant integer RT_WATER = 11','    constant integer RT_NCOL = 4',
        '    constant real RT_SX0 = -3600.0','    constant real RT_SY0 = -2400.0','    constant real RT_SDX = 2400.0','    constant real RT_SDY = 2400.0',
        '    integer gTN = %d'%len(T)]
-    arr={'string':['gTName','gTOrd','gTAuto','gTReq','gTExp','gSubWhy'],'integer':['gTAReq','gTCaster','gTAbil','gTLvl','gTMode','gTMet','gTAux','gTRes','gTReqId','gTL','gTLL',
+    arr={'string':['gTName','gTOrd','gTAuto','gTReq','gTExp','gSubWhy'],'integer':['gTAReq','gTAReqLv','gTCaster','gTAbil','gTLvl','gTMode','gTMet','gTAux','gTRes','gTReqId','gTL','gTLL',
         'gTNeg','gTNegT','gTFlags','gTLight','gTLN','gTCmpKey','gTCmpMode','gTStation','gTSpec','gTP1','gTP2','gTP3','gTP4','gTI5','gTChain','gSubRes','gTGeo','gTECtl','gTDebuff','gTBuf','gTBDisp','gTBNo'],
         'real':['gTNum','gTWin','gV','gTEDist','gTADist','gTLDist','gTCmpF','gTR1','gTR2','gCmp','gTFace','gTERel','gTGRel','gTGTol','gTGDmin','gTGDmax'],'destructable':['gRTTree'],'unit':['gRTPass'],'boolean':['gLBusy','gLSkip','gJEx','gJSel','gTEx','gTSel'],
         'player':['gLEP','gLRP'],'group':[]}
@@ -150,9 +165,11 @@ def main():
         for k,r in enumerate([x for x in t['reqs'].split(',') if x][:4]): D.append('    set gTReqId[%d] = %s'%(i*4+k,rid(r)))
         # current_ability_level_b: the ability's own tech requirement (areq) -> the test researches it itself (parallel tests run before the research block)
         if ab in A and t['mode'] not in ('LEARN',) and 'WITHOUT' not in t['label'] and 'without' not in t['label']:
-            aq=[x for v in A[ab][1].get('areq',{}).values() for x in str(v).split(',') if x.strip()]
-            for k,r in enumerate(dict.fromkeys(aq).__iter__()):
-                if k<4: D.append('    set gTAReq[%d] = %s'%(i*4+k,rid(r.strip())))
+            aq=[x for x,_ in areq_levels(A[ab][1])]; lv_of=dict(areq_levels(A[ab][1]))
+            for k,r in enumerate(aq):
+                if k<4:
+                    D.append('    set gTAReq[%d] = %s'%(i*4+k,rid(r.strip())))
+                    D.append('    set gTAReqLv[%d] = %d'%(i*4+k,lv_of[r]))
     for i,t in enumerate(T):
         if t.get('_excl'): D.append('    set gTEx[%d] = true'%i)
         if t['mode'] in ('SELECT','CSEL'): D.append('    set gTSel[%d] = true'%i)
