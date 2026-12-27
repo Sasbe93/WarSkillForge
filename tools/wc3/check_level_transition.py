@@ -9,7 +9,8 @@ DestroyQuest removed a quest registered by the trigger test, and a one-task driv
   quest_destroyed    FAIL: DestroyQuest(...) in a map that registers quests (CreateQuest / CreateQuestBJ), unless the quest
                      variable is never registered. Exemption: QUEST_DESTROY_OK <quest> :: <reason>.
   drive_budget       FAIL: the stage drive needs more steps than the trigger test budget (estimate_drive_steps, minimum 32):
-                     distinct driven stages + 1 per level entry that advances only one task.
+                     distinct driven stages. Also FAIL when an explicit budget (--drive-steps N, or TT_DRIVESTEPS = N in the drive,
+                     a sibling trigger-test script or the design note) is lower than the drive's task count (e.g. 29 tasks, 12 steps).
 Exemption for sleep: TRANSITION_SLEEP_OK <function> :: <reason> in war3map.j or Design_Note*.md.
 Usage: check_level_transition.py MAP.w3x|war3map.j [...]   Exit 1 on FAIL."""
 import sys, os, re, glob
@@ -45,6 +46,36 @@ def reaches_sleep(name, F, seen=None):
         if r:
             return '%s -> %s' % (name, r)
     return None
+
+
+def task_count(drive, stages):
+    """Tasks the drive must advance: distinct driven stages, stage assignments, or a declared '// DRIVE_TASKS N'."""
+    n = len(stages)
+    n = max(n, len(set(re.findall(r'set\s+gTTDriveStage\s*=\s*(\d+)', drive))))
+    m = re.search(r'DRIVE_TASKS\s*[=:]?\s*(\d+)', drive)
+    if m:
+        n = max(n, int(m.group(1)))
+    return n
+
+
+def explicit_budgets(path, drive, doc):
+    out = []
+    d = os.path.dirname(os.path.abspath(path))
+    base = os.path.splitext(os.path.basename(path))[0]
+    srcs = [('stage drive', drive), ('design note', doc)]
+    for f in sorted(glob.glob(os.path.join(d, base + '*'))):
+        if f.endswith(('.j', '.txt', '.md', '.json', '.cmd', '.sh')) and os.path.abspath(f) != os.path.abspath(path):
+            try:
+                srcs.append((os.path.basename(f), open(f, encoding='utf8', errors='replace').read()))
+            except OSError:
+                pass
+    for label, t in srcs:
+        for m in re.finditer(r'--drive-steps[=\s]+(\d+)', t):
+            if int(m.group(1)) > 0:
+                out.append((int(m.group(1)), '%s: --drive-steps %s' % (label, m.group(1))))
+        for m in re.finditer(r'TT_DRIVESTEPS\s*=\s*(\d+)', t):
+            out.append((int(m.group(1)), '%s: TT_DRIVESTEPS = %s' % (label, m.group(1))))
+    return out
 
 
 def load(path):
@@ -105,10 +136,17 @@ def check(path):
             budget = min(128, max(32, (max(nums) + 16 if nums else 0)))
         stages = set(int(x) for x in re.findall(r'gTTDriveStage\s*==\s*(\d+)', drive))
         # a drive that advances one task per call needs one call per task; level entries that only move to the next level add calls
+        tasks = task_count(drive, stages)
         need_ = len(stages)
         if need_ > budget:
             print('FAIL drive_budget: stage drive has %d stages but the trigger test budget is %d steps' % (need_, budget))
             fail += 1
+        # explicit / hard-coded budget: --drive-steps N recorded for the map, or TT_DRIVESTEPS = N in the drive, a sibling
+        # generated trigger test script or the design note. It must cover every task the drive advances.
+        for b, src in explicit_budgets(path, drive, doc):
+            if tasks > b:
+                print('FAIL drive_budget: stage drive advances %d tasks but the explicit budget is %d steps (%s); raise --drive-steps or advance a whole level per drive call' % (tasks, b, src))
+                fail += 1
     print('RESULT %s: %s (%d FAIL)' % ('FAIL' if fail else 'PASS', path, fail))
     return 1 if fail else 0
 

@@ -79,6 +79,18 @@ endfunction
             "function TestStageDrive takes nothing returns nothing\n    call EnterLevel3()\nendfunction\nfunction TestStageRead takes nothing returns integer\n    return gTTDriveStage\nendfunction\n"
         rc, out = run(td, "drivesleep", good, drive_sleep)
         need(rc != 0 and "transition_sleep" in out, "stage drive reaching a sleeping level entry not reported: rc=%s\n%s" % (rc, out))
+        # original case: 29 tasks against a hard-coded 12-step budget
+        drive29 = "function TestStageDrive takes nothing returns nothing\n" + "".join(
+            "    if gTTDriveStage == %d then\n        set gTTDriveStage = %d\n    endif\n" % (k, k + 1) for k in range(1, 30)
+        ) + "endfunction\nfunction TestStageRead takes nothing returns integer\n    return gTTDriveStage\nendfunction\n"
+        rc, out = run(td, "explicit12", good, drive29 + "// generated with --drive-steps 12\n")
+        need(rc != 0 and "drive_budget" in out and "29 tasks" in out, "29 tasks against an explicit 12-step budget not reported: rc=%s\n%s" % (rc, out))
+        rc, out = run(td, "explicit_const", good, drive29 + "constant integer TT_DRIVESTEPS = 12\n")
+        need(rc != 0 and "drive_budget" in out, "29 tasks against TT_DRIVESTEPS = 12 not reported: rc=%s\n%s" % (rc, out))
+        rc, out = run(td, "explicit_ok", good, drive29 + "// generated with --drive-steps 40\n")
+        need(rc == 0, "29 tasks with an explicit 40-step budget should pass: rc=%s\n%s" % (rc, out))
+        rc, out = run(td, "auto29", good, drive29)
+        need(rc == 0, "29 tasks with the auto-sized budget should pass: rc=%s\n%s" % (rc, out))
     for e in ERRORS:
         print("FAIL", e)
     print("RESULT selftest_level_transition: %s (%d FAIL)" % ("FAIL" if ERRORS else "PASS", len(ERRORS)))
