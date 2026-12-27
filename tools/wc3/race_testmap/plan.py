@@ -12,8 +12,9 @@ MODES=dict(NONE=1,UENEMY=2,UALLY=3,PENEMY=4,PALLY=5,PASSIVE=6,AUTO=7,RESEARCH=8,
 # grel/gtol/gdmin/gdmax (pre-cast assertion for E1: relative angle +-tol, distance band -> FAIL-SETUP), still (enemies/allies never ordered to attack)
 # taunt (taunt_test): E1/E2 get weapons back (no order) so a forced-attack ability (Atau) can make them attack; measure with EMOVE + a larger edist
 # debuff (debuff_test): 1 = a debuff source puts Slow on enemy E1 before the cast, 2 = on ally A1 (ONLY tests that need a debuff)
+# wound_caster (flag 16384): true = the caster starts the test at 40% life (condition passives below half life)
 # station (fixed station, 11 = water), spec/p1..p4/i5/r1/r2 (special scenarios, see specs.j), chain (sub results following), phase ('pre' = before research)
-EXTRA=('skip','neg','negtest','flags','edist','adist','light','ln','ldist','cmp','cmpmode','cmpf','station','spec','p1','p2','p3','p4','i5','r1','r2','chain','phase','face','erel','grel','gtol','gdmin','gdmax','ectl','still','cattack','taunt','debuff','buff','bdisp','bno','probe')
+EXTRA=('skip','neg','negtest','flags','edist','adist','light','ln','ldist','cmp','cmpmode','cmpf','station','spec','p1','p2','p3','p4','i5','r1','r2','chain','phase','face','erel','grel','gtol','gdmin','gdmax','ectl','still','cattack','taunt','debuff','buff','bdisp','bno','probe','wound_caster')
 # stock bases: (order, mode, autocast-on order)
 STOCK={'Ahea':('heal','UALLY','healon'),'Aslo':('slow','UENEMY','slowon'),'Adis':('dispel','PENEMY','autodispelon'),
  'Aweb':('web','UAIR','webon'),'Abrf':('bearform','NONE',None),'Amrf':('ravenform','NONE',None),'AEme':('metamorphosis','NONE',None),
@@ -255,4 +256,9 @@ def build(race,A,U,Q,hints):
         e=dict(base); e.update(label='Selectable while %s: %s'%('upgrading' if p1==3 else 'under construction',u['name']),caster=src,abil=u['id'],mode='CSEL',kind='select',p1=p1,win=30.0,
             expect=('%s starts as a real %s; it must be selectable during it AND after completion.'%(u['name'],'upgrade of '+src if p1==3 else 'construction site (worker build order)')))
         T.append(e)
+    # wound_caster hint: "wound_caster": true sets flag 16384 (caster starts at 40% life); an explicit "flags" value keeps its other bits
+    for t in T:
+        if t.get('wound_caster'):
+            t['flags']=int(t.get('flags') or 0)|16384
+
     return T

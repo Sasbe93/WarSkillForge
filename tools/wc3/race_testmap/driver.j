@@ -400,6 +400,12 @@ function RT_Setup takes integer i returns nothing
             call RT_Debuff(i)
         endif
     endif
+    // wound_caster (flag 16384): condition passives below half life start with the caster at 40% life. Placed after RT_Clean
+    // (which removes the previous test's units and resets gRTCaster) and after this test's caster was created, before the baseline snapshot.
+    if RT_Has(gTFlags[i], 16384) and RT_Ok(gRTCaster) then
+        call SetWidgetLife(gRTCaster, GetUnitState(gRTCaster, UNIT_STATE_MAX_LIFE) * 0.40)
+        call RT_Log("  wound_caster: caster starts at 40% life (" + I2S(R2I(GetWidgetLife(gRTCaster))) + "/" + I2S(R2I(GetUnitState(gRTCaster, UNIT_STATE_MAX_LIFE))) + ")")
+    endif
     call RT_SayL("|cffffcc00Lane " + I2S(gAct + 1) + ", test " + I2S(i + 1) + "/" + I2S(gTN) + ":|r " + gTName[i], RT_ANNOUNCE + gTWin[i] + 2.0)
     call RT_SayL("|cff99ccffExpected:|r " + gTExp[i], RT_ANNOUNCE + gTWin[i] + 2.0)
     if gTNegT[i] == 1 then
