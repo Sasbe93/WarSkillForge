@@ -16,7 +16,16 @@ import sys, os, re, glob
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
-LEVELMAP = re.compile(r'\blevel[- _](?:based|map|areas?)(?![a-z])|\blevel\s*\d+', re.I)
+# clear level-map signals only: an explicit declaration, or several distinct level-transition functions.
+# A stray "level 2" (e.g. an ability level in a comment) or a file name must not count.
+LEVELMAP = re.compile(r'^[ \t/*#-]*(?:LEVEL_MAP\b|LEVELS\s*:)|\blevel[- ]based\b', re.I | re.M)
+TRANSITION_FN = re.compile(r'^\s*function\s+(\w*(?:EnterLevel|LevelEnter|NextLevel|LevelTransition|TransitionToLevel|StartLevel|LoadLevel)\w*)\s+takes', re.I | re.M)
+
+
+def is_level_map(doc, j):
+    if LEVELMAP.search(doc) or LEVELMAP.search(j):
+        return True
+    return len(set(TRANSITION_FN.findall(j))) >= 2
 
 
 def read_map_script(path):
@@ -35,8 +44,7 @@ def check(path):
     doc = '\n'.join(open(x, encoding='utf8', errors='replace').read() for x in notes)
     if 'STORY_SPINE_OK' in doc + j:
         print('RESULT PASS: %s (STORY_SPINE_OK exemption)' % path); return 0
-    per_area = len(re.findall(r'\bcall\s+SetCameraBounds\s*\(', j)) > 1
-    if not (LEVELMAP.search(doc + ' ' + j + ' ' + os.path.basename(path)) or per_area):
+    if not is_level_map(doc, j):
         print('RESULT PASS: %s (not a level-based map, skipped)' % path); return 0
     fail = 0
     spine = re.search(r'STORY_SPINE\s*:\s*(.+)', doc)
