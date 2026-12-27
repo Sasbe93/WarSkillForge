@@ -38,8 +38,11 @@ def rect(x0, y0, x1, y1):
     return "%.1f, %.1f, %.1f, %.1f, %.1f, %.1f, %.1f, %.1f" % (x0, y0, x0, y1, x1, y1, x1, y0)
 
 
+MINIMAP = [""]
+
+
 def script(body):
-    return ("function EnterLevel2 takes nothing returns nothing\n" + body + "endfunction\n"
+    return (MINIMAP[0] + "function EnterLevel2 takes nothing returns nothing\n" + body + "endfunction\n"
             "function main takes nothing returns nothing\n    call SetCameraBounds(-7680.0, -7424.0, -7680.0, 7424.0, 7680.0, 7424.0, 7680.0, -7424.0)\nendfunction\n")
 
 
@@ -61,8 +64,13 @@ def main():
         need(rc != 0 and "bounds_buffer" in out, "bounds without buffer terrain beyond the rectangle not reported: rc=%s\n%s" % (rc, out))
         rc, out = run(td, "nocentre", "    call SetCameraBounds(%s)\n" % rect(-4500, -1500, -1500, 1500))
         need(rc != 0 and "bounds_no_centre" in out, "per-area bounds without camera centring not reported: rc=%s\n%s" % (rc, out))
-        rc, out = run(td, "good", "    call SetCameraBounds(%s)\n" % rect(-4500, -1500, -1500, 1500) + centre)
-        need(rc == 0, "usable level bounds should pass: rc=%s\n%s" % (rc, out))
+        good = "    call SetCameraBounds(%s)\n" % rect(-4500, -1500, -1500, 1500) + centre
+        MINIMAP[0] = "// MINIMAP_DISABLED neighbouring areas must not show on the minimap\n"
+        rc, out = run(td, "good", good)
+        need(rc == 0, "usable level bounds with an honest minimap should pass: rc=%s\n%s" % (rc, out))
+        MINIMAP[0] = ""
+        rc, out = run(td, "minimap", good)
+        need(rc != 0 and "bounds_minimap" in out, "per-area bounds without an honest minimap not reported: rc=%s\n%s" % (rc, out))
     for e in ERRORS:
         print("FAIL", e)
     print("RESULT selftest_level_camera_bounds: %s (%d FAIL)" % ("FAIL" if ERRORS else "PASS", len(ERRORS)))

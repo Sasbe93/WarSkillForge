@@ -14,6 +14,7 @@ Applies to maps whose script calls SetCameraBounds with literal coordinates at l
                        map edge margin, so the frustum shows the black void or a neighbour without buffer scenery.
   bounds_no_centre     FAIL: a per-area SetCameraBounds that is not followed (in the same function) by a camera centre
                        (SetCameraPosition / PanCameraTo / SetCameraTargetController / CameraSetupApply).
+  bounds_minimap       FAIL: per-area bounds without MINIMAP_DISABLED / MINIMAP_CUSTOM / MINIMAP_PER_AREA declared.
 Non-literal bounds are reported as INFO. Exemption: 'LEVEL_BOUNDS_OK <reason>' in war3map.j or Design_Note*.md.
 Usage: check_level_camera_bounds.py MAP.w3x [...]   Exit 1 on FAIL."""
 import sys, os, re, glob
@@ -109,6 +110,11 @@ def check(path):
             if not CENTRE.search(j[end:fend]):
                 print('FAIL bounds_no_centre: SetCameraBounds in %s is not followed by centring the camera in the new area' % fn)
                 fail += 1
+    # honest minimap: with per-area bounds the minimap still shows the whole map, so neighbouring areas show there
+    if per_area and not re.search(r'MINIMAP_(?:PER_AREA|DISABLED|CUSTOM)\b', j + ' ' + doc) and not os.path.isfile(
+            os.path.join(os.path.dirname(os.path.abspath(path)), 'war3mapMap.blp.per_area')):
+        print('FAIL bounds_minimap: per-area camera bounds but no honest minimap declared (MINIMAP_DISABLED, MINIMAP_CUSTOM or MINIMAP_PER_AREA in the script or Design Note); the minimap otherwise shows neighbouring areas')
+        fail += 1
     print('RESULT %s: %s (%d SetCameraBounds call(s), %d FAIL)' % ('FAIL' if fail else 'PASS', path, len(calls), fail))
     return 1 if fail else 0
 
