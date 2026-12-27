@@ -412,6 +412,7 @@ def analyse(J, w3a=None):
     for _fn in _reach:
         _live_timers |= set(re.findall(r'TimerStart\([^\n;]*?function\s+(\w+)\s*\)', FB[_fn]))
     A['dead_timers'] = sorted(t for t in A['timers'] if t not in _live_timers)
+    A['campaign_ai'] = bool(re.search(r'\bStartCampaignAI\s*\(', J))
     A['spawn_code'] = bool(re.search(r'CreateUnit\(\s*Player\(PLAYER_NEUTRAL_AGGRESSIVE\)', ''.join(b for n, _, b, *_ in F if n not in ('CreateAll', 'CreateAllUnits'))))
     return A
 
@@ -1617,6 +1618,8 @@ function TT_Report takes nothing returns nothing
     // waves
     if gTTSpawns > 0 then
         call TT_Res(1, "waves/spawns: " + I2S(gTTSpawns) + " hostile units in " + I2S(gTTBursts) + " bursts")
+    elseif TT_CAMPAIGNAI then
+        call TT_Log("info: no hostile unit spawned during the run; waves come from the campaign AI (StartCampaignAI), which the trigger test does not drive")
     elseif TT_SPAWNCODE then
         call TT_Res(2, "spawn code exists but no hostile unit was spawned during the run")
     endif
@@ -2210,7 +2213,7 @@ def build_script(J, A, variant, title, logdir, scale, holdmax=30, tscale=0.25, w
     G = ['    // ---- trigger test', '    constant string TT_FILE = "%s\\\\%s"' % (logdir, results_file(variant)), '    constant string TT_TITLE = "%s"' % jstr(title),
          '    constant real TT_SCALE = %s' % scale, '    constant real TT_TSCALE = %s' % tscale, '    constant real TT_W1 = %s' % w1, '    constant real TT_W2 = %s' % w2, '    constant real TT_MUXMAX = 3.0', '    constant real TT_FAILFAST = 2.5', '    constant real TT_GATEMAX = 10.0', '    constant real TT_TESTCAP = 10.0', '    constant real TT_STEPMAX = 10.0', '    constant integer TT_DRIVESTEPS = %d' % _ds, '    constant real TT_SCALEVIS = 0.35', '    constant integer TT_HOLDBOOST = 12', '    integer gTTBoost = 0', '    integer gTTEscN = 0', '    real gTTDT = 0.0', '    string gTTDur = ""', '    real gTTTestT0 = 0.0', '    real gTTTransEnd = 0.0', '    boolean gTTWaitSaid = false', '    string array gTTDesc',
          '    constant string TT_EST = "%s"' % ('best %.0f s, worst %.0f s (game time)' % estimate(J, A, float(scale), tscale, w1, w2, holdmax, variant)), '    constant integer TT_STEPS = %d' % steps, '    constant real TT_HOLDMAX = %.1f' % min(holdmax, 10.0),
-         '    constant integer TT_NTIMERS = %d' % len(timers), '    constant boolean TT_SPAWNCODE = %s' % ('true' if A['spawn_code'] else 'false'),
+         '    constant integer TT_NTIMERS = %d' % len(timers), '    constant boolean TT_SPAWNCODE = %s' % ('true' if A['spawn_code'] else 'false'), '    constant boolean TT_CAMPAIGNAI = %s' % ('true' if A.get('campaign_ai') else 'false'),
          '    integer gTTVariant = %d' % (1 if variant == 'defeat' else 0), '    timer gTTClock = CreateTimer()', '    hashtable gTTH = InitHashtable()', '    timer gTTRT = null', '    real gTTRP = 0.0', '    timer array gTTFT', '    integer gTTFTN = 0', '    integer gTTFF = 0', '    integer gTTDriveStage = -1', '    real gTTGX = 0.0', '    boolean gTTMechDone = false', '    real gTTGY = 0.0', '    boolean gTTDriveDone = false', '    boolean gTTDriveOn = false', '    constant boolean TT_HASDRIVE = %s' % ('true' if A.get('drive') else 'false'), '    boolean array gTTUnitCov', '    boolean array gTTDeadTimer',
          '    group gTTSpawn = CreateGroup()', '    boolean gTTSpoiler = %s' % ('false' if fullvis else 'true'), '    boolean gTTFullVis = %s' % ('true' if fullvis else 'false'), '    constant boolean TT_PROBE_WAIT = %s' % ('true' if fullvis else 'false'), '    integer gTTDefWin = 0', '    integer gTTVicLoss = 0', '    integer gTTMuted = 0', '    boolean gTTRun = false', '    boolean gTTDone = false', '    boolean gTTCine = false',
          '    boolean gTTInTimer = false', '    constant real TT_SCENEMAX = 10.0', '    constant real TT_STALLGRACE = 10.0', '    string gTTCurName = "start"', '    real gTTLimit = 150.0', '    real gTTLastT = -1.0', '    boolean gTTStalled = false', '    integer gTTNotRun = 0', '    string gTTTimerName = ""', '    string gTTResMsg = "Results: write check pending"', '    string gTTLastRes = ""', '    framehandle gTTMiniBlack = null', '    framehandle gTTMiniQ = null', '    string gTTLastName = ""', '    boolean gTTSelOn = false', '    string gTTPrevLog = ""', '    integer gTTPrevLogN = 0', '    boolean gTTOrdering = false', '    integer gTTBlocked = 0', '    unit gTTProbe = null', '    player gTTOwner = null', '    quest array gTTQ', '    integer gTTQN = 0',

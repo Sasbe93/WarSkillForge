@@ -4,7 +4,8 @@ trigger condition (TriggerAddCondition/Condition/Filter), or enum callback (ForG
 EnumDestructablesInRect/EnumItemsInRect/GroupEnum*) reaches TriggerSleepAction/PolledWait/TriggerWaitForSound/
 TriggerSleepActionBJ, or a TransmissionFromUnitWithNameBJ/TransmissionFromUnitTypeWithNameBJ call with wait true,
 directly or via direct calls. Such waits kill the thread silently -> the rest never runs.
-Calls via ExecuteFunc("..."), TriggerExecute or a new trigger/timer thread are fine (not followed).
+ExecuteFunc("...") is not a thread boundary: it runs in the same thread, so waits in the called function still kill the
+timer thread, and ExecuteFunc targets are followed. TriggerExecute or a new trigger/timer thread starts a new thread (not followed).
 Usage: check_timer_sleep.py map.w3x|map.j"""
 import sys,re,os
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
@@ -33,14 +34,17 @@ def blocking_transmissions(body):
     return hits
 KW={'if','elseif','and','or','not','return','function','set','call','loop','exitwhen'}
 def check(src):
+    orig=src
     # blank string contents but keep the length, so call arguments can be read from the original text
     src=re.sub(r'"(?:\\.|[^"\\])*"', lambda m: '"' + 'x'*(len(m.group(0))-2) + '"', src)
     src=re.sub(r'//[^\n]*', lambda m: ' '*len(m.group(0)), src)
     funcs={m.group(1):m.group(2) for m in re.finditer(r'^\s*(?:constant\s+)?function\s+(\w+)\b[^\n]*$(.*?)^\s*endfunction',src,re.M|re.S)}
+    rawf={m.group(1):m.group(2) for m in re.finditer(r'^\s*(?:constant\s+)?function\s+(\w+)\b[^\n]*$(.*?)^\s*endfunction',orig,re.M|re.S)}
     calls={}
     for f,b in funcs.items():
         b2=re.sub(r'function\s+\w+','',b)   # callback references are not direct calls
         calls[f]={c for c in re.findall(r'\b(\w+)\s*\(',b2) if c not in KW}
+        calls[f]|={c for c in re.findall(r'\bExecuteFunc\s*\(\s*"(\w+)"',rawf.get(f,'')) if c in funcs}
     roots={}
     pats=[(r'\bTimerStart(?:BJ)?\s*\([^\n]*?function\s+(\w+)','timer'),
           (r'\b(?:Condition|Filter)\s*\(\s*function\s+(\w+)','condition/filter'),
