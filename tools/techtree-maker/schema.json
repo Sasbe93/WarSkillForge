@@ -1,0 +1,545 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Sasbe93/WarSkillForge/blob/main/tools/techtree-maker/schema.json",
+  "title": "Tech-Tree Maker document",
+  "description": "A tech tree for the Tech-Tree Maker (Warcraft III, StarCraft II or any other game). Positions are grid cells: col grows to the right, row grows downwards.",
+  "type": "object",
+  "required": [
+    "format",
+    "version",
+    "nodes"
+  ],
+  "properties": {
+    "format": {
+      "const": "tech-tree-maker"
+    },
+    "version": {
+      "const": 1
+    },
+    "title": {
+      "type": "object",
+      "description": "Styled title banner across the top.",
+      "properties": {
+        "text": {
+          "type": "string"
+        },
+        "subtitle": {
+          "type": "string"
+        },
+        "emblem": {
+          "type": "string",
+          "description": "Image URL, relative path or data URI shown left of the title."
+        },
+        "frame": {
+          "type": "string",
+          "description": "Frame name for the banner (built-in or from frames)."
+        },
+        "height": {
+          "type": "number",
+          "default": 118
+        },
+        "align": {
+          "enum": [
+            "left",
+            "center"
+          ]
+        }
+      }
+    },
+    "titleIcon": {
+      "type": "string",
+      "default": "",
+      "description": "Optional icon at the left of the title banner. Either the id of a built-in title icon (wc3-human, wc3-orc, wc3-nightelf, wc3-undead, wc3-naga, bw-terran, bw-zerg, bw-protoss, sc2-terran, sc2-zerg, sc2-protoss, wol-terran, hots-zerg, lotv-protoss, nco-terran, coop-abathur, coop-alarak, coop-artanis, coop-karax, coop-kerrigan, coop-raynor, coop-swann, coop-vorazun, coop-zagara, coop-nova, coop-stukov, coop-fenix, coop-dehaka, coop-han-horner, coop-tychus, coop-zeratul, coop-stetmann, coop-mengsk) or a custom image (data URI, URL or file path; relative paths are resolved against the JSON file by the command line). Empty or missing = no title icon.",
+      "examples": [
+        "coop-stetmann"
+      ]
+    },
+    "theme": {
+      "type": "object",
+      "properties": {
+        "preset": {
+          "enum": [
+            "medieval",
+            "temple",
+            "space",
+            "demonic",
+            "alien",
+            "night",
+            "blood",
+            "bones",
+            "barbarian",
+            "water",
+            "fire",
+            "ice",
+            "wind",
+            "earth",
+            "dead-bones",
+            "custom"
+          ],
+          "default": "medieval",
+          "description": "Style preset. \"dead-bones\" is a legacy alias of \"bones\" and is accepted for old files."
+        },
+        "colors": {
+          "type": "object",
+          "description": "Colour overrides, e.g. {\"title\": \"#d3a8ff\", \"unit\": \"#c58bff\", \"building\": \"#ffb347\", \"ability\": \"#5fd8ff\", \"levelText\": \"#d3a8ff\"}.",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "fonts": {
+          "type": "object",
+          "description": "Font family overrides: {\"title\": \"...\", \"body\": \"...\"}.",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "frame": {
+          "type": "string",
+          "description": "Frame used by all boxes; empty = preset default."
+        },
+        "frameWidth": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "Drawn border thickness in px."
+        }
+      }
+    },
+    "grid": {
+      "type": "object",
+      "properties": {
+        "colWidth": {
+          "type": "number",
+          "minimum": 60,
+          "default": 250
+        },
+        "rowHeight": {
+          "type": "number",
+          "minimum": 60,
+          "default": 120
+        },
+        "gapX": {
+          "type": "number",
+          "minimum": 16,
+          "default": 64,
+          "description": "Horizontal gutter between cells; connections are routed through gutters."
+        },
+        "gapY": {
+          "type": "number",
+          "minimum": 16,
+          "default": 56
+        },
+        "snap": {
+          "type": "boolean",
+          "default": true
+        }
+      }
+    },
+    "techLevels": {
+      "type": "object",
+      "description": "Optional tech-level column on the left.",
+      "properties": {
+        "show": {
+          "type": "boolean",
+          "default": true
+        },
+        "width": {
+          "type": "number",
+          "default": 170
+        },
+        "heading": {
+          "type": "string",
+          "description": "Small caption above the column, e.g. \"Tech level\"."
+        },
+        "levels": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string",
+                "description": "Free name, e.g. \"Tier 2 - Lair\". Use \\n for a line break."
+              },
+              "rowSpan": {
+                "type": "integer",
+                "minimum": 1,
+                "default": 1,
+                "description": "How many grid rows this level covers."
+              },
+              "color": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "frames": {
+      "type": "object",
+      "description": "Imported PNG frames (hollow centre, only the border designed), keyed by name.",
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "src"
+        ],
+        "properties": {
+          "src": {
+            "type": "string",
+            "description": "PNG as data URI, URL or relative path (the CLI inlines relative paths)."
+          },
+          "slice": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "description": "Corner size in PNG pixels kept unstretched (9-slice)."
+          },
+          "size": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "repeat": {
+            "enum": [
+              "round",
+              "stretch",
+              "repeat"
+            ]
+          },
+          "fillInset": {
+            "type": "number",
+            "description": "How far (fraction of the border width) the box fill reaches under the border."
+          }
+        }
+      }
+    },
+    "edgeStyles": {
+      "type": "object",
+      "description": "Custom connection kinds in addition to unlocks, trains, morphs, researches, casts, custom.",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "dash": {
+            "type": "string"
+          },
+          "width": {
+            "type": "number"
+          },
+          "head": {
+            "enum": [
+              "filled",
+              "open",
+              "none"
+            ]
+          },
+          "color": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "nodes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/node"
+      }
+    },
+    "edges": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/edge"
+      },
+      "description": "Connections between nodes and group frames."
+    },
+    "boxes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/box"
+      }
+    },
+    "groups": {
+      "type": "array",
+      "description": "Group frames: rectangles drawn around a set of techs. A frame can be the source or target of a connection.",
+      "items": {
+        "$ref": "#/$defs/group"
+      }
+    }
+  },
+  "$defs": {
+    "node": {
+      "type": "object",
+      "required": [
+        "id",
+        "type",
+        "name",
+        "col",
+        "row"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique id used by connections."
+        },
+        "type": {
+          "enum": [
+            "building",
+            "unit",
+            "ability"
+          ],
+          "description": "Icon shape: building = chamfered square, unit = circle (hero adds a star), ability = hexagon (also upgrades and researches)."
+        },
+        "name": {
+          "type": "string"
+        },
+        "col": {
+          "type": "number",
+          "minimum": 0
+        },
+        "row": {
+          "type": "number",
+          "minimum": 0
+        },
+        "w": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "default": 1,
+          "description": "Width in cells."
+        },
+        "h": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "default": 1,
+          "description": "Height in cells."
+        },
+        "image": {
+          "type": "string",
+          "description": "Icon image (URL, relative path or data URI), clipped to the icon shape. Without an image the icon shows initials."
+        },
+        "tag": {
+          "type": "string",
+          "description": "Small line above the name, e.g. \"WORKER\" or \"MELEE - AIR\". Empty = type name."
+        },
+        "badge": {
+          "type": "string",
+          "description": "Small round badge at the top-right corner, e.g. \"+3\"."
+        },
+        "levels": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Multi-level upgrade: shown once as \"N LEVELS\"."
+        },
+        "hero": {
+          "type": "boolean",
+          "description": "Unit is a hero (star marker)."
+        },
+        "cost": {
+          "description": "Object of resource -> value, e.g. {\"gold\": 135, \"lumber\": 20}, or a free text string.",
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": {
+                "type": [
+                  "number",
+                  "string"
+                ]
+              }
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "stats": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "description": {
+          "type": "string"
+        },
+        "frame": {
+          "type": "string"
+        },
+        "accent": {
+          "type": "string",
+          "description": "Colour overriding the type colour."
+        },
+        "upgradeBadges": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Upgrade badges: ids of the upgrade nodes this node benefits from. Each is drawn as a small round badge with the upgrade's badge symbol in a row along the bottom edge of the node."
+        },
+        "badgeSymbol": {
+          "type": "string",
+          "enum": [
+            "sword",
+            "arrow",
+            "bow",
+            "bullet",
+            "wing",
+            "shield",
+            "bubble",
+            "boot",
+            "heart",
+            "star",
+            "gear",
+            "bolt",
+            "eye",
+            "hammer",
+            "larva",
+            "chevron"
+          ],
+          "description": "Upgrade nodes: neutral vector symbol used when this upgrade is shown as an upgrade badge. Default: chevron."
+        }
+      }
+    },
+    "edge": {
+      "type": "object",
+      "required": [
+        "from",
+        "to"
+      ],
+      "properties": {
+        "from": {
+          "type": "string",
+          "description": "Id of a node or group frame."
+        },
+        "to": {
+          "type": "string",
+          "description": "Id of a node or group frame."
+        },
+        "kind": {
+          "type": "string",
+          "default": "unlocks",
+          "description": "unlocks, trains, morphs, researches, casts, custom or a key of edgeStyles. The old kind \"requires\" (and edges without a kind) is converted to \"unlocks\" on load, keeping the direction."
+        },
+        "label": {
+          "type": "string"
+        },
+        "orGroup": {
+          "type": "string",
+          "description": "Alternative (OR) requirement group. Incoming edges of the same target that share an orGroup are alternatives (one of them is enough), unlike ordinary edges which are all required (AND). Drawn as a distinct dotted line with an 'OR' label; the legend gets an 'OR' entry."
+        }
+      }
+    },
+    "box": {
+      "type": "object",
+      "required": [
+        "id",
+        "col",
+        "row"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "text",
+            "keywords",
+            "legend"
+          ],
+          "default": "text",
+          "description": "text = bullet list, keywords = chips, legend = automatic legend of the node types, connection kinds and resources used."
+        },
+        "title": {
+          "type": "string"
+        },
+        "text": {
+          "type": "string"
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "col": {
+          "type": "number"
+        },
+        "row": {
+          "type": "number"
+        },
+        "w": {
+          "type": "number",
+          "default": 2
+        },
+        "h": {
+          "oneOf": [
+            {
+              "const": "auto"
+            },
+            {
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          ],
+          "default": "auto"
+        },
+        "frame": {
+          "type": "string"
+        },
+        "accent": {
+          "type": "string"
+        }
+      }
+    },
+    "group": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique id (shared namespace with nodes and boxes), referenced by connections."
+        },
+        "label": {
+          "type": "string",
+          "description": "Optional caption at the top-left corner."
+        },
+        "members": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Ids of the techs inside the frame."
+        },
+        "col": {
+          "type": "number",
+          "description": "Left edge in grid cells."
+        },
+        "row": {
+          "type": "number",
+          "description": "Top edge in grid cells."
+        },
+        "w": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Width in cells. Without col/row/w/h the frame is sized around its members."
+        },
+        "h": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Height in cells."
+        },
+        "color": {
+          "type": "string",
+          "description": "Optional border colour; empty = theme colour."
+        },
+        "dash": {
+          "type": "string",
+          "description": "Border style: empty or \"dashed\" (default), \"solid\", \"dotted\", or an SVG dash pattern."
+        }
+      }
+    }
+  }
+}

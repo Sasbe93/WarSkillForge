@@ -13,14 +13,14 @@ Ask the questions as a list, in this order, and keep the wording short.
    Complete = everything with the defaults below; no further questions except download consent.
    Specific = answer 2 to 8:
 2. Parts: (a) AI-assisted, (b) Creative, (c) both
-3. Tech-Tree-Maker (tech-tree charts as PDF, PNG or SVG): install? (yes / no)
+3. Tech-Tree-Maker (optional custom-race tech-tree PDF tool in tools/techtree-maker/): install CLI PDF export now? (no by default; offered automatically when you ask for a custom race)
 4. TTS voice generation: download the Kokoro voice model? (yes / no)
 5. Auto-test maps: use the mission trigger test maps and race/ability test maps? (yes / no)
 6. Feedback opt-in (sanitized error reports and playtest feedback as issues): (a) always, (b) ask each time, (c) no
 7. Focus: (a) campaign / missions, (b) ladder / ranked / melee, (c) units / heroes / races, (d) all
 8. Automatic updates (git pull at each start)? (yes / no)
-Defaults for complete: both parts; Tech-Tree-Maker yes; TTS yes; auto-test maps yes; feedback ask each time; focus all; automatic updates yes.
-Downloads (Kokoro model download, Tech-Tree-Maker if it is downloaded) start only after my consent, in both modes.
+Defaults for complete: both parts; Tech-Tree-Maker optional (offered and installed only when you ask for a custom race); TTS yes; auto-test maps yes; feedback ask each time; focus all; automatic updates yes.
+Downloads (Kokoro model download, Tech-Tree-Maker npm/Playwright install when opted in) start only after my consent, in both modes.
 ```
 
 If the user does not answer a question, use the default of the complete installation for it.
@@ -61,7 +61,7 @@ otherwise. The user can ask to change the installation at any time.
 ## Respecting the answers
 
 - **Parts:** use and offer only the installed parts. If only AI-assisted is installed, the user makes the creative decisions; if only Creative is installed, the agent designs the content. Offer the other part only if the user asks for it, and then offer to install it.
-- **Tech-Tree-Maker:** if false, do not install or use it; make tech-tree charts with the existing data and chart tools of the repository instead.
+- **Tech-Tree-Maker:** bundled as an optional component in `tools/techtree-maker/` (browser mode `index.html` needs no install; CLI PDF export needs `cd tools/techtree-maker && npm install` and a Chrome/Chromium/Edge browser or `npx playwright-core install chromium`). Do not install its CLI dependencies unless the user asks for a custom race and explicitly consents. When opted in, verify with `node tools/techtree-maker/cli/ttm.js validate --strict tools/techtree-maker/examples/wc3_human.json` and export custom-race charts as PDF (`node tools/techtree-maker/cli/ttm.js export-pdf <in.json> <out.pdf> --strict`). If the user declines install, state plainly that CLI PDF export is not installed instead of falling back silently (the user can still open `tools/techtree-maker/index.html` in a browser or use `data/wc3/tech/draw.py`).
 - **TTS:** if false, deliver dialogue as text and do not download the voice model (Kokoro).
 - **Auto-test maps:** if false, do not generate auto-test maps; ask how new or changed content will be tested instead.
 - **Feedback:** mirror it into `feedback/consent.json` with `python3 tools/feedback/report.py consent --scope all --set <always|ask|no>`.

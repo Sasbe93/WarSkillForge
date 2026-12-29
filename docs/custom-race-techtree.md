@@ -88,6 +88,25 @@ Store the tree as `races/<name>/race_<name>_full.json` next to `custom_race_<nam
 
 The race doc (`custom_race_<name>.md`) needs the sections Concept, Tech tree, Abilities and Upgrades, plus the Model & Voice table.
 
+## 7b. Visual tech-tree chart with Tech-Tree-Maker (optional install, PDF delivery)
+- **Required for every custom race:** do not stop at a markdown table. Build the custom race's tech tree with the bundled **Tech-Tree-Maker** (`tools/techtree-maker/`) during the race-design step, before ability review and unit testing, so tier structure, requirement chains, and building/unit/upgrade roles can be reviewed visually as a whole.
+- **Optional install on custom-race request only:** Tech-Tree-Maker is an optional component. Do not install its CLI dependencies during initial setup; offer and install them only when the user asks for their own custom race, and only after explicit consent:
+  ```bash
+  cd tools/techtree-maker
+  npm install
+  # Only if no system Chrome/Chromium/Edge is installed:
+  # npx playwright-core install chromium
+  ```
+- **Verification and PDF export:** store the JSON and PDF next to the race files (`races/<name>/techtree_<name>.json` and `races/<name>/techtree_<name>.pdf`) and keep both in sync with the effective object data whenever the race changes:
+  ```bash
+  node tools/techtree-maker/cli/ttm.js validate --strict races/<name>/techtree_<name>.json
+  node tools/techtree-maker/cli/ttm.js export-pdf races/<name>/techtree_<name>.json races/<name>/techtree_<name>.pdf --strict
+  ```
+- **Format:** always deliver the tech tree as **PDF** (zoomable, sharp text, searchable, printable). Do not offer PNG/image as an alternative — large tech trees quickly become unreadable as raster images.
+- **If declined or unavailable:** never fall back silently to a markdown table only. State plainly that Tech-Tree-Maker CLI PDF export is not installed; the user can still open `tools/techtree-maker/index.html` directly in a browser (no install needed) or use `data/wc3/tech/draw.py`.
+- **Examples:** `tools/techtree-maker/examples/` ships only the four stock Warcraft III races (Human, Orc, Undead, Night Elf) with text and built-in vector shapes (no Blizzard art).
+- The visual chart complements, and does not replace, the effective-field/role audit.
+
 ## 8. Checks
 - `tools/wc3/check_custom_race_design.py races/<name>/race_<name>_full.json`: concept, skeleton, reachability, roster size, casters, hero kits, no transports.
 - `data/wc3/tech/check_tech_wc3.py <map.w3x> --race <json>`: requirements and tiers against the stock rules, per map.

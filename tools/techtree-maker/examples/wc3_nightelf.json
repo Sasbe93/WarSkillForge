@@ -1,0 +1,1086 @@
+{
+  "format": "tech-tree-maker",
+  "version": 1,
+  "title": {
+    "text": "Night Elf",
+    "subtitle": "Warcraft III · Night Elf tech tree",
+    "align": "left"
+  },
+  "titleIcon": "wc3-nightelf",
+  "theme": {
+    "preset": "medieval"
+  },
+  "grid": {
+    "colWidth": 250,
+    "rowHeight": 124,
+    "gapX": 60,
+    "gapY": 50,
+    "snap": true
+  },
+  "techLevels": {
+    "show": true,
+    "width": 210,
+    "heading": "Tech level",
+    "levels": [
+      {
+        "id": "L1",
+        "name": "Tier 1",
+        "rowSpan": 5
+      },
+      {
+        "id": "L2",
+        "name": "Tier 2",
+        "rowSpan": 4
+      },
+      {
+        "id": "L3",
+        "name": "Tier 3",
+        "rowSpan": 3
+      }
+    ]
+  },
+  "nodes": [
+    {
+      "id": "hall",
+      "type": "building",
+      "name": "Tree of Life",
+      "col": 0,
+      "row": 0,
+      "tag": "Town hall"
+    },
+    {
+      "id": "wisp",
+      "type": "unit",
+      "name": "Wisp",
+      "col": 0,
+      "row": 1,
+      "tag": "Worker"
+    },
+    {
+      "id": "mw",
+      "type": "building",
+      "name": "Moon Well",
+      "col": 8,
+      "row": 0,
+      "tag": "Food"
+    },
+    {
+      "id": "egm",
+      "type": "building",
+      "name": "Entangled Gold Mine",
+      "col": 9,
+      "row": 0,
+      "tag": "Gold mine"
+    },
+    {
+      "id": "aow",
+      "type": "building",
+      "name": "Ancient of War",
+      "col": 1,
+      "row": 0
+    },
+    {
+      "id": "arc",
+      "type": "unit",
+      "name": "Archer",
+      "col": 2,
+      "row": 1,
+      "tag": "Ranged",
+      "upgradeBadges": [
+        "sm",
+        "ma"
+      ]
+    },
+    {
+      "id": "hun",
+      "type": "unit",
+      "name": "Huntress",
+      "col": 1,
+      "row": 1,
+      "tag": "Melee · Cavalry",
+      "upgradeBadges": [
+        "sm",
+        "ma"
+      ]
+    },
+    {
+      "id": "gt",
+      "type": "unit",
+      "name": "Glaive Thrower",
+      "col": 3,
+      "row": 1,
+      "tag": "Siege",
+      "upgradeBadges": [
+        "sm",
+        "rh"
+      ]
+    },
+    {
+      "id": "ap",
+      "type": "building",
+      "name": "Ancient Protector",
+      "col": 10,
+      "row": 0,
+      "tag": "Tower",
+      "badge": "AoW"
+    },
+    {
+      "id": "alt",
+      "type": "building",
+      "name": "Altar of Elders",
+      "col": 6,
+      "row": 0,
+      "tag": "Altar"
+    },
+    {
+      "id": "dh",
+      "type": "unit",
+      "name": "Demon Hunter",
+      "col": 6,
+      "row": 2,
+      "tag": "Hero",
+      "hero": true
+    },
+    {
+      "id": "kg",
+      "type": "unit",
+      "name": "Keeper of the Grove",
+      "col": 6,
+      "row": 3,
+      "tag": "Hero",
+      "hero": true
+    },
+    {
+      "id": "pm",
+      "type": "unit",
+      "name": "Priestess of the Moon",
+      "col": 6,
+      "row": 4,
+      "tag": "Hero",
+      "hero": true
+    },
+    {
+      "id": "ward",
+      "type": "unit",
+      "name": "Warden",
+      "col": 6,
+      "row": 1,
+      "tag": "Hero",
+      "hero": true
+    },
+    {
+      "id": "hh",
+      "type": "building",
+      "name": "Hunter's Hall",
+      "col": 4,
+      "row": 0,
+      "tag": "Upgrades"
+    },
+    {
+      "id": "sm",
+      "type": "ability",
+      "name": "Strength of the Moon",
+      "col": 4,
+      "row": 1,
+      "tag": "Upgrade (2:Ages 3:Eter.)",
+      "levels": 3,
+      "badgeSymbol": "arrow"
+    },
+    {
+      "id": "sw",
+      "type": "ability",
+      "name": "Strength of the Wild",
+      "col": 5,
+      "row": 1,
+      "tag": "Upgrade (2:Ages 3:Eter.)",
+      "levels": 3,
+      "badgeSymbol": "sword"
+    },
+    {
+      "id": "ma",
+      "type": "ability",
+      "name": "Moon Armor",
+      "col": 4,
+      "row": 2,
+      "tag": "Upgrade (2:Ages 3:Eter.)",
+      "levels": 3,
+      "badgeSymbol": "shield"
+    },
+    {
+      "id": "rh",
+      "type": "ability",
+      "name": "Reinforced Hides",
+      "col": 5,
+      "row": 2,
+      "tag": "Upgrade (2:Ages 3:Eter.)",
+      "levels": 3,
+      "badgeSymbol": "shield"
+    },
+    {
+      "id": "sent",
+      "type": "ability",
+      "name": "Sentinel",
+      "col": 1,
+      "row": 2
+    },
+    {
+      "id": "aown",
+      "type": "building",
+      "name": "Ancient of Wonders",
+      "col": 7,
+      "row": 0,
+      "tag": "Shop"
+    },
+    {
+      "id": "ta",
+      "type": "building",
+      "name": "Tree of Ages",
+      "col": 0,
+      "row": 5,
+      "tag": "Town hall · Tier 2",
+      "badge": "AOE"
+    },
+    {
+      "id": "nb",
+      "type": "ability",
+      "name": "Nature's Blessing",
+      "col": 0,
+      "row": 6
+    },
+    {
+      "id": "uv",
+      "type": "ability",
+      "name": "Ultravision",
+      "col": 10,
+      "row": 6,
+      "badge": "HH"
+    },
+    {
+      "id": "ib",
+      "type": "ability",
+      "name": "Improved Bows",
+      "col": 2,
+      "row": 8,
+      "badge": "AoW"
+    },
+    {
+      "id": "mg",
+      "type": "ability",
+      "name": "Upgrade Moon Glaive",
+      "col": 1,
+      "row": 8
+    },
+    {
+      "id": "vb",
+      "type": "ability",
+      "name": "Vorpal Blades",
+      "col": 3,
+      "row": 7,
+      "badge": "AoW, HH"
+    },
+    {
+      "id": "aol",
+      "type": "building",
+      "name": "Ancient of Lore",
+      "col": 1,
+      "row": 5,
+      "badge": "HH"
+    },
+    {
+      "id": "dry",
+      "type": "unit",
+      "name": "Dryad",
+      "col": 1,
+      "row": 6,
+      "tag": "Ranged · Anti-magic",
+      "upgradeBadges": [
+        "sw",
+        "ma"
+      ]
+    },
+    {
+      "id": "abm",
+      "type": "ability",
+      "name": "Abolish Magic",
+      "col": 1,
+      "row": 7
+    },
+    {
+      "id": "doc",
+      "type": "unit",
+      "name": "Druid of the Claw",
+      "col": 2,
+      "row": 6,
+      "tag": "Caster",
+      "upgradeBadges": [
+        "rh"
+      ]
+    },
+    {
+      "id": "dct",
+      "type": "ability",
+      "name": "Druid of the Claw Adept Training",
+      "col": 2,
+      "row": 7,
+      "levels": 2,
+      "tag": "(1:Ages 2:Eter.)"
+    },
+    {
+      "id": "dcb",
+      "type": "unit",
+      "name": "Druid of the Claw (Bear)",
+      "col": 3,
+      "row": 6,
+      "tag": "Heavy melee",
+      "upgradeBadges": [
+        "sw",
+        "rh"
+      ]
+    },
+    {
+      "id": "mgi",
+      "type": "unit",
+      "name": "Mountain Giant",
+      "col": 4,
+      "row": 6,
+      "tag": "Heavy melee",
+      "upgradeBadges": [
+        "sw",
+        "rh"
+      ],
+      "badge": "AOW, AoWn"
+    },
+    {
+      "id": "aw",
+      "type": "building",
+      "name": "Ancient of Wind",
+      "col": 5,
+      "row": 5,
+      "badge": "AoW"
+    },
+    {
+      "id": "hip",
+      "type": "unit",
+      "name": "Hippogryph",
+      "col": 5,
+      "row": 6,
+      "tag": "Air"
+    },
+    {
+      "id": "ht",
+      "type": "ability",
+      "name": "Hippogryph Taming",
+      "col": 5,
+      "row": 7
+    },
+    {
+      "id": "hr",
+      "type": "unit",
+      "name": "Hippogryph Rider",
+      "col": 6,
+      "row": 6,
+      "tag": "Air · Ranged",
+      "upgradeBadges": [
+        "sm",
+        "ma"
+      ],
+      "badge": "Archer"
+    },
+    {
+      "id": "dot",
+      "type": "unit",
+      "name": "Druid of the Talon",
+      "col": 7,
+      "row": 6,
+      "tag": "Caster",
+      "upgradeBadges": [
+        "ma"
+      ]
+    },
+    {
+      "id": "dtt",
+      "type": "ability",
+      "name": "Druid of the Talon Adept Training",
+      "col": 7,
+      "row": 7,
+      "levels": 2,
+      "tag": "(1:Ages 2:Eter.)"
+    },
+    {
+      "id": "mot",
+      "type": "ability",
+      "name": "Mark of the Talon",
+      "col": 7,
+      "row": 8
+    },
+    {
+      "id": "dotc",
+      "type": "unit",
+      "name": "Druid of the Talon (Storm Crow)",
+      "col": 8,
+      "row": 6,
+      "tag": "Air · Caster",
+      "upgradeBadges": [
+        "ma"
+      ]
+    },
+    {
+      "id": "fd",
+      "type": "unit",
+      "name": "Faerie Dragon",
+      "col": 9,
+      "row": 6,
+      "tag": "Air · Anti-magic",
+      "upgradeBadges": [
+        "sm",
+        "ma"
+      ],
+      "badge": "AOW, AoWn"
+    },
+    {
+      "id": "te",
+      "type": "building",
+      "name": "Tree of Eternity",
+      "col": 0,
+      "row": 9,
+      "tag": "Town hall · Tier 3",
+      "badge": "AOE"
+    },
+    {
+      "id": "ws",
+      "type": "ability",
+      "name": "Well Spring",
+      "col": 5,
+      "row": 10,
+      "badge": "HH"
+    },
+    {
+      "id": "ms2",
+      "type": "ability",
+      "name": "Marksmanship",
+      "col": 2,
+      "row": 11,
+      "badge": "AoW"
+    },
+    {
+      "id": "moc",
+      "type": "ability",
+      "name": "Mark of the Claw",
+      "col": 2,
+      "row": 10,
+      "badge": "AoL"
+    },
+    {
+      "id": "hs",
+      "type": "ability",
+      "name": "Hardened Skin",
+      "col": 3,
+      "row": 10,
+      "badge": "AoL, AOW, AoWn"
+    },
+    {
+      "id": "rs",
+      "type": "ability",
+      "name": "Resistant Skin",
+      "col": 4,
+      "row": 10,
+      "badge": "AoL, AOW, AoWn"
+    },
+    {
+      "id": "cr",
+      "type": "building",
+      "name": "Chimaera Roost",
+      "col": 1,
+      "row": 9,
+      "badge": "AoWd"
+    },
+    {
+      "id": "chi",
+      "type": "unit",
+      "name": "Chimaera",
+      "col": 1,
+      "row": 10,
+      "tag": "Air",
+      "upgradeBadges": [
+        "sm",
+        "ma"
+      ]
+    },
+    {
+      "id": "cb",
+      "type": "ability",
+      "name": "Corrosive Breath",
+      "col": 1,
+      "row": 11
+    }
+  ],
+  "edges": [
+    {
+      "from": "hall",
+      "to": "wisp",
+      "kind": "trains",
+      "label": ""
+    },
+    {
+      "from": "hall",
+      "to": "mw",
+      "kind": "unlocks",
+      "label": ""
+    },
+    {
+      "from": "hall",
+      "to": "egm",
+      "kind": "unlocks",
+      "label": ""
+    },
+    {
+      "from": "hall",
+      "to": "aow",
+      "kind": "unlocks",
+      "label": ""
+    },
+    {
+      "from": "aow",
+      "to": "arc",
+      "kind": "trains",
+      "label": ""
+    },
+    {
+      "from": "aow",
+      "to": "hun",
+      "kind": "trains",
+      "label": ""
+    },
+    {
+      "from": "hh",
+      "to": "hun",
+      "kind": "unlocks",
+      "label": ""
+    },
+    {
+      "from": "aow",
+      "to": "gt",
+      "kind": "trains",
+      "label": ""
+    },
+    {
+      "from": "hh",
+      "to": "gt",
+      "kind": "unlocks",
+      "label": ""
+    },
+    {
+      "from": "aow",
+      "to": "ap",
+      "kind": "unlocks",
+      "label": ""
+    },
+    {
+      "from": "hall",
+      "to": "alt",
+      "kind": "unlocks",
+      "label": ""
+    },
+    {
+      "from": "alt",
+      "to": "dh",
+      "kind": "trains",
+      "label": ""
+    },
+    {
+      "from": "alt",
+      "to": "kg",
+      "kind": "trains",
+      "label": ""
+    },
+    {
+      "from": "alt",
+      "to": "pm",
+      "kind": "trains",
+      "label": ""
+    },
+    {
+      "from": "alt",
+      "to": "ward",
+      "kind": "trains",
+      "label": ""
+    },
+    {
+      "from": "hall",
+      "to": "hh",
+      "kind": "unlocks",
+      "label": ""
+    },
+    {
+      "from": "hh",
+      "to": "sm",
+      "kind": "researches",
+      "label": ""
+    },
+    {
+      "from": "hh",
+      "to": "sw",
+      "kind": "researches",
+      "label": ""
+    },
+    {
+      "from": "hh",
+      "to": "ma",
+      "kind": "researches",
+      "label": ""
+    },
+    {
+      "from": "hh",
+      "to": "rh",
+      "kind": "researches",
+      "label": ""
+    },
+    {
+      "from": "hh",
+      "to": "sent",
+      "kind": "unlocks",
+      "label": ""
+    },
+    {
+      "from": "hall",
+      "to": "aown",
+      "kind": "unlocks",
+      "label": ""
+    },
+    {
+      "from": "hall",
+      "to": "ta",
+      "kind": "morphs",
+      "label": ""
+    },
+    {
+      "from": "alt",
+      "to": "ta",
+      "kind": "unlocks",
+      "label": ""
+    },
+    {
+      "from": "hall",
+      "to": "nb",
+      "kind": "researches",
+      "label": ""
+    },
+    {
+      "from": "hh",
+      "to": "uv",
+      "kind": "researches",
+      "label": ""
+    },
+    {
+      "from": "aow",
+      "to": "ib",
+      "kind": "researches",
+      "label": ""
+    },
+    {
+      "from": "aow",
+      "to": "mg",
+      "kind": "researches",
+      "label": ""
+    },
+    {
+      "from": "aow",
+      "to": "vb",
+      "kind": "researches",
+      "label": ""
+    },
+    {
+      "from": "hh",
+      "to": "vb",
+      "kind": "unlocks",
+      "label": ""
+    },
+    {
+      "from": "ta",
+      "to": "aol",
+      "kind": "unlocks",
+      "label": ""
+    },
+    {
+      "from": "aow",
+      "to": "aol",
+      "kind": "unlocks",
+      "label": ""
+    },
+    {
+      "from": "hh",
+      "to": "aol",
+      "kind": "unlocks",
+      "label": ""
+    },
+    {
+      "from": "aol",
+      "to": "dry",
+      "kind": "trains",
+      "label": ""
+    },
+    {
+      "from": "aol",
+      "to": "abm",
+      "kind": "researches",
+      "label": ""
+    },
+    {
+      "from": "aol",
+      "to": "doc",
+      "kind": "trains",
+      "label": ""
+    },
+    {
+      "from": "aol",
+      "to": "dct",
+      "kind": "researches",
+      "label": ""
+    },
+    {
+      "from": "doc",
+      "to": "dcb",
+      "kind": "morphs",
+      "label": ""
+    },
+    {
+      "from": "aol",
+      "to": "mgi",
+      "kind": "trains",
+      "label": ""
+    },
+    {
+      "from": "aown",
+      "to": "mgi",
+      "kind": "unlocks",
+      "label": ""
+    },
+    {
+      "from": "ta",
+      "to": "aw",
+      "kind": "unlocks",
+      "label": ""
+    },
+    {
+      "from": "aow",
+      "to": "aw",
+      "kind": "unlocks",
+      "label": ""
+    },
+    {
+      "from": "aw",
+      "to": "hip",
+      "kind": "trains",
+      "label": ""
+    },
+    {
+      "from": "aw",
+      "to": "ht",
+      "kind": "researches",
+      "label": ""
+    },
+    {
+      "from": "hip",
+      "to": "hr",
+      "kind": "morphs",
+      "label": ""
+    },
+    {
+      "from": "arc",
+      "to": "hr",
+      "kind": "unlocks",
+      "label": ""
+    },
+    {
+      "from": "ht",
+      "to": "hr",
+      "kind": "researches",
+      "label": ""
+    },
+    {
+      "from": "aw",
+      "to": "dot",
+      "kind": "trains",
+      "label": ""
+    },
+    {
+      "from": "aw",
+      "to": "dtt",
+      "kind": "researches",
+      "label": ""
+    },
+    {
+      "from": "dot",
+      "to": "dotc",
+      "kind": "morphs",
+      "label": ""
+    },
+    {
+      "from": "aw",
+      "to": "fd",
+      "kind": "trains",
+      "label": ""
+    },
+    {
+      "from": "aown",
+      "to": "fd",
+      "kind": "unlocks",
+      "label": ""
+    },
+    {
+      "from": "ta",
+      "to": "te",
+      "kind": "morphs",
+      "label": ""
+    },
+    {
+      "from": "alt",
+      "to": "te",
+      "kind": "unlocks",
+      "label": ""
+    },
+    {
+      "from": "hh",
+      "to": "ws",
+      "kind": "researches",
+      "label": ""
+    },
+    {
+      "from": "aow",
+      "to": "ms2",
+      "kind": "researches",
+      "label": ""
+    },
+    {
+      "from": "aol",
+      "to": "moc",
+      "kind": "researches",
+      "label": ""
+    },
+    {
+      "from": "aol",
+      "to": "hs",
+      "kind": "researches",
+      "label": ""
+    },
+    {
+      "from": "aown",
+      "to": "hs",
+      "kind": "unlocks",
+      "label": ""
+    },
+    {
+      "from": "aol",
+      "to": "rs",
+      "kind": "researches",
+      "label": ""
+    },
+    {
+      "from": "aown",
+      "to": "rs",
+      "kind": "unlocks",
+      "label": ""
+    },
+    {
+      "from": "te",
+      "to": "cr",
+      "kind": "unlocks",
+      "label": ""
+    },
+    {
+      "from": "aw",
+      "to": "cr",
+      "kind": "unlocks",
+      "label": ""
+    },
+    {
+      "from": "cr",
+      "to": "chi",
+      "kind": "trains",
+      "label": ""
+    },
+    {
+      "from": "hun",
+      "to": "sent",
+      "kind": "researches",
+      "label": ""
+    },
+    {
+      "from": "dot",
+      "to": "mot",
+      "kind": "researches",
+      "label": ""
+    },
+    {
+      "from": "chi",
+      "to": "cb",
+      "kind": "researches",
+      "label": ""
+    },
+    {
+      "from": "uv",
+      "to": "arc",
+      "kind": "affects",
+      "label": ""
+    },
+    {
+      "from": "uv",
+      "to": "hun",
+      "kind": "affects",
+      "label": ""
+    },
+    {
+      "from": "uv",
+      "to": "gt",
+      "kind": "affects",
+      "label": ""
+    },
+    {
+      "from": "uv",
+      "to": "hr",
+      "kind": "affects",
+      "label": ""
+    },
+    {
+      "from": "uv",
+      "to": "dry",
+      "kind": "affects",
+      "label": ""
+    },
+    {
+      "from": "ib",
+      "to": "arc",
+      "kind": "affects",
+      "label": ""
+    },
+    {
+      "from": "ib",
+      "to": "hr",
+      "kind": "affects",
+      "label": ""
+    },
+    {
+      "from": "dct",
+      "to": "doc",
+      "kind": "affects",
+      "label": ""
+    },
+    {
+      "from": "dct",
+      "to": "dcb",
+      "kind": "affects",
+      "label": ""
+    },
+    {
+      "from": "ht",
+      "to": "hr",
+      "kind": "affects",
+      "label": ""
+    },
+    {
+      "from": "ht",
+      "to": "hip",
+      "kind": "affects",
+      "label": ""
+    },
+    {
+      "from": "dtt",
+      "to": "dot",
+      "kind": "affects",
+      "label": ""
+    },
+    {
+      "from": "dtt",
+      "to": "dotc",
+      "kind": "affects",
+      "label": ""
+    },
+    {
+      "from": "ms2",
+      "to": "arc",
+      "kind": "affects",
+      "label": ""
+    },
+    {
+      "from": "ms2",
+      "to": "hr",
+      "kind": "affects",
+      "label": ""
+    },
+    {
+      "from": "arc",
+      "to": "ib",
+      "kind": "researches",
+      "label": ""
+    },
+    {
+      "from": "arc",
+      "to": "ms2",
+      "kind": "researches",
+      "label": ""
+    },
+    {
+      "from": "hun",
+      "to": "mg",
+      "kind": "researches",
+      "label": ""
+    },
+    {
+      "from": "gt",
+      "to": "vb",
+      "kind": "researches",
+      "label": ""
+    },
+    {
+      "from": "dry",
+      "to": "abm",
+      "kind": "researches",
+      "label": ""
+    },
+    {
+      "from": "doc",
+      "to": "dct",
+      "kind": "researches",
+      "label": ""
+    },
+    {
+      "from": "doc",
+      "to": "moc",
+      "kind": "researches",
+      "label": ""
+    },
+    {
+      "from": "dot",
+      "to": "dtt",
+      "kind": "researches",
+      "label": ""
+    },
+    {
+      "from": "hip",
+      "to": "ht",
+      "kind": "researches",
+      "label": ""
+    }
+  ],
+  "boxes": [
+    {
+      "id": "legend",
+      "kind": "legend",
+      "title": "Legend",
+      "col": 0,
+      "row": 12,
+      "w": 4,
+      "h": "auto"
+    }
+  ],
+  "edgeStyles": {
+    "affects": {
+      "label": "benefits",
+      "dash": "10 5",
+      "head": "filled"
+    }
+  },
+  "groups": [],
+  "showImpliedEdges": false,
+  "bundleEdges": true
+}

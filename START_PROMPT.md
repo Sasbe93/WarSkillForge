@@ -23,14 +23,14 @@ Set yourself up to work with WarSkillForge: https://github.com/Sasbe93/WarSkillF
       Complete = everything with the defaults below; no further questions except download consent.
       Specific = answer 2 to 8:
    2. Parts: (a) AI-assisted, (b) Creative, (c) both
-   3. Tech-Tree-Maker (tech-tree charts as PDF, PNG or SVG): install? (yes / no)
+   3. Tech-Tree-Maker (optional custom-race tech-tree PDF tool in tools/techtree-maker/): install CLI PDF export now? (no by default; offered automatically when you ask for a custom race)
    4. TTS voice generation: download the Kokoro voice model? (yes / no)
    5. Auto-test maps: use the mission trigger test maps and race/ability test maps? (yes / no)
    6. Feedback opt-in (sanitized error reports and playtest feedback as issues): (a) always, (b) ask each time, (c) no
    7. Focus: (a) campaign / missions, (b) ladder / ranked / melee, (c) units / heroes / races, (d) all
    8. Automatic updates (git pull at each start)? (yes / no)
-   Defaults for complete: both parts; Tech-Tree-Maker yes; TTS yes; auto-test maps yes; feedback ask each time; focus all; automatic updates yes.
-   Downloads (Kokoro model download, Tech-Tree-Maker if it is downloaded) start only after your consent, in both modes.
+   Defaults for complete: both parts; Tech-Tree-Maker optional (offered and installed only when you ask for a custom race); TTS yes; auto-test maps yes; feedback ask each time; focus all; automatic updates yes.
+   Downloads (Kokoro model download, Tech-Tree-Maker npm/Playwright install when opted in) start only after your consent, in both modes.
    Record the answers in `feedback/forge-install.json` (format: `docs/install-options.md`) and respect them in every later session.
    Then in step 4 install only what the recorded choices need: skip the TTS voice model if tts is false. Always install the core tools, data and Python packages that the checks and the delivery gate need.
    Step 8 below (feedback opt-in) is already answered by question 6 for a specific installation and by the default "ask each time" for a complete installation: do not ask it again; save the recorded choice with the consent command.

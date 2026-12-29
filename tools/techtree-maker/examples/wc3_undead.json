@@ -1,0 +1,1004 @@
+{
+  "format": "tech-tree-maker",
+  "version": 1,
+  "title": {
+    "text": "Undead",
+    "subtitle": "Warcraft III · Undead tech tree",
+    "align": "left"
+  },
+  "titleIcon": "wc3-undead",
+  "theme": {
+    "preset": "medieval"
+  },
+  "grid": {
+    "colWidth": 250,
+    "rowHeight": 124,
+    "gapX": 60,
+    "gapY": 50,
+    "snap": true
+  },
+  "techLevels": {
+    "show": true,
+    "width": 210,
+    "heading": "Tech level",
+    "levels": [
+      {
+        "id": "L1",
+        "name": "Tier 1",
+        "rowSpan": 5
+      },
+      {
+        "id": "L2",
+        "name": "Tier 2",
+        "rowSpan": 5
+      },
+      {
+        "id": "L3",
+        "name": "Tier 3",
+        "rowSpan": 5
+      }
+    ]
+  },
+  "nodes": [
+    {
+      "id": "hall",
+      "type": "building",
+      "name": "Necropolis",
+      "col": 0,
+      "row": 0,
+      "tag": "Town hall"
+    },
+    {
+      "id": "aco",
+      "type": "unit",
+      "name": "Acolyte",
+      "col": 0,
+      "row": 1,
+      "tag": "Worker"
+    },
+    {
+      "id": "zig",
+      "type": "building",
+      "name": "Ziggurat",
+      "col": 2,
+      "row": 0,
+      "tag": "Food"
+    },
+    {
+      "id": "cry",
+      "type": "building",
+      "name": "Crypt",
+      "col": 1,
+      "row": 0
+    },
+    {
+      "id": "gh",
+      "type": "unit",
+      "name": "Ghoul",
+      "col": 1,
+      "row": 1,
+      "tag": "Melee",
+      "upgradeBadges": [
+        "us",
+        "uar"
+      ]
+    },
+    {
+      "id": "can",
+      "type": "ability",
+      "name": "Cannibalize",
+      "col": 1,
+      "row": 2
+    },
+    {
+      "id": "alt",
+      "type": "building",
+      "name": "Altar of Darkness",
+      "col": 4,
+      "row": 0,
+      "tag": "Altar"
+    },
+    {
+      "id": "dk",
+      "type": "unit",
+      "name": "Death Knight",
+      "col": 4,
+      "row": 2,
+      "tag": "Hero",
+      "hero": true
+    },
+    {
+      "id": "dl",
+      "type": "unit",
+      "name": "Dreadlord",
+      "col": 4,
+      "row": 4,
+      "tag": "Hero",
+      "hero": true
+    },
+    {
+      "id": "lich",
+      "type": "unit",
+      "name": "Lich",
+      "col": 4,
+      "row": 1,
+      "tag": "Hero",
+      "hero": true
+    },
+    {
+      "id": "cl",
+      "type": "unit",
+      "name": "Crypt Lord",
+      "col": 4,
+      "row": 3,
+      "tag": "Hero",
+      "hero": true
+    },
+    {
+      "id": "gr",
+      "type": "building",
+      "name": "Graveyard",
+      "col": 5,
+      "row": 0,
+      "tag": "Upgrades"
+    },
+    {
+      "id": "us",
+      "type": "ability",
+      "name": "Unholy Strength",
+      "col": 5,
+      "row": 1,
+      "tag": "Upgrade (2:Halls 3:Cit.)",
+      "levels": 3,
+      "badgeSymbol": "sword"
+    },
+    {
+      "id": "ca",
+      "type": "ability",
+      "name": "Creature Attack",
+      "col": 6,
+      "row": 1,
+      "tag": "Upgrade (2:Halls 3:Cit.)",
+      "levels": 3,
+      "badgeSymbol": "arrow"
+    },
+    {
+      "id": "uar",
+      "type": "ability",
+      "name": "Unholy Armor",
+      "col": 5,
+      "row": 2,
+      "tag": "Upgrade (2:Halls 3:Cit.)",
+      "levels": 3,
+      "badgeSymbol": "shield"
+    },
+    {
+      "id": "cc",
+      "type": "ability",
+      "name": "Creature Carapace",
+      "col": 6,
+      "row": 2,
+      "tag": "Upgrade (2:Halls 3:Cit.)",
+      "levels": 3,
+      "badgeSymbol": "shield"
+    },
+    {
+      "id": "gm",
+      "type": "building",
+      "name": "Haunted Gold Mine",
+      "col": 3,
+      "row": 0,
+      "tag": "Gold mine"
+    },
+    {
+      "id": "tomb",
+      "type": "building",
+      "name": "Tomb of Relics",
+      "col": 7,
+      "row": 0,
+      "tag": "Shop"
+    },
+    {
+      "id": "hd",
+      "type": "building",
+      "name": "Halls of the Dead",
+      "col": 0,
+      "row": 5,
+      "tag": "Town hall · Tier 2",
+      "badge": "AOD"
+    },
+    {
+      "id": "cf",
+      "type": "unit",
+      "name": "Crypt Fiend",
+      "col": 7,
+      "row": 6,
+      "tag": "Ranged",
+      "upgradeBadges": [
+        "ca",
+        "cc"
+      ],
+      "badge": "GY"
+    },
+    {
+      "id": "web",
+      "type": "ability",
+      "name": "Web",
+      "col": 7,
+      "row": 7,
+      "badge": "GY"
+    },
+    {
+      "id": "bur",
+      "type": "ability",
+      "name": "Burrow",
+      "col": 7,
+      "row": 8,
+      "badge": "GY"
+    },
+    {
+      "id": "gar",
+      "type": "unit",
+      "name": "Gargoyle",
+      "col": 6,
+      "row": 6,
+      "tag": "Air",
+      "upgradeBadges": [
+        "ca",
+        "cc"
+      ],
+      "badge": "GY"
+    },
+    {
+      "id": "st",
+      "type": "building",
+      "name": "Spirit Tower",
+      "col": 6,
+      "row": 5,
+      "tag": "Tower",
+      "badge": "Ziggur, GY"
+    },
+    {
+      "id": "nt",
+      "type": "building",
+      "name": "Nerubian Tower",
+      "col": 7,
+      "row": 5,
+      "tag": "Tower",
+      "badge": "Ziggur, GY"
+    },
+    {
+      "id": "sl",
+      "type": "building",
+      "name": "Slaughterhouse",
+      "col": 1,
+      "row": 5,
+      "badge": "GY"
+    },
+    {
+      "id": "mw",
+      "type": "unit",
+      "name": "Meat Wagon",
+      "col": 1,
+      "row": 6,
+      "tag": "Siege",
+      "upgradeBadges": [
+        "ca",
+        "uar"
+      ]
+    },
+    {
+      "id": "exh",
+      "type": "ability",
+      "name": "Exhume Corpses",
+      "col": 1,
+      "row": 7
+    },
+    {
+      "id": "os",
+      "type": "unit",
+      "name": "Obsidian Statue",
+      "col": 2,
+      "row": 6,
+      "tag": "Support",
+      "upgradeBadges": [
+        "cc"
+      ],
+      "badge": "TOR"
+    },
+    {
+      "id": "tod",
+      "type": "building",
+      "name": "Temple of the Damned",
+      "col": 3,
+      "row": 5,
+      "badge": "GY"
+    },
+    {
+      "id": "nec",
+      "type": "unit",
+      "name": "Necromancer",
+      "col": 3,
+      "row": 6,
+      "tag": "Caster",
+      "upgradeBadges": [
+        "ca",
+        "cc"
+      ]
+    },
+    {
+      "id": "nat",
+      "type": "ability",
+      "name": "Necromancer Adept Training",
+      "col": 3,
+      "row": 7,
+      "levels": 2,
+      "tag": "(1:Halls 2:Cit.)"
+    },
+    {
+      "id": "slong",
+      "type": "ability",
+      "name": "Skeletal Longevity",
+      "col": 3,
+      "row": 8
+    },
+    {
+      "id": "smas",
+      "type": "ability",
+      "name": "Skeletal Mastery",
+      "col": 3,
+      "row": 9
+    },
+    {
+      "id": "skel",
+      "type": "unit",
+      "name": "Skeleton Warrior",
+      "col": 8,
+      "row": 6,
+      "tag": "Summoned",
+      "badge": "Necrom"
+    },
+    {
+      "id": "ban",
+      "type": "unit",
+      "name": "Banshee",
+      "col": 4,
+      "row": 6,
+      "tag": "Caster",
+      "upgradeBadges": [
+        "ca",
+        "cc"
+      ]
+    },
+    {
+      "id": "bat",
+      "type": "ability",
+      "name": "Banshee Adept Training",
+      "col": 4,
+      "row": 7,
+      "levels": 2,
+      "tag": "(1:Halls 2:Cit.)"
+    },
+    {
+      "id": "sp",
+      "type": "building",
+      "name": "Sacrificial Pit",
+      "col": 5,
+      "row": 5
+    },
+    {
+      "id": "shade",
+      "type": "unit",
+      "name": "Shade",
+      "col": 5,
+      "row": 6,
+      "tag": "Detector",
+      "badge": "Acolyt"
+    },
+    {
+      "id": "bc",
+      "type": "building",
+      "name": "Black Citadel",
+      "col": 0,
+      "row": 10,
+      "tag": "Town hall · Tier 3",
+      "badge": "AOD"
+    },
+    {
+      "id": "gf",
+      "type": "ability",
+      "name": "Ghoul Frenzy",
+      "col": 1,
+      "row": 13
+    },
+    {
+      "id": "sf",
+      "type": "ability",
+      "name": "Stone Form",
+      "col": 6,
+      "row": 11,
+      "badge": "Crypt, GY"
+    },
+    {
+      "id": "garm",
+      "type": "unit",
+      "name": "Gargoyle (Stone Form)",
+      "col": 3,
+      "row": 11,
+      "tag": "Air",
+      "upgradeBadges": [
+        "ca",
+        "cc"
+      ],
+      "badge": "Gargoy"
+    },
+    {
+      "id": "abo",
+      "type": "unit",
+      "name": "Abomination",
+      "col": 2,
+      "row": 11,
+      "tag": "Heavy melee",
+      "upgradeBadges": [
+        "us",
+        "uar"
+      ],
+      "badge": "Slaugh"
+    },
+    {
+      "id": "dc",
+      "type": "ability",
+      "name": "Disease Cloud",
+      "col": 1,
+      "row": 14
+    },
+    {
+      "id": "df",
+      "type": "ability",
+      "name": "Destroyer Form",
+      "col": 2,
+      "row": 12,
+      "badge": "Slaugh, TOR"
+    },
+    {
+      "id": "des",
+      "type": "unit",
+      "name": "Destroyer",
+      "col": 4,
+      "row": 11,
+      "tag": "Caster · Anti-magic",
+      "upgradeBadges": [
+        "ca",
+        "cc"
+      ],
+      "badge": "OS"
+    },
+    {
+      "id": "by",
+      "type": "building",
+      "name": "Boneyard",
+      "col": 1,
+      "row": 10,
+      "badge": "SP"
+    },
+    {
+      "id": "fw",
+      "type": "unit",
+      "name": "Frost Wyrm",
+      "col": 1,
+      "row": 11,
+      "tag": "Air",
+      "upgradeBadges": [
+        "ca",
+        "cc"
+      ]
+    },
+    {
+      "id": "fb",
+      "type": "ability",
+      "name": "Freezing Breath",
+      "col": 1,
+      "row": 12
+    }
+  ],
+  "edges": [
+    {
+      "from": "hall",
+      "to": "aco",
+      "kind": "trains",
+      "label": ""
+    },
+    {
+      "from": "hall",
+      "to": "zig",
+      "kind": "unlocks",
+      "label": ""
+    },
+    {
+      "from": "hall",
+      "to": "cry",
+      "kind": "unlocks",
+      "label": ""
+    },
+    {
+      "from": "cry",
+      "to": "gh",
+      "kind": "trains",
+      "label": ""
+    },
+    {
+      "from": "cry",
+      "to": "can",
+      "kind": "researches",
+      "label": ""
+    },
+    {
+      "from": "hall",
+      "to": "alt",
+      "kind": "unlocks",
+      "label": ""
+    },
+    {
+      "from": "alt",
+      "to": "dk",
+      "kind": "trains",
+      "label": ""
+    },
+    {
+      "from": "alt",
+      "to": "dl",
+      "kind": "trains",
+      "label": ""
+    },
+    {
+      "from": "alt",
+      "to": "lich",
+      "kind": "trains",
+      "label": ""
+    },
+    {
+      "from": "alt",
+      "to": "cl",
+      "kind": "trains",
+      "label": ""
+    },
+    {
+      "from": "hall",
+      "to": "gr",
+      "kind": "unlocks",
+      "label": ""
+    },
+    {
+      "from": "gr",
+      "to": "us",
+      "kind": "researches",
+      "label": ""
+    },
+    {
+      "from": "gr",
+      "to": "ca",
+      "kind": "researches",
+      "label": ""
+    },
+    {
+      "from": "gr",
+      "to": "uar",
+      "kind": "researches",
+      "label": ""
+    },
+    {
+      "from": "gr",
+      "to": "cc",
+      "kind": "researches",
+      "label": ""
+    },
+    {
+      "from": "hall",
+      "to": "gm",
+      "kind": "unlocks",
+      "label": ""
+    },
+    {
+      "from": "hall",
+      "to": "tomb",
+      "kind": "unlocks",
+      "label": ""
+    },
+    {
+      "from": "hall",
+      "to": "hd",
+      "kind": "morphs",
+      "label": ""
+    },
+    {
+      "from": "alt",
+      "to": "hd",
+      "kind": "unlocks",
+      "label": ""
+    },
+    {
+      "from": "gr",
+      "to": "cf",
+      "kind": "unlocks",
+      "label": ""
+    },
+    {
+      "from": "gr",
+      "to": "web",
+      "kind": "unlocks",
+      "label": ""
+    },
+    {
+      "from": "gr",
+      "to": "bur",
+      "kind": "unlocks",
+      "label": ""
+    },
+    {
+      "from": "gr",
+      "to": "gar",
+      "kind": "unlocks",
+      "label": ""
+    },
+    {
+      "from": "zig",
+      "to": "st",
+      "kind": "morphs",
+      "label": ""
+    },
+    {
+      "from": "gr",
+      "to": "st",
+      "kind": "unlocks",
+      "label": ""
+    },
+    {
+      "from": "zig",
+      "to": "nt",
+      "kind": "morphs",
+      "label": ""
+    },
+    {
+      "from": "gr",
+      "to": "nt",
+      "kind": "unlocks",
+      "label": ""
+    },
+    {
+      "from": "hd",
+      "to": "sl",
+      "kind": "unlocks",
+      "label": ""
+    },
+    {
+      "from": "gr",
+      "to": "sl",
+      "kind": "unlocks",
+      "label": ""
+    },
+    {
+      "from": "sl",
+      "to": "mw",
+      "kind": "trains",
+      "label": ""
+    },
+    {
+      "from": "sl",
+      "to": "os",
+      "kind": "trains",
+      "label": ""
+    },
+    {
+      "from": "tomb",
+      "to": "os",
+      "kind": "unlocks",
+      "label": ""
+    },
+    {
+      "from": "hd",
+      "to": "tod",
+      "kind": "unlocks",
+      "label": ""
+    },
+    {
+      "from": "gr",
+      "to": "tod",
+      "kind": "unlocks",
+      "label": ""
+    },
+    {
+      "from": "tod",
+      "to": "nec",
+      "kind": "trains",
+      "label": ""
+    },
+    {
+      "from": "tod",
+      "to": "nat",
+      "kind": "researches",
+      "label": ""
+    },
+    {
+      "from": "nec",
+      "to": "skel",
+      "kind": "unlocks",
+      "label": ""
+    },
+    {
+      "from": "tod",
+      "to": "ban",
+      "kind": "trains",
+      "label": ""
+    },
+    {
+      "from": "tod",
+      "to": "bat",
+      "kind": "researches",
+      "label": ""
+    },
+    {
+      "from": "hd",
+      "to": "sp",
+      "kind": "unlocks",
+      "label": ""
+    },
+    {
+      "from": "sp",
+      "to": "shade",
+      "kind": "trains",
+      "label": ""
+    },
+    {
+      "from": "aco",
+      "to": "shade",
+      "kind": "morphs",
+      "label": ""
+    },
+    {
+      "from": "hd",
+      "to": "bc",
+      "kind": "morphs",
+      "label": ""
+    },
+    {
+      "from": "alt",
+      "to": "bc",
+      "kind": "unlocks",
+      "label": ""
+    },
+    {
+      "from": "cry",
+      "to": "gf",
+      "kind": "researches",
+      "label": ""
+    },
+    {
+      "from": "cry",
+      "to": "sf",
+      "kind": "researches",
+      "label": ""
+    },
+    {
+      "from": "gr",
+      "to": "sf",
+      "kind": "unlocks",
+      "label": ""
+    },
+    {
+      "from": "gar",
+      "to": "garm",
+      "kind": "morphs",
+      "label": ""
+    },
+    {
+      "from": "sf",
+      "to": "garm",
+      "kind": "researches",
+      "label": ""
+    },
+    {
+      "from": "sl",
+      "to": "abo",
+      "kind": "trains",
+      "label": ""
+    },
+    {
+      "from": "sl",
+      "to": "dc",
+      "kind": "researches",
+      "label": ""
+    },
+    {
+      "from": "sl",
+      "to": "df",
+      "kind": "researches",
+      "label": ""
+    },
+    {
+      "from": "tomb",
+      "to": "df",
+      "kind": "unlocks",
+      "label": ""
+    },
+    {
+      "from": "os",
+      "to": "des",
+      "kind": "morphs",
+      "label": ""
+    },
+    {
+      "from": "df",
+      "to": "des",
+      "kind": "researches",
+      "label": ""
+    },
+    {
+      "from": "bc",
+      "to": "by",
+      "kind": "unlocks",
+      "label": ""
+    },
+    {
+      "from": "sp",
+      "to": "by",
+      "kind": "unlocks",
+      "label": ""
+    },
+    {
+      "from": "by",
+      "to": "fw",
+      "kind": "trains",
+      "label": ""
+    },
+    {
+      "from": "cf",
+      "to": "web",
+      "kind": "researches",
+      "label": ""
+    },
+    {
+      "from": "cf",
+      "to": "bur",
+      "kind": "researches",
+      "label": ""
+    },
+    {
+      "from": "mw",
+      "to": "exh",
+      "kind": "researches",
+      "label": ""
+    },
+    {
+      "from": "nec",
+      "to": "slong",
+      "kind": "researches",
+      "label": ""
+    },
+    {
+      "from": "nec",
+      "to": "smas",
+      "kind": "researches",
+      "label": ""
+    },
+    {
+      "from": "fw",
+      "to": "fb",
+      "kind": "researches",
+      "label": ""
+    },
+    {
+      "from": "can",
+      "to": "gh",
+      "kind": "affects",
+      "label": ""
+    },
+    {
+      "from": "can",
+      "to": "abo",
+      "kind": "affects",
+      "label": ""
+    },
+    {
+      "from": "dc",
+      "to": "mw",
+      "kind": "affects",
+      "label": ""
+    },
+    {
+      "from": "dc",
+      "to": "abo",
+      "kind": "affects",
+      "label": ""
+    },
+    {
+      "from": "df",
+      "to": "des",
+      "kind": "affects",
+      "label": ""
+    },
+    {
+      "from": "df",
+      "to": "os",
+      "kind": "affects",
+      "label": ""
+    },
+    {
+      "from": "gh",
+      "to": "can",
+      "kind": "researches",
+      "label": ""
+    },
+    {
+      "from": "gh",
+      "to": "gf",
+      "kind": "researches",
+      "label": ""
+    },
+    {
+      "from": "mw",
+      "to": "dc",
+      "kind": "researches",
+      "label": ""
+    },
+    {
+      "from": "nec",
+      "to": "nat",
+      "kind": "researches",
+      "label": ""
+    },
+    {
+      "from": "ban",
+      "to": "bat",
+      "kind": "researches",
+      "label": ""
+    },
+    {
+      "from": "gar",
+      "to": "sf",
+      "kind": "researches",
+      "label": ""
+    },
+    {
+      "from": "os",
+      "to": "df",
+      "kind": "researches",
+      "label": ""
+    },
+    {
+      "from": "cry",
+      "to": "grp_cry_t2",
+      "kind": "trains",
+      "label": ""
+    }
+  ],
+  "boxes": [
+    {
+      "id": "legend",
+      "kind": "legend",
+      "title": "Legend",
+      "col": 0,
+      "row": 15,
+      "w": 4,
+      "h": "auto"
+    }
+  ],
+  "edgeStyles": {
+    "affects": {
+      "label": "benefits",
+      "dash": "10 5",
+      "head": "filled"
+    }
+  },
+  "groups": [
+    {
+      "id": "grp_cry_t2",
+      "label": "",
+      "members": [
+        "gar",
+        "cf"
+      ]
+    }
+  ],
+  "showImpliedEdges": false,
+  "bundleEdges": true
+}

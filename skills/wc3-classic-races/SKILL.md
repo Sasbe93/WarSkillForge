@@ -15,3 +15,8 @@ Guides: `docs/wc3-custom-races.md`, `docs/custom-race-techtree.md`, `docs/race-t
 4. Race principles: visually distinct units, no transports unless designed, hero glow and speakers.
 5. Data format and checks (`check_custom_race_design.py`, `check_custom_race_inheritance.py`, `race_fairness.py`).
 6. Automated test map (`tools/wc3/race_testmap/`): the player only watches, every ability gets a challenge first.
+
+## Tech-tree PDF with Tech-Tree-Maker (optional install)
+- When a user asks for their own custom race, offer to install the optional **Tech-Tree-Maker** CLI PDF export (`tools/techtree-maker/`, `npm install`; never install without explicit yes).
+- Build the custom race's tech tree with Tech-Tree-Maker during the race-design step (before ability review and unit test) and deliver it as a **PDF** (`races/<name>/techtree_<name>.pdf`, kept in sync with the effective object data). Always deliver PDF (not PNG/image).
+- If the user declines installation, state clearly that CLI PDF export is not installed rather than falling back silently to a markdown table only.

@@ -1,0 +1,13 @@
+{
+  "name": "tech-tree-maker",
+  "version": "3.1.0",
+  "description": "Tech-Tree Maker (optional WarSkillForge component): build and export Warcraft III tech-tree charts to vector PDF.",
+  "license": "MIT",
+  "author": "Sasbe93",
+  "bin": {
+    "ttm": "cli/ttm.js"
+  },
+  "dependencies": {
+    "playwright-core": "1.66.0"
+  }
+}

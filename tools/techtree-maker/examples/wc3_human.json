@@ -1,0 +1,1104 @@
+{
+  "format": "tech-tree-maker",
+  "version": 1,
+  "title": {
+    "text": "Human",
+    "subtitle": "Warcraft III · Human tech tree",
+    "align": "left"
+  },
+  "titleIcon": "wc3-human",
+  "theme": {
+    "preset": "medieval"
+  },
+  "grid": {
+    "colWidth": 250,
+    "rowHeight": 124,
+    "gapX": 60,
+    "gapY": 50,
+    "snap": true
+  },
+  "techLevels": {
+    "show": true,
+    "width": 210,
+    "heading": "Tech level",
+    "levels": [
+      {
+        "id": "L1",
+        "name": "Tier 1",
+        "rowSpan": 5
+      },
+      {
+        "id": "L2",
+        "name": "Tier 2",
+        "rowSpan": 4
+      },
+      {
+        "id": "L3",
+        "name": "Tier 3",
+        "rowSpan": 4
+      }
+    ]
+  },
+  "nodes": [
+    {
+      "id": "hall",
+      "type": "building",
+      "name": "Town Hall",
+      "col": 0,
+      "row": 0,
+      "tag": "Town hall"
+    },
+    {
+      "id": "pea",
+      "type": "unit",
+      "name": "Peasant",
+      "col": 0,
+      "row": 1,
+      "tag": "Worker",
+      "upgradeBadges": [
+        "ifs",
+        "ip"
+      ]
+    },
+    {
+      "id": "mil",
+      "type": "unit",
+      "name": "Militia",
+      "col": 1,
+      "row": 1,
+      "tag": "Melee",
+      "upgradeBadges": [
+        "ifs",
+        "ip"
+      ]
+    },
+    {
+      "id": "farm",
+      "type": "building",
+      "name": "Farm",
+      "col": 4,
+      "row": 0,
+      "tag": "Food"
+    },
+    {
+      "id": "bar",
+      "type": "building",
+      "name": "Barracks",
+      "col": 2,
+      "row": 0
+    },
+    {
+      "id": "foot",
+      "type": "unit",
+      "name": "Footman",
+      "col": 2,
+      "row": 1,
+      "tag": "Melee",
+      "upgradeBadges": [
+        "ifs",
+        "ip"
+      ]
+    },
+    {
+      "id": "def",
+      "type": "ability",
+      "name": "Defend",
+      "col": 2,
+      "row": 2
+    },
+    {
+      "id": "rif",
+      "type": "unit",
+      "name": "Rifleman",
+      "col": 3,
+      "row": 1,
+      "tag": "Ranged",
+      "upgradeBadges": [
+        "bgp",
+        "sla"
+      ],
+      "badge": "BS"
+    },
+    {
+      "id": "awt",
+      "type": "ability",
+      "name": "Animal War Training",
+      "col": 1,
+      "row": 7,
+      "badge": "Bar, LM"
+    },
+    {
+      "id": "sb",
+      "type": "ability",
+      "name": "Sundering Blades",
+      "col": 4,
+      "row": 11,
+      "badge": "Bar, LM"
+    },
+    {
+      "id": "lum",
+      "type": "building",
+      "name": "Lumber Mill",
+      "col": 5,
+      "row": 0
+    },
+    {
+      "id": "lh",
+      "type": "ability",
+      "name": "Improved Lumber Harvesting",
+      "col": 5,
+      "row": 1,
+      "tag": "Upgrade (1:Keep 2:Castle)",
+      "levels": 2
+    },
+    {
+      "id": "mas",
+      "type": "ability",
+      "name": "Improved Masonry",
+      "col": 6,
+      "row": 1,
+      "tag": "Upgrade (2:Keep 3:Castle)",
+      "levels": 3
+    },
+    {
+      "id": "sct",
+      "type": "building",
+      "name": "Scout Tower",
+      "col": 11,
+      "row": 0,
+      "tag": "Tower",
+      "badge": "LM"
+    },
+    {
+      "id": "gt",
+      "type": "building",
+      "name": "Guard Tower",
+      "col": 12,
+      "row": 0,
+      "tag": "Tower"
+    },
+    {
+      "id": "bla",
+      "type": "building",
+      "name": "Blacksmith",
+      "col": 9,
+      "row": 0,
+      "tag": "Upgrades"
+    },
+    {
+      "id": "ifs",
+      "type": "ability",
+      "name": "Iron Forged Swords",
+      "col": 9,
+      "row": 1,
+      "tag": "Upgrade (2:Keep 3:Castle)",
+      "levels": 3,
+      "badgeSymbol": "sword"
+    },
+    {
+      "id": "bgp",
+      "type": "ability",
+      "name": "Black Gunpowder",
+      "col": 10,
+      "row": 1,
+      "tag": "Upgrade (2:Keep 3:Castle)",
+      "levels": 3,
+      "badgeSymbol": "arrow"
+    },
+    {
+      "id": "ip",
+      "type": "ability",
+      "name": "Iron Plating",
+      "col": 9,
+      "row": 2,
+      "tag": "Upgrade (2:Keep 3:Castle)",
+      "levels": 3,
+      "badgeSymbol": "shield"
+    },
+    {
+      "id": "sla",
+      "type": "ability",
+      "name": "Studded Leather Armor",
+      "col": 10,
+      "row": 2,
+      "tag": "Upgrade (2:Keep 3:Castle)",
+      "levels": 3,
+      "badgeSymbol": "shield"
+    },
+    {
+      "id": "alt",
+      "type": "building",
+      "name": "Altar of Kings",
+      "col": 7,
+      "row": 0,
+      "tag": "Altar"
+    },
+    {
+      "id": "pal",
+      "type": "unit",
+      "name": "Paladin",
+      "col": 7,
+      "row": 2,
+      "tag": "Hero",
+      "hero": true
+    },
+    {
+      "id": "amg",
+      "type": "unit",
+      "name": "Archmage",
+      "col": 7,
+      "row": 4,
+      "tag": "Hero",
+      "hero": true
+    },
+    {
+      "id": "mk",
+      "type": "unit",
+      "name": "Mountain King",
+      "col": 7,
+      "row": 1,
+      "tag": "Hero",
+      "hero": true
+    },
+    {
+      "id": "bm",
+      "type": "unit",
+      "name": "Blood Mage",
+      "col": 7,
+      "row": 3,
+      "tag": "Hero",
+      "hero": true
+    },
+    {
+      "id": "vlt",
+      "type": "building",
+      "name": "Arcane Vault",
+      "col": 8,
+      "row": 0,
+      "tag": "Shop"
+    },
+    {
+      "id": "bp",
+      "type": "ability",
+      "name": "Backpack",
+      "col": 2,
+      "row": 3,
+      "tag": "Upgrade"
+    },
+    {
+      "id": "keep",
+      "type": "building",
+      "name": "Keep",
+      "col": 0,
+      "row": 5,
+      "tag": "Town hall · Tier 2",
+      "badge": "AOK"
+    },
+    {
+      "id": "lr",
+      "type": "ability",
+      "name": "Long Rifles",
+      "col": 3,
+      "row": 8,
+      "badge": "Bar"
+    },
+    {
+      "id": "ws",
+      "type": "building",
+      "name": "Workshop",
+      "col": 2,
+      "row": 5,
+      "badge": "BS"
+    },
+    {
+      "id": "mt",
+      "type": "unit",
+      "name": "Mortar Team",
+      "col": 2,
+      "row": 6,
+      "tag": "Siege",
+      "upgradeBadges": [
+        "bgp",
+        "sla"
+      ]
+    },
+    {
+      "id": "flare",
+      "type": "ability",
+      "name": "Flare",
+      "col": 2,
+      "row": 7
+    },
+    {
+      "id": "fm",
+      "type": "unit",
+      "name": "Flying Machine",
+      "col": 3,
+      "row": 6,
+      "tag": "Air",
+      "upgradeBadges": [
+        "bgp",
+        "ip"
+      ]
+    },
+    {
+      "id": "flak",
+      "type": "ability",
+      "name": "Flak Cannons",
+      "col": 3,
+      "row": 7
+    },
+    {
+      "id": "ct",
+      "type": "building",
+      "name": "Cannon Tower",
+      "col": 8,
+      "row": 5,
+      "tag": "Tower",
+      "badge": "ST, Worksh"
+    },
+    {
+      "id": "arc",
+      "type": "building",
+      "name": "Arcane Sanctum",
+      "col": 4,
+      "row": 5
+    },
+    {
+      "id": "pri",
+      "type": "unit",
+      "name": "Priest",
+      "col": 4,
+      "row": 6,
+      "tag": "Caster · Support",
+      "upgradeBadges": [
+        "sla"
+      ]
+    },
+    {
+      "id": "pat",
+      "type": "ability",
+      "name": "Priest Adept Training",
+      "col": 4,
+      "row": 7,
+      "levels": 2,
+      "tag": "(1:Keep 2:Castle)"
+    },
+    {
+      "id": "sor",
+      "type": "unit",
+      "name": "Sorceress",
+      "col": 5,
+      "row": 6,
+      "tag": "Caster",
+      "upgradeBadges": [
+        "sla"
+      ]
+    },
+    {
+      "id": "sat",
+      "type": "ability",
+      "name": "Sorceress Adept Training",
+      "col": 5,
+      "row": 7,
+      "levels": 2,
+      "tag": "(1:Keep 2:Castle)"
+    },
+    {
+      "id": "spb",
+      "type": "unit",
+      "name": "Spell Breaker",
+      "col": 6,
+      "row": 6,
+      "tag": "Caster · Anti-magic",
+      "upgradeBadges": [
+        "ifs",
+        "ip"
+      ],
+      "badge": "AV"
+    },
+    {
+      "id": "ms",
+      "type": "ability",
+      "name": "Magic Sentry",
+      "col": 7,
+      "row": 6
+    },
+    {
+      "id": "gra",
+      "type": "building",
+      "name": "Gryphon Aviary",
+      "col": 1,
+      "row": 5,
+      "badge": "LM"
+    },
+    {
+      "id": "dh",
+      "type": "unit",
+      "name": "Dragonhawk Rider",
+      "col": 1,
+      "row": 6,
+      "tag": "Air",
+      "upgradeBadges": [
+        "bgp",
+        "sla"
+      ]
+    },
+    {
+      "id": "cas",
+      "type": "building",
+      "name": "Castle",
+      "col": 0,
+      "row": 9,
+      "tag": "Town hall · Tier 3",
+      "badge": "AOK"
+    },
+    {
+      "id": "kni",
+      "type": "unit",
+      "name": "Knight",
+      "col": 4,
+      "row": 10,
+      "tag": "Melee · Cavalry",
+      "upgradeBadges": [
+        "ifs",
+        "ip"
+      ],
+      "badge": "Bar, BS, LM"
+    },
+    {
+      "id": "se",
+      "type": "unit",
+      "name": "Siege Engine",
+      "col": 2,
+      "row": 10,
+      "tag": "Siege",
+      "upgradeBadges": [
+        "bgp",
+        "ip"
+      ]
+    },
+    {
+      "id": "barrage",
+      "type": "ability",
+      "name": "Barrage",
+      "col": 2,
+      "row": 11
+    },
+    {
+      "id": "seb",
+      "type": "unit",
+      "name": "Siege Engine (Barrage)",
+      "col": 3,
+      "row": 10,
+      "tag": "Siege",
+      "upgradeBadges": [
+        "bgp",
+        "ip"
+      ]
+    },
+    {
+      "id": "fs",
+      "type": "ability",
+      "name": "Fragmentation Shards",
+      "col": 2,
+      "row": 12
+    },
+    {
+      "id": "fmb",
+      "type": "ability",
+      "name": "Flying Machine Bombs",
+      "col": 3,
+      "row": 11,
+      "badge": "Worksh"
+    },
+    {
+      "id": "gry",
+      "type": "unit",
+      "name": "Gryphon Rider",
+      "col": 1,
+      "row": 10,
+      "tag": "Air",
+      "upgradeBadges": [
+        "bgp",
+        "sla"
+      ]
+    },
+    {
+      "id": "sh",
+      "type": "ability",
+      "name": "Storm Hammers",
+      "col": 1,
+      "row": 11
+    },
+    {
+      "id": "cloud",
+      "type": "ability",
+      "name": "Cloud",
+      "col": 1,
+      "row": 12
+    },
+    {
+      "id": "cm",
+      "type": "ability",
+      "name": "Control Magic",
+      "col": 6,
+      "row": 10,
+      "badge": "AS, AV"
+    },
+    {
+      "id": "at",
+      "type": "building",
+      "name": "Arcane Tower",
+      "col": 1,
+      "row": 9,
+      "tag": "Tower",
+      "badge": "ST, AS"
+    }
+  ],
+  "edges": [
+    {
+      "from": "hall",
+      "to": "pea",
+      "kind": "trains",
+      "label": ""
+    },
+    {
+      "from": "pea",
+      "to": "mil",
+      "kind": "morphs",
+      "label": ""
+    },
+    {
+      "from": "hall",
+      "to": "farm",
+      "kind": "unlocks",
+      "label": ""
+    },
+    {
+      "from": "hall",
+      "to": "bar",
+      "kind": "unlocks",
+      "label": ""
+    },
+    {
+      "from": "bar",
+      "to": "foot",
+      "kind": "trains",
+      "label": ""
+    },
+    {
+      "from": "bar",
+      "to": "def",
+      "kind": "researches",
+      "label": ""
+    },
+    {
+      "from": "bar",
+      "to": "rif",
+      "kind": "trains",
+      "label": ""
+    },
+    {
+      "from": "bla",
+      "to": "rif",
+      "kind": "unlocks",
+      "label": ""
+    },
+    {
+      "from": "bar",
+      "to": "awt",
+      "kind": "researches",
+      "label": ""
+    },
+    {
+      "from": "lum",
+      "to": "awt",
+      "kind": "unlocks",
+      "label": ""
+    },
+    {
+      "from": "bar",
+      "to": "sb",
+      "kind": "researches",
+      "label": ""
+    },
+    {
+      "from": "lum",
+      "to": "sb",
+      "kind": "unlocks",
+      "label": ""
+    },
+    {
+      "from": "hall",
+      "to": "lum",
+      "kind": "unlocks",
+      "label": ""
+    },
+    {
+      "from": "lum",
+      "to": "lh",
+      "kind": "researches",
+      "label": ""
+    },
+    {
+      "from": "lum",
+      "to": "mas",
+      "kind": "researches",
+      "label": ""
+    },
+    {
+      "from": "lum",
+      "to": "sct",
+      "kind": "unlocks",
+      "label": ""
+    },
+    {
+      "from": "sct",
+      "to": "gt",
+      "kind": "morphs",
+      "label": ""
+    },
+    {
+      "from": "hall",
+      "to": "bla",
+      "kind": "unlocks",
+      "label": ""
+    },
+    {
+      "from": "bla",
+      "to": "ifs",
+      "kind": "researches",
+      "label": ""
+    },
+    {
+      "from": "bla",
+      "to": "bgp",
+      "kind": "researches",
+      "label": ""
+    },
+    {
+      "from": "bla",
+      "to": "ip",
+      "kind": "researches",
+      "label": ""
+    },
+    {
+      "from": "bla",
+      "to": "sla",
+      "kind": "researches",
+      "label": ""
+    },
+    {
+      "from": "hall",
+      "to": "alt",
+      "kind": "unlocks",
+      "label": ""
+    },
+    {
+      "from": "alt",
+      "to": "pal",
+      "kind": "trains",
+      "label": ""
+    },
+    {
+      "from": "alt",
+      "to": "amg",
+      "kind": "trains",
+      "label": ""
+    },
+    {
+      "from": "alt",
+      "to": "mk",
+      "kind": "trains",
+      "label": ""
+    },
+    {
+      "from": "alt",
+      "to": "bm",
+      "kind": "trains",
+      "label": ""
+    },
+    {
+      "from": "hall",
+      "to": "vlt",
+      "kind": "unlocks",
+      "label": ""
+    },
+    {
+      "from": "hall",
+      "to": "bp",
+      "kind": "researches",
+      "label": ""
+    },
+    {
+      "from": "hall",
+      "to": "keep",
+      "kind": "morphs",
+      "label": ""
+    },
+    {
+      "from": "alt",
+      "to": "keep",
+      "kind": "unlocks",
+      "label": ""
+    },
+    {
+      "from": "bar",
+      "to": "lr",
+      "kind": "researches",
+      "label": ""
+    },
+    {
+      "from": "keep",
+      "to": "ws",
+      "kind": "unlocks",
+      "label": ""
+    },
+    {
+      "from": "bla",
+      "to": "ws",
+      "kind": "unlocks",
+      "label": ""
+    },
+    {
+      "from": "ws",
+      "to": "mt",
+      "kind": "trains",
+      "label": ""
+    },
+    {
+      "from": "ws",
+      "to": "fm",
+      "kind": "trains",
+      "label": ""
+    },
+    {
+      "from": "sct",
+      "to": "ct",
+      "kind": "morphs",
+      "label": ""
+    },
+    {
+      "from": "ws",
+      "to": "ct",
+      "kind": "unlocks",
+      "label": ""
+    },
+    {
+      "from": "keep",
+      "to": "arc",
+      "kind": "unlocks",
+      "label": ""
+    },
+    {
+      "from": "arc",
+      "to": "pri",
+      "kind": "trains",
+      "label": ""
+    },
+    {
+      "from": "arc",
+      "to": "pat",
+      "kind": "researches",
+      "label": ""
+    },
+    {
+      "from": "arc",
+      "to": "sor",
+      "kind": "trains",
+      "label": ""
+    },
+    {
+      "from": "arc",
+      "to": "sat",
+      "kind": "researches",
+      "label": ""
+    },
+    {
+      "from": "arc",
+      "to": "spb",
+      "kind": "trains",
+      "label": ""
+    },
+    {
+      "from": "vlt",
+      "to": "spb",
+      "kind": "unlocks",
+      "label": ""
+    },
+    {
+      "from": "arc",
+      "to": "ms",
+      "kind": "researches",
+      "label": ""
+    },
+    {
+      "from": "keep",
+      "to": "gra",
+      "kind": "unlocks",
+      "label": ""
+    },
+    {
+      "from": "lum",
+      "to": "gra",
+      "kind": "unlocks",
+      "label": ""
+    },
+    {
+      "from": "gra",
+      "to": "dh",
+      "kind": "trains",
+      "label": ""
+    },
+    {
+      "from": "keep",
+      "to": "cas",
+      "kind": "morphs",
+      "label": ""
+    },
+    {
+      "from": "alt",
+      "to": "cas",
+      "kind": "unlocks",
+      "label": ""
+    },
+    {
+      "from": "bar",
+      "to": "kni",
+      "kind": "trains",
+      "label": ""
+    },
+    {
+      "from": "bla",
+      "to": "kni",
+      "kind": "unlocks",
+      "label": ""
+    },
+    {
+      "from": "lum",
+      "to": "kni",
+      "kind": "unlocks",
+      "label": ""
+    },
+    {
+      "from": "ws",
+      "to": "se",
+      "kind": "trains",
+      "label": ""
+    },
+    {
+      "from": "se",
+      "to": "seb",
+      "kind": "morphs",
+      "label": ""
+    },
+    {
+      "from": "barrage",
+      "to": "seb",
+      "kind": "researches",
+      "label": ""
+    },
+    {
+      "from": "ws",
+      "to": "fs",
+      "kind": "researches",
+      "label": ""
+    },
+    {
+      "from": "ws",
+      "to": "fmb",
+      "kind": "researches",
+      "label": ""
+    },
+    {
+      "from": "gra",
+      "to": "gry",
+      "kind": "trains",
+      "label": ""
+    },
+    {
+      "from": "gra",
+      "to": "cloud",
+      "kind": "researches",
+      "label": ""
+    },
+    {
+      "from": "arc",
+      "to": "cm",
+      "kind": "researches",
+      "label": ""
+    },
+    {
+      "from": "vlt",
+      "to": "cm",
+      "kind": "unlocks",
+      "label": ""
+    },
+    {
+      "from": "sct",
+      "to": "at",
+      "kind": "morphs",
+      "label": ""
+    },
+    {
+      "from": "arc",
+      "to": "at",
+      "kind": "unlocks",
+      "label": ""
+    },
+    {
+      "from": "mt",
+      "to": "flare",
+      "kind": "researches",
+      "label": ""
+    },
+    {
+      "from": "fm",
+      "to": "flak",
+      "kind": "researches",
+      "label": ""
+    },
+    {
+      "from": "se",
+      "to": "barrage",
+      "kind": "researches",
+      "label": ""
+    },
+    {
+      "from": "gry",
+      "to": "sh",
+      "kind": "researches",
+      "label": ""
+    },
+    {
+      "from": "awt",
+      "to": "kni",
+      "kind": "affects",
+      "label": ""
+    },
+    {
+      "from": "awt",
+      "to": "gry",
+      "kind": "affects",
+      "label": ""
+    },
+    {
+      "from": "awt",
+      "to": "dh",
+      "kind": "affects",
+      "label": ""
+    },
+    {
+      "from": "bp",
+      "to": "foot",
+      "kind": "affects",
+      "label": ""
+    },
+    {
+      "from": "bp",
+      "to": "rif",
+      "kind": "affects",
+      "label": ""
+    },
+    {
+      "from": "bp",
+      "to": "kni",
+      "kind": "affects",
+      "label": ""
+    },
+    {
+      "from": "bp",
+      "to": "mt",
+      "kind": "affects",
+      "label": ""
+    },
+    {
+      "from": "bp",
+      "to": "spb",
+      "kind": "affects",
+      "label": ""
+    },
+    {
+      "from": "keep",
+      "to": "awt",
+      "kind": "unlocks",
+      "label": ""
+    },
+    {
+      "from": "foot",
+      "to": "def",
+      "kind": "researches",
+      "label": ""
+    },
+    {
+      "from": "pri",
+      "to": "pat",
+      "kind": "researches",
+      "label": ""
+    },
+    {
+      "from": "sor",
+      "to": "sat",
+      "kind": "researches",
+      "label": ""
+    },
+    {
+      "from": "kni",
+      "to": "sb",
+      "kind": "researches",
+      "label": ""
+    },
+    {
+      "from": "rif",
+      "to": "lr",
+      "kind": "researches",
+      "label": ""
+    },
+    {
+      "from": "mt",
+      "to": "fs",
+      "kind": "researches",
+      "label": ""
+    },
+    {
+      "from": "fm",
+      "to": "fmb",
+      "kind": "researches",
+      "label": ""
+    },
+    {
+      "from": "dh",
+      "to": "cloud",
+      "kind": "researches",
+      "label": ""
+    },
+    {
+      "from": "spb",
+      "to": "cm",
+      "kind": "researches",
+      "label": ""
+    }
+  ],
+  "boxes": [
+    {
+      "id": "legend",
+      "kind": "legend",
+      "title": "Legend",
+      "col": 0,
+      "row": 13,
+      "w": 4,
+      "h": "auto"
+    }
+  ],
+  "edgeStyles": {
+    "affects": {
+      "label": "benefits",
+      "dash": "10 5",
+      "head": "filled"
+    }
+  },
+  "groups": [],
+  "showImpliedEdges": false,
+  "bundleEdges": true
+}

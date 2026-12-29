@@ -1,0 +1,983 @@
+{
+  "format": "tech-tree-maker",
+  "version": 1,
+  "title": {
+    "text": "Orc",
+    "subtitle": "Warcraft III · Orc tech tree",
+    "align": "left"
+  },
+  "titleIcon": "wc3-orc",
+  "theme": {
+    "preset": "medieval"
+  },
+  "grid": {
+    "colWidth": 250,
+    "rowHeight": 124,
+    "gapX": 60,
+    "gapY": 50,
+    "snap": true
+  },
+  "techLevels": {
+    "show": true,
+    "width": 210,
+    "heading": "Tech level",
+    "levels": [
+      {
+        "id": "L1",
+        "name": "Tier 1",
+        "rowSpan": 3
+      },
+      {
+        "id": "L2",
+        "name": "Tier 2",
+        "rowSpan": 3
+      },
+      {
+        "id": "L3",
+        "name": "Tier 3",
+        "rowSpan": 3
+      }
+    ]
+  },
+  "nodes": [
+    {
+      "id": "hall",
+      "type": "building",
+      "name": "Great Hall",
+      "col": 0,
+      "row": 0,
+      "tag": "Town hall"
+    },
+    {
+      "id": "peo",
+      "type": "unit",
+      "name": "Peon",
+      "col": 0,
+      "row": 1,
+      "tag": "Worker",
+      "upgradeBadges": [
+        "mw",
+        "ua"
+      ]
+    },
+    {
+      "id": "pil",
+      "type": "ability",
+      "name": "Pillage",
+      "col": 0,
+      "row": 2,
+      "tag": "Upgrade"
+    },
+    {
+      "id": "bur",
+      "type": "building",
+      "name": "Orc Burrow",
+      "col": 12,
+      "row": 0,
+      "tag": "Food · Defence"
+    },
+    {
+      "id": "bar",
+      "type": "building",
+      "name": "Barracks",
+      "col": 5,
+      "row": 0
+    },
+    {
+      "id": "gru",
+      "type": "unit",
+      "name": "Grunt",
+      "col": 5,
+      "row": 1,
+      "tag": "Melee",
+      "upgradeBadges": [
+        "mw",
+        "ua"
+      ]
+    },
+    {
+      "id": "hun",
+      "type": "unit",
+      "name": "Troll Headhunter",
+      "col": 6,
+      "row": 1,
+      "tag": "Ranged",
+      "upgradeBadges": [
+        "rw",
+        "ua"
+      ]
+    },
+    {
+      "id": "dem",
+      "type": "unit",
+      "name": "Demolisher",
+      "col": 7,
+      "row": 1,
+      "tag": "Siege",
+      "upgradeBadges": [
+        "rw"
+      ]
+    },
+    {
+      "id": "wm",
+      "type": "building",
+      "name": "War Mill",
+      "col": 8,
+      "row": 0,
+      "tag": "Upgrades"
+    },
+    {
+      "id": "mw",
+      "type": "ability",
+      "name": "Melee Weapons",
+      "col": 8,
+      "row": 1,
+      "tag": "Upgrade (2:Str 3:Fort)",
+      "levels": 3,
+      "badgeSymbol": "sword"
+    },
+    {
+      "id": "rw",
+      "type": "ability",
+      "name": "Ranged Weapons",
+      "col": 9,
+      "row": 1,
+      "tag": "Upgrade (2:Str 3:Fort)",
+      "levels": 3,
+      "badgeSymbol": "arrow"
+    },
+    {
+      "id": "ua",
+      "type": "ability",
+      "name": "Unit Armor",
+      "col": 8,
+      "row": 2,
+      "tag": "Upgrade (2:Str 3:Fort)",
+      "levels": 3,
+      "badgeSymbol": "shield"
+    },
+    {
+      "id": "spb",
+      "type": "ability",
+      "name": "Spiked Barricades",
+      "col": 9,
+      "row": 2,
+      "tag": "Upgrade (1:Str 2:Fort)",
+      "levels": 2
+    },
+    {
+      "id": "wt",
+      "type": "building",
+      "name": "Watch Tower",
+      "col": 10,
+      "row": 0,
+      "tag": "Tower"
+    },
+    {
+      "id": "alt",
+      "type": "building",
+      "name": "Altar of Storms",
+      "col": 1,
+      "row": 0,
+      "tag": "Altar"
+    },
+    {
+      "id": "bld",
+      "type": "unit",
+      "name": "Blademaster",
+      "col": 1,
+      "row": 1,
+      "tag": "Hero",
+      "hero": true
+    },
+    {
+      "id": "fs",
+      "type": "unit",
+      "name": "Far Seer",
+      "col": 2,
+      "row": 1,
+      "tag": "Hero",
+      "hero": true
+    },
+    {
+      "id": "tc",
+      "type": "unit",
+      "name": "Tauren Chieftain",
+      "col": 3,
+      "row": 1,
+      "tag": "Hero",
+      "hero": true
+    },
+    {
+      "id": "sh",
+      "type": "unit",
+      "name": "Shadow Hunter",
+      "col": 4,
+      "row": 1,
+      "tag": "Hero",
+      "hero": true
+    },
+    {
+      "id": "vln",
+      "type": "building",
+      "name": "Voodoo Lounge",
+      "col": 11,
+      "row": 0,
+      "tag": "Shop"
+    },
+    {
+      "id": "str",
+      "type": "building",
+      "name": "Stronghold",
+      "col": 0,
+      "row": 3,
+      "tag": "Town hall · Tier 2"
+    },
+    {
+      "id": "rd",
+      "type": "ability",
+      "name": "Reinforced Defenses",
+      "col": 8,
+      "row": 4
+    },
+    {
+      "id": "bs",
+      "type": "ability",
+      "name": "Berserker Strength",
+      "col": 5,
+      "row": 4
+    },
+    {
+      "id": "tr",
+      "type": "ability",
+      "name": "Troll Regeneration",
+      "col": 6,
+      "row": 4,
+      "badge": "Bar"
+    },
+    {
+      "id": "sl",
+      "type": "building",
+      "name": "Spirit Lodge",
+      "col": 1,
+      "row": 3,
+      "badge": "Bar"
+    },
+    {
+      "id": "sha",
+      "type": "unit",
+      "name": "Shaman",
+      "col": 1,
+      "row": 4,
+      "tag": "Caster",
+      "upgradeBadges": [
+        "rw",
+        "ua"
+      ]
+    },
+    {
+      "id": "sat",
+      "type": "ability",
+      "name": "Shaman Adept Training",
+      "col": 1,
+      "row": 5,
+      "levels": 2
+    },
+    {
+      "id": "wd",
+      "type": "unit",
+      "name": "Troll Witch Doctor",
+      "col": 2,
+      "row": 4,
+      "tag": "Caster · Support",
+      "upgradeBadges": [
+        "rw",
+        "ua"
+      ]
+    },
+    {
+      "id": "wdt",
+      "type": "ability",
+      "name": "Witch Doctor Adept Training",
+      "col": 2,
+      "row": 5,
+      "levels": 2
+    },
+    {
+      "id": "bea",
+      "type": "building",
+      "name": "Beastiary",
+      "col": 10,
+      "row": 3,
+      "badge": "Bar"
+    },
+    {
+      "id": "rai",
+      "type": "unit",
+      "name": "Raider",
+      "col": 12,
+      "row": 4,
+      "tag": "Melee · Cavalry",
+      "upgradeBadges": [
+        "rw",
+        "ua"
+      ]
+    },
+    {
+      "id": "ens",
+      "type": "ability",
+      "name": "Ensnare",
+      "col": 12,
+      "row": 5
+    },
+    {
+      "id": "kodo",
+      "type": "unit",
+      "name": "Kodo Beast",
+      "col": 10,
+      "row": 4,
+      "tag": "Support",
+      "upgradeBadges": [
+        "ua"
+      ],
+      "badge": "WM"
+    },
+    {
+      "id": "bat",
+      "type": "unit",
+      "name": "Troll Batrider",
+      "col": 11,
+      "row": 4,
+      "tag": "Air · Siege",
+      "upgradeBadges": [
+        "rw",
+        "ua"
+      ]
+    },
+    {
+      "id": "fort",
+      "type": "building",
+      "name": "Fortress",
+      "col": 0,
+      "row": 6,
+      "tag": "Town hall · Tier 3",
+      "badge": "AOS"
+    },
+    {
+      "id": "ber",
+      "type": "ability",
+      "name": "Berserker Upgrade",
+      "col": 6,
+      "row": 8,
+      "badge": "Bar"
+    },
+    {
+      "id": "bers",
+      "type": "unit",
+      "name": "Troll Berserker",
+      "col": 6,
+      "row": 7,
+      "tag": "Ranged",
+      "upgradeBadges": [
+        "mw",
+        "ua"
+      ]
+    },
+    {
+      "id": "oil",
+      "type": "ability",
+      "name": "Burning Oil",
+      "col": 7,
+      "row": 7,
+      "badge": "Bar"
+    },
+    {
+      "id": "wdr",
+      "type": "ability",
+      "name": "War Drums Damage Increase",
+      "col": 10,
+      "row": 7
+    },
+    {
+      "id": "evs",
+      "type": "ability",
+      "name": "Envenomed Spears",
+      "col": 13,
+      "row": 7
+    },
+    {
+      "id": "lf",
+      "type": "ability",
+      "name": "Liquid Fire",
+      "col": 11,
+      "row": 7,
+      "badge": "Bea"
+    },
+    {
+      "id": "wr",
+      "type": "unit",
+      "name": "Wind Rider",
+      "col": 13,
+      "row": 4,
+      "tag": "Air",
+      "upgradeBadges": [
+        "rw",
+        "ua"
+      ],
+      "badge": "SH"
+    },
+    {
+      "id": "tt",
+      "type": "building",
+      "name": "Tauren Totem",
+      "col": 9,
+      "row": 3
+    },
+    {
+      "id": "sw",
+      "type": "unit",
+      "name": "Spirit Walker",
+      "col": 9,
+      "row": 4,
+      "tag": "Caster · Support",
+      "upgradeBadges": [
+        "mw",
+        "ua"
+      ]
+    },
+    {
+      "id": "swt",
+      "type": "ability",
+      "name": "Spirit Walker Adept Training",
+      "col": 9,
+      "row": 5,
+      "levels": 2
+    },
+    {
+      "id": "tau",
+      "type": "unit",
+      "name": "Tauren",
+      "col": 9,
+      "row": 7,
+      "tag": "Heavy melee",
+      "upgradeBadges": [
+        "mw",
+        "ua"
+      ],
+      "badge": "WM"
+    },
+    {
+      "id": "pul",
+      "type": "ability",
+      "name": "Pulverize",
+      "col": 9,
+      "row": 8
+    }
+  ],
+  "edges": [
+    {
+      "from": "hall",
+      "to": "peo",
+      "kind": "trains",
+      "label": ""
+    },
+    {
+      "from": "hall",
+      "to": "pil",
+      "kind": "researches",
+      "label": ""
+    },
+    {
+      "from": "hall",
+      "to": "bur",
+      "kind": "unlocks",
+      "label": ""
+    },
+    {
+      "from": "hall",
+      "to": "bar",
+      "kind": "unlocks",
+      "label": ""
+    },
+    {
+      "from": "bar",
+      "to": "gru",
+      "kind": "trains",
+      "label": ""
+    },
+    {
+      "from": "bar",
+      "to": "hun",
+      "kind": "trains",
+      "label": ""
+    },
+    {
+      "from": "wm",
+      "to": "hun",
+      "kind": "unlocks",
+      "label": ""
+    },
+    {
+      "from": "bar",
+      "to": "dem",
+      "kind": "trains",
+      "label": ""
+    },
+    {
+      "from": "wm",
+      "to": "dem",
+      "kind": "unlocks",
+      "label": ""
+    },
+    {
+      "from": "hall",
+      "to": "wm",
+      "kind": "unlocks",
+      "label": ""
+    },
+    {
+      "from": "wm",
+      "to": "mw",
+      "kind": "researches",
+      "label": ""
+    },
+    {
+      "from": "wm",
+      "to": "rw",
+      "kind": "researches",
+      "label": ""
+    },
+    {
+      "from": "wm",
+      "to": "ua",
+      "kind": "researches",
+      "label": ""
+    },
+    {
+      "from": "wm",
+      "to": "spb",
+      "kind": "researches",
+      "label": ""
+    },
+    {
+      "from": "wm",
+      "to": "wt",
+      "kind": "unlocks",
+      "label": ""
+    },
+    {
+      "from": "hall",
+      "to": "alt",
+      "kind": "unlocks",
+      "label": ""
+    },
+    {
+      "from": "alt",
+      "to": "bld",
+      "kind": "trains",
+      "label": ""
+    },
+    {
+      "from": "alt",
+      "to": "fs",
+      "kind": "trains",
+      "label": ""
+    },
+    {
+      "from": "alt",
+      "to": "tc",
+      "kind": "trains",
+      "label": ""
+    },
+    {
+      "from": "alt",
+      "to": "sh",
+      "kind": "trains",
+      "label": ""
+    },
+    {
+      "from": "hall",
+      "to": "vln",
+      "kind": "unlocks",
+      "label": ""
+    },
+    {
+      "from": "hall",
+      "to": "str",
+      "kind": "morphs",
+      "label": ""
+    },
+    {
+      "from": "alt",
+      "to": "str",
+      "kind": "unlocks",
+      "label": ""
+    },
+    {
+      "from": "wm",
+      "to": "rd",
+      "kind": "researches",
+      "label": ""
+    },
+    {
+      "from": "bar",
+      "to": "bs",
+      "kind": "researches",
+      "label": ""
+    },
+    {
+      "from": "bar",
+      "to": "tr",
+      "kind": "researches",
+      "label": ""
+    },
+    {
+      "from": "str",
+      "to": "sl",
+      "kind": "unlocks",
+      "label": ""
+    },
+    {
+      "from": "bar",
+      "to": "sl",
+      "kind": "unlocks",
+      "label": ""
+    },
+    {
+      "from": "sl",
+      "to": "sha",
+      "kind": "trains",
+      "label": ""
+    },
+    {
+      "from": "sl",
+      "to": "sat",
+      "kind": "researches",
+      "label": ""
+    },
+    {
+      "from": "sl",
+      "to": "wd",
+      "kind": "trains",
+      "label": ""
+    },
+    {
+      "from": "sl",
+      "to": "wdt",
+      "kind": "researches",
+      "label": ""
+    },
+    {
+      "from": "str",
+      "to": "bea",
+      "kind": "unlocks",
+      "label": ""
+    },
+    {
+      "from": "bar",
+      "to": "bea",
+      "kind": "unlocks",
+      "label": ""
+    },
+    {
+      "from": "bea",
+      "to": "rai",
+      "kind": "trains",
+      "label": ""
+    },
+    {
+      "from": "bea",
+      "to": "ens",
+      "kind": "researches",
+      "label": ""
+    },
+    {
+      "from": "bea",
+      "to": "kodo",
+      "kind": "trains",
+      "label": ""
+    },
+    {
+      "from": "wm",
+      "to": "kodo",
+      "kind": "unlocks",
+      "label": ""
+    },
+    {
+      "from": "bea",
+      "to": "bat",
+      "kind": "trains",
+      "label": ""
+    },
+    {
+      "from": "vln",
+      "to": "bat",
+      "kind": "unlocks",
+      "label": ""
+    },
+    {
+      "from": "str",
+      "to": "fort",
+      "kind": "morphs",
+      "label": ""
+    },
+    {
+      "from": "alt",
+      "to": "fort",
+      "kind": "unlocks",
+      "label": ""
+    },
+    {
+      "from": "bar",
+      "to": "ber",
+      "kind": "researches",
+      "label": ""
+    },
+    {
+      "from": "hun",
+      "to": "bers",
+      "kind": "morphs",
+      "label": ""
+    },
+    {
+      "from": "ber",
+      "to": "bers",
+      "kind": "researches",
+      "label": ""
+    },
+    {
+      "from": "bar",
+      "to": "oil",
+      "kind": "researches",
+      "label": ""
+    },
+    {
+      "from": "bea",
+      "to": "wdr",
+      "kind": "researches",
+      "label": ""
+    },
+    {
+      "from": "bea",
+      "to": "lf",
+      "kind": "researches",
+      "label": ""
+    },
+    {
+      "from": "vln",
+      "to": "lf",
+      "kind": "unlocks",
+      "label": ""
+    },
+    {
+      "from": "bea",
+      "to": "wr",
+      "kind": "trains",
+      "label": ""
+    },
+    {
+      "from": "str",
+      "to": "tt",
+      "kind": "unlocks",
+      "label": ""
+    },
+    {
+      "from": "wm",
+      "to": "tt",
+      "kind": "unlocks",
+      "label": ""
+    },
+    {
+      "from": "tt",
+      "to": "sw",
+      "kind": "trains",
+      "label": ""
+    },
+    {
+      "from": "tt",
+      "to": "swt",
+      "kind": "researches",
+      "label": ""
+    },
+    {
+      "from": "tt",
+      "to": "tau",
+      "kind": "trains",
+      "label": ""
+    },
+    {
+      "from": "wm",
+      "to": "tau",
+      "kind": "unlocks",
+      "label": ""
+    },
+    {
+      "from": "wr",
+      "to": "evs",
+      "kind": "researches",
+      "label": ""
+    },
+    {
+      "from": "tau",
+      "to": "pul",
+      "kind": "researches",
+      "label": ""
+    },
+    {
+      "from": "pil",
+      "to": "peo",
+      "kind": "affects",
+      "label": ""
+    },
+    {
+      "from": "pil",
+      "to": "gru",
+      "kind": "affects",
+      "label": ""
+    },
+    {
+      "from": "pil",
+      "to": "rai",
+      "kind": "affects",
+      "label": ""
+    },
+    {
+      "from": "tr",
+      "to": "hun",
+      "kind": "affects",
+      "label": ""
+    },
+    {
+      "from": "tr",
+      "to": "bers",
+      "kind": "affects",
+      "label": ""
+    },
+    {
+      "from": "tr",
+      "to": "wd",
+      "kind": "affects",
+      "label": ""
+    },
+    {
+      "from": "tr",
+      "to": "bat",
+      "kind": "affects",
+      "label": ""
+    },
+    {
+      "from": "ber",
+      "to": "bers",
+      "kind": "affects",
+      "label": ""
+    },
+    {
+      "from": "ber",
+      "to": "hun",
+      "kind": "affects",
+      "label": ""
+    },
+    {
+      "from": "str",
+      "to": "grp_wm_up",
+      "kind": "unlocks",
+      "label": "Lv 2"
+    },
+    {
+      "from": "fort",
+      "to": "grp_wm_up",
+      "kind": "unlocks",
+      "label": "Lv 3"
+    },
+    {
+      "from": "str",
+      "to": "wr",
+      "kind": "unlocks",
+      "label": ""
+    },
+    {
+      "from": "fort",
+      "to": "evs",
+      "kind": "unlocks",
+      "label": ""
+    },
+    {
+      "from": "sha",
+      "to": "sat",
+      "kind": "researches",
+      "label": ""
+    },
+    {
+      "from": "wd",
+      "to": "wdt",
+      "kind": "researches",
+      "label": ""
+    },
+    {
+      "from": "rai",
+      "to": "ens",
+      "kind": "researches",
+      "label": ""
+    },
+    {
+      "from": "sw",
+      "to": "swt",
+      "kind": "researches",
+      "label": ""
+    },
+    {
+      "from": "gru",
+      "to": "bs",
+      "kind": "researches",
+      "label": ""
+    },
+    {
+      "from": "dem",
+      "to": "oil",
+      "kind": "researches",
+      "label": ""
+    },
+    {
+      "from": "kodo",
+      "to": "wdr",
+      "kind": "researches",
+      "label": ""
+    },
+    {
+      "from": "bat",
+      "to": "lf",
+      "kind": "researches",
+      "label": ""
+    }
+  ],
+  "boxes": [
+    {
+      "id": "legend",
+      "kind": "legend",
+      "title": "Legend",
+      "col": 0,
+      "row": 9,
+      "w": 4,
+      "h": "auto"
+    }
+  ],
+  "edgeStyles": {
+    "affects": {
+      "label": "benefits",
+      "dash": "10 5",
+      "head": "filled"
+    }
+  },
+  "groups": [
+    {
+      "id": "grp_wm_up",
+      "label": "",
+      "members": [
+        "mw",
+        "rw",
+        "ua"
+      ]
+    }
+  ],
+  "bundleEdges": true
+}

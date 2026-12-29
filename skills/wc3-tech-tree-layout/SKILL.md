@@ -57,7 +57,7 @@ Warcraft III stock races do not produce from larva. If a custom race produces ma
 ## 7. Tools and automatic checks
 - Stock tree data: `data/wc3/tech/wc3_techtree.json`; `data/wc3/tech/check_tech_wc3.py` checks tech availability in a map, not chart layout. `data/wc3/tech/draw.py` draws simple stock diagrams for reference.
 - Custom race content rules: `docs/custom-race-techtree.md`.
-- If Tech-Tree-Maker is installed, run its schema validation, rule checks and layout checks on the chart, and still do the visual review.
+- Tech-Tree-Maker is bundled as an optional tool in `tools/techtree-maker/` (examples: stock WC3 Human, Orc, Undead, Night Elf only). Offer and install its CLI PDF dependency (`cd tools/techtree-maker && npm install`) only when a user asks for a custom race and consents. Export custom-race charts as **PDF** (`node tools/techtree-maker/cli/ttm.js export-pdf <in.json> <out.pdf> --strict`, stored next to the race files; do not offer PNG/image as an alternative), run `validate --strict`, and still do the visual review. If declined, state plainly that CLI PDF export is not installed instead of falling back silently.
 
 ## 8. Self-review checklist (QA)
 Answer every line in writing before delivery, and say which points were checked only visually.

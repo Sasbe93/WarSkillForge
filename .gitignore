@@ -19,3 +19,6 @@ build/
 
 # local error-feedback inbox and consent choice (docs/feedback-loop.md)
 /feedback/
+
+# optional Tech-Tree-Maker CLI dependency
+tools/techtree-maker/node_modules/
