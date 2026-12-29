@@ -15,27 +15,61 @@ sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from check_ability_balance import objs_lv
 from check_button_layout import load, first
 PARTS=('cast','projectile','anchor','impact','state','end')
+def _is_empty_art(v):
+    s=str(v or '').strip().lower()
+    return s in ('','_','none','null','-.mdl')
+
 def check(path,docs=()):
     F=load(path); E=[];W=[];I=[]
     A=objs_lv(F['war3map.w3a']) if 'war3map.w3a' in F else {}
+    H=objs_lv(F['war3map.w3h'],False) if 'war3map.w3h' in F else {}
     d=path if os.path.isdir(path) else os.path.dirname(os.path.abspath(path))
     txt=F.get('war3map.j',b'').decode('utf8','replace')
     for p in list(docs)+glob.glob(os.path.join(d,'*.md')): txt+='\n'+open(p,encoding='utf8',errors='replace').read()
     spec={}
     for aid,body in re.findall(r'VISUAL\s+(\w{4})\s*::\s*([^\n]+)',txt): spec[aid]=body
-    n=0
+    buff_ok=set(re.findall(r'BUFF_VISUAL_OK\s+(\w{4})',txt))
+    n=0; used_buffs=set()
     for a,(base,md) in A.items():
         if base==a: continue
         name=str(first(md,'anam') or a)
         if re.search(r'helper|dummy|hidden|glow',name,re.I) or base.startswith('AI'): continue
         n+=1
+        for lv,bv in sorted((md.get('abuf') or {}).items()):
+            for bid in [x.strip() for x in str(bv or '').split(',') if x.strip()]:
+                used_buffs.add((a,name,bid))
         if a not in spec: E.append('visual_missing: %s (%s, base %s) has no VISUAL line (cast/projectile/anchor/impact/state/end)'%(a,name,base)); continue
         got={k.strip().lower():v.strip() for k,v in re.findall(r'(\w+)\s*=\s*([^;]*)',spec[a])}
         miss=[k for k in PARTS if not got.get(k)]
         if miss: E.append('visual_parts: %s (%s) VISUAL lacks %s'%(a,name,','.join(miss)))
+        if not got.get('ref'):
+            W.append('visual_no_ref: %s (%s) VISUAL lacks ref=<stock ability or observed visual source> (do not guess effects from names)'%(a,name))
         st=got.get('state','').lower()
         if st and re.fullmatch(r'(stock )?buff\b.*',st) and 'script' not in st: W.append('visual_stock: %s (%s) state is only a stock buff: %s'%(a,name,got['state']))
-    I.append('%d custom abilities, %d VISUAL lines'%(n,len(spec)))
+    # Buff visual presentation check (#118): custom buffs referenced via abuf (or standalone custom w3h buffs)
+    checked_b=set()
+    for a,aname,bid in sorted(used_buffs):
+        if bid in H and bid not in checked_b:
+            checked_b.add(bid)
+            bbase,bmd=H[bid]
+            if bbase==bid: continue
+            bname=str(first(bmd,'fnam') or first(bmd,'ftip') or bid)
+            if re.search(r'helper|dummy|hidden',bname,re.I): continue
+            R=W if bid in buff_ok else E
+            if 'fart' in bmd and _is_empty_art(first(bmd,'fart')):
+                R.append('buff_no_icon: buff %s (%s, used by %s %s) clears icon fart (invisible buff)'%(bid,bname,a,aname))
+            if 'ftat' in bmd and _is_empty_art(first(bmd,'ftat')):
+                R.append('buff_no_target_art: buff %s (%s, used by %s %s) clears target art ftat (no visible in-world effect)'%(bid,bname,a,aname))
+    for bid,(bbase,bmd) in H.items():
+        if bbase==bid or bid in checked_b: continue
+        bname=str(first(bmd,'fnam') or first(bmd,'ftip') or bid)
+        if re.search(r'helper|dummy|hidden',bname,re.I): continue
+        R=W if bid in buff_ok else E
+        if 'fart' in bmd and _is_empty_art(first(bmd,'fart')):
+            R.append('buff_no_icon: custom buff %s (%s) clears icon fart (invisible buff)'%(bid,bname))
+        if 'ftat' in bmd and _is_empty_art(first(bmd,'ftat')):
+            R.append('buff_no_target_art: custom buff %s (%s) clears target art ftat (no visible in-world effect)'%(bid,bname))
+    I.append('%d custom abilities, %d VISUAL lines, %d custom buffs checked'%(n,len(spec),len(checked_b)))
     return E,W,I
 def main(a):
     maps=[x for x in a if not x.endswith('.md')]; docs=[x for x in a if x.endswith('.md')]; bad=0

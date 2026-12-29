@@ -28,14 +28,14 @@ HK=re.compile(r'\|cffffcc00([A-Z0-9])\|r\)')
 def load(path):
     files={}
     if os.path.isdir(path):
-        for n in ('war3map.w3u','war3map.w3a','war3map.w3q','war3map.j','war3mapSkin.txt'):
+        for n in ('war3map.w3u','war3map.w3a','war3map.w3q','war3map.w3h','war3map.j','war3mapSkin.txt'):
             p=os.path.join(path,n)
             if os.path.exists(p): files[n]=open(p,'rb').read()
         for p in glob.glob(os.path.join(path,'*.j')): files.setdefault('war3map.j',b''); files['war3map.j']+=open(p,'rb').read()
     else:
         from w3common import open_map
         m,names=open_map(path)
-        for n in ('war3map.w3u','war3map.w3a','war3map.w3q','war3map.j','war3mapSkin.txt'):
+        for n in ('war3map.w3u','war3map.w3a','war3map.w3q','war3map.w3h','war3map.j','war3mapSkin.txt'):
             if n in names: files[n]=m.read(n)
     return files
 def first(md,f):

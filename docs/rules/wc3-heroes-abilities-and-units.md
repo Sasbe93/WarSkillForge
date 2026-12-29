@@ -39,6 +39,7 @@ table is `docs/rules/traceability.md`; `python3 tools/check_rule_traceability.py
 
 - **Rule:** Custom abilities have fitting cast animations, missiles and effects (an owl strike shows an owl missile; arrow volleys use arrow missiles); strip channel visuals from channel-based abilities.
 - **Why:** An owl strike played a generic channel animation.
+- **Visual reference & buff presentation (#118, #119):** Before using any effect or animation, research its actual in-game appearance from a concrete stock reference (never guess from file/model names) and record `ref=<stock ability / visual source>` plus observed cast/travel/impact/state/end phases in the `VISUAL` spec line. Every custom ability that applies a buff/debuff (`abuf`) must give its custom buff (`war3map.w3h`) a visible icon (`fart`), readable persistent target art (`ftat`), and correct polarity; unit tests and static checks must verify presentation, never claiming full success from internal damage numbers alone.
 - **Verify:** Checks: `check_ability_visuals`, `check_ability_visual_spec`. Ability visual checks.
 - **Enforcement:** automated
 
