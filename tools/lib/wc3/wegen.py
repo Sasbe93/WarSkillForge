@@ -87,6 +87,15 @@ def _reconvert(j):
     if ce:
         tail=trig_end_src[ce.end():]
         if re.search(r'^function\s+\w+',tail,re.M): header=header.rstrip('\n')+'\n'+tail.lstrip('\n')
+    # custom functions injected between InitTrig_GS_Mission and config (e.g. a voice initializer placed right before
+    # main) are neither in the header block nor after config: keep them in the header custom script too (#127)
+    mid=trig_end_src[:ce.start()] if ce else trig_end_src
+    extra=[]
+    for n,x in split_funcs(mid):
+        if n and n not in WE_OWNED and n!='InitTrig_GS_Mission':
+            extra.append(x)
+    if extra:
+        header=header.rstrip('\n')+'\n'+'\n'.join(extra)+'\n'
     wtg,wct=_wtg_wct(vars_,header,trig)
     return wtg,wct,j,len(vars_)
 

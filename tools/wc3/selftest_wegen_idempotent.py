@@ -104,6 +104,24 @@ check('locals+nonlit second pass: no local after statement in InitTrig_GS_Missio
 check('locals+nonlit second pass: script unchanged byte for byte', sl2 == sl1)
 
 
+# Issue #127: a custom function injected right before main (e.g. a voice initializer) of an already converted script
+# must survive the reconversion into the wct header custom script.
+_, _, sv1, _ = wegen.convert(HAND)
+VOICE = 'function VoiceInit takes nothing returns nothing\n    call DisplayTextToPlayer(Player(0), 0, 0, "voice")\nendfunction\n'
+sv = sv1.replace('function main takes nothing returns nothing\n', VOICE + 'function main takes nothing returns nothing\n', 1)
+check('#127 fixture: VoiceInit sits between InitTrig_GS_Mission and config', sv.index('function InitTrig_GS_Mission') < sv.index('function VoiceInit') < sv.index('function config takes'))
+wv, cv, sv2, _ = wegen.convert(sv)
+check('#127: reconversion keeps war3map.j unchanged', sv2 == sv)
+check('#127: VoiceInit kept in the wct header custom script', b'function VoiceInit takes' in cv, cv[-400:])
+check('#127: VoiceInit kept exactly once', cv.count(b'function VoiceInit takes') == 1)
+wv3, cv3, sv3, _ = wegen.convert(sv2)
+check('#127: third pass keeps wtg/wct unchanged', (wv3, cv3) == (wv, cv))
+# a custom function appended after config stays kept (existing behaviour)
+sa = sv1.rstrip('\n') + '\nfunction TT_Stub takes nothing returns nothing\nendfunction\n'
+_, ca, _, _ = wegen.convert(sa)
+check('#127: custom function after config still kept', b'function TT_Stub takes' in ca)
+
+
 # shipped example maps and generated trigger test maps (repo examples only)
 maps = sorted(glob.glob(os.path.join(ROOT, 'output', '**', '*.w3x'), recursive=True))
 tmp = tempfile.mkdtemp()
