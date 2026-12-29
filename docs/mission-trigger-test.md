@@ -212,6 +212,36 @@ lines instead of overwriting old ones.
 ("quest states"). Mission side: set a failed-flag when a quest fails and guard every later completion with it (an optional
 target can still die after its quest failed).
 
+## Hero revive (issue #124)
+The main run kills each living hero of the player and orders the player's altar to revive it, one hero at a time. Missions in
+which a hero's death ends the mission skip this step.
+
+The expected revive time comes from the stock game data: the hero's build time (`UnitBalance.slk` `bldtm`) ×
+`ReviveTimeFactor` (0.65) × hero level, but at most build time × `ReviveMaxTimeFactor` (2.0) and at most `HeroMaxReviveTime`
+(150 s). For example, a hero with a build time of 55 s takes 35.75 s at level 1 and 110 s from level 4. The generator applies
+the map's overrides: `war3mapMisc.txt`, `war3mapSkin.txt` and the unit field `ubld`. An existing player revive rate is also
+taken into account. If a hero's build time is unknown, the maximum revive time is used and the log says so.
+
+For revives longer than 4 s, the test map calls `SetPlayerHandicapReviveTime` so that the revive takes about 3 s, and restores
+the player's previous rate afterwards. **This function has not been verified in game.** If the hero is not alive after the
+shortened time plus 2 s, the same test keeps waiting until the full computed revive time plus a 3 s margin. Revives of 4 s or
+less are not shortened and use that full wait directly. If the altar is busy or the revive starts late, the test treats the
+revive as possibly queued and adds another full revive time to the fallback wait. Heroes are tested sequentially, so the
+harness itself does not queue several heroes. During these bounded waits the stall watchdog is refreshed, so a long fallback
+wait does not end the run.
+
+Every result states whether the hero is alive, whether it is at the altar (within 512 units, or the altar's collision size + 256
+for larger buildings) and whether it revived at the expected time (shortened or normal, with a tolerance for polling). The log
+also gives the hero level, elapsed and expected times, altar type, whether the order was accepted, altar orders and revive
+events.
+- **OK:** the hero is alive at the altar at the expected time.
+- **WATCH:** no altar (the mission may revive the hero by script), the hero reappeared somewhere else, or the hero revived at an
+  unexpected time (possibly by a mission script).
+- **FAIL:** a named cause: order rejected, altar busy, altar destroyed, altar paused, revive cancelled, or timeout.
+
+A hero that the altar did not revive is restored by script only after its result has been logged, so that later tests can run.
+Regression test: `python3 tools/wc3/selftest_hero_revive_timing.py` (also run by the PR gate).
+
 ## No test step longer than 10 s
 Every single test step waits at most `TT_STEPMAX` = 10 s: opening scene, gate wait, hold zones, scenes, defeat path, per-test
 cap (`TT_TESTCAP`), `TT_SCENEMAX`, watchdog grace. `TT_Stage` clamps every budget to 10 s and `TT_WaitScenes` gets only what is
@@ -220,6 +250,8 @@ Instead of waiting the test fast-forwards: `TT_FastForward` expires every runnin
 0.01 s and its own wrapped callback, never during a scene), the mission tick is boosted, spawns are killed.
 Check: `gen_trigger_test.py --check` (and the normal build) runs `wait_caps`: any TT_* max constant, TT_Stage budget or literal
 `exitwhen t >= N` in the generated test code above 10 s is FAIL; `check_stall_watchdog` caps HOLDMAX/SCENEMAX/TESTCAP at 10 s.
+
+The hero revive step is the exception: its fallback wait is as long as the computed revive time requires (see Hero revive).
 
 ## Stage drive (missions with a stage chain)
 Escorts, timed defenses and scenes that release the boss only advance when the player clears camps, walks the column, survives a

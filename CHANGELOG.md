@@ -6,6 +6,7 @@ All notable changes to WarSkillForge. Versions follow `VERSION`; older history i
 
 ### Fixed
 - `tools/wc3/mission_testmap/gen_trigger_test.py`: detect and drive hold zones wrapped in boolean proximity helpers (one or several carriers, alive checks) and holds with completion guards; added `tools/wc3/selftest_hold_helpers.py` to the PR gate (issue #123).
+- Trigger tests: the hero-revive step waited only 9 s and reported an unclear WATCH when a normal level-scaled revive took longer. It now computes the revive time from stock data and map overrides, tries a shortened revive with the full computed wait as a fallback, and reports whether the hero is alive, at the altar and revived at the expected time; regression test `tools/wc3/selftest_hero_revive_timing.py` (issue #124).
 
 ### Added
 - Fences dress specific enclosures with an owner, a purpose and an opening, not map boundaries or paths (`docs/rules/wc3-fences.md`, WC3-FENCE-BUDGET). New `tools/wc3/check_fence_budget.py` checks map and quarter budgets calibrated on official campaign maps and blocks campaign and mission maps over budget unless the Design Note declares the enclosures; ranked and custom town maps can declare a town theme (#120).

@@ -26,7 +26,8 @@ A damage handler that orders no unit (e.g. a boss damage shell) is not tested as
 
 ### Hero revive
 Main run step `TT_HeroRevive`: kills every hero of the player, asserts exactly one dead instance per hero type (a second dead
-copy is a second Revive button), then orders the player's altar (building with Arev) to revive it within 9 s; skipped when a
+copy is a second Revive button), then orders the player's altar (building with Arev) to revive it (shortened test revive with a fallback wait for the computed, level-scaled revive time;
+see `docs/mission-trigger-test.md`, Hero revive); skipped when a
 hero death ends the mission. Static half: `tools/wc3/check_hero_revive.py` (double_revive = urev/stock Revive=1 plus Arev in
 uabi; hero_twice = the same hero type created twice per player). The generator (objdata.revive_guard) drops Arev from uabi of
 buildings that already revive heroes.

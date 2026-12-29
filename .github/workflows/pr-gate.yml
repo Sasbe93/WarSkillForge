@@ -76,6 +76,7 @@ jobs:
           python3 tools/wc3/selftest_icon_anatomy.py
           python3 tools/wc3/selftest_timer_execfunc.py
           python3 tools/wc3/selftest_campaign_ai_waves.py
+          python3 tools/wc3/selftest_hero_revive_timing.py
           python3 tools/wc3/selftest_check_tech_wc3.py
           python3 tools/wc3/selftest_dropped_props.py
           python3 tools/wc3/selftest_tooltip_style.py

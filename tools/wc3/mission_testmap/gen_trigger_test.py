@@ -1301,6 +1301,8 @@ HERO_IDS = ['Hamg', 'Hblm', 'Hmkg', 'Hpal', 'Obla', 'Ofar', 'Oshd', 'Otch', 'Ede
 HR_LIB = r"""
 // hero_revive: kill every hero of the player; exactly ONE dead instance per hero type must exist (a second copy =
 // a second Revive button at the altar); then the altar must revive it (real altar order, gold/lumber provided).
+// Shortened with SetPlayerHandicapReviveTime (unverified in game), with the full computed wait as fallback;
+// the previous revive rate is restored after every hero.
 // Skipped (generated as a no-op) when a hero death ends the mission.
 function TT_HeroRevive takes nothing returns nothing
     local group g = CreateGroup()
@@ -1310,6 +1312,26 @@ function TT_HeroRevive takes nothing returns nothing
     local unit alt = null
     local integer n
     local real t
+    local integer lvl
+    local integer k
+    local integer beforeOrder
+    local trigger tr
+    local real t0
+    local real expected
+    local real fast
+    local real oldRate
+    local real limit
+    local real dist
+    local real started
+    local real active
+    local boolean shortened
+    local boolean fallback
+    local boolean queued
+    local boolean accepted
+    local boolean alive
+    local boolean atAltar
+    local boolean onTime
+    local string evidence
     call GroupEnumUnitsOfPlayer(g, gTTOwner, null)
     loop
         set u = FirstOfGroup(g)
@@ -1329,6 +1351,20 @@ function TT_HeroRevive takes nothing returns nothing
         set u = FirstOfGroup(h)
         exitwhen u == null
         call GroupRemoveUnit(h, u)
+        set lvl = GetHeroLevel(u)
+        if alt == null or not TT_UnitAlive(alt) or GetOwningPlayer(alt) != gTTOwner then
+            set alt = null
+            call GroupEnumUnitsOfPlayer(g, gTTOwner, null)
+            loop
+                set v = FirstOfGroup(g)
+                exitwhen v == null
+                call GroupRemoveUnit(g, v)
+                if IsUnitType(v, UNIT_TYPE_STRUCTURE) and TT_UnitAlive(v) and TT_IsReviveAltar(v) then
+                    set alt = v
+                endif
+            endloop
+            set v = null
+        endif
         call KillUnit(u)
         call TriggerSleepAction(0.5)
         set n = 0
@@ -1350,22 +1386,135 @@ function TT_HeroRevive takes nothing returns nothing
             call TT_HeroTrainLock(alt)
         endif
         if alt == null then
-            call TT_Res(2, "hero revive :: no altar of the player (no building with Arev or urev) - revived by script")
+            call TT_Res(2, "hero revive :: no altar: the player owns no living altar (no building with Arev or urev); hero " + GetUnitName(u) + " level " + I2S(lvl) + ", alive=" + TT_B2S(TT_UnitAlive(u)) + " - revived by script")
+        elseif TT_UnitAlive(u) then
+            call TT_Res(2, "hero revive :: script revive: " + GetUnitName(u) + " (level " + I2S(lvl) + ") was alive again before the altar " + GetUnitName(alt) + " received a revive order; alive=true, distance to altar " + R2SW(TT_ReviveDistance(u, alt), 1, 0))
         else
             call SetPlayerState(gTTOwner, PLAYER_STATE_RESOURCE_GOLD, GetPlayerState(gTTOwner, PLAYER_STATE_RESOURCE_GOLD) + 5000)
             call SetPlayerState(gTTOwner, PLAYER_STATE_RESOURCE_LUMBER, GetPlayerState(gTTOwner, PLAYER_STATE_RESOURCE_LUMBER) + 5000)
-            call IssueImmediateOrderById(alt, GetUnitTypeId(u))
+            call TT_Stage("hero revive", TT_STEPMAX)
+            set expected = TT_ReviveExpected(GetUnitTypeId(u), lvl)
+            set oldRate = GetPlayerHandicapReviveTime(gTTOwner)
+            if oldRate > 0.0 then
+                set expected = expected * oldRate
+            endif
+            set fast = expected
+            set shortened = false
+            set fallback = false
+            set beforeOrder = GetUnitCurrentOrder(alt)
+            set queued = beforeOrder != 0
+            set tr = CreateTrigger()
+            set k = GetHandleId(tr)
+            call SaveUnitHandle(gTTH, k, 1240, u)
+            call SaveReal(gTTH, k, 1242, -1.0)
+            call SaveReal(gTTH, k, 1243, -1.0)
+            call TriggerAddAction(tr, function TT_ReviveEvent)
+            call TriggerRegisterUnitEvent(tr, alt, EVENT_UNIT_HERO_REVIVE_START)
+            call TriggerRegisterUnitEvent(tr, alt, EVENT_UNIT_HERO_REVIVE_CANCEL)
+            call TriggerRegisterUnitEvent(tr, alt, EVENT_UNIT_HERO_REVIVE_FINISH)
+            // SetPlayerHandicapReviveTime is unverified in game: the full computed wait below stays as the fallback
+            if expected > 4.0 and oldRate > 0.0 then
+                call SetPlayerHandicapReviveTime(gTTOwner, oldRate * 3.0 / expected)
+                set fast = 3.0
+                set shortened = true
+                set limit = fast + 2.0
+            else
+                set limit = expected + 3.0
+            endif
+            set t0 = TimerGetElapsed(gTTClock)
+            call SaveReal(gTTH, k, 1241, t0)
+            set accepted = IssueImmediateOrderById(alt, GetUnitTypeId(u))
             set t = 0.0
             loop
-                exitwhen TT_UnitAlive(u) or t >= 9.0
+                set gTTLastT = TimerGetElapsed(gTTClock)
+                exitwhen TT_UnitAlive(u) or t >= limit or gTTStalled
                 call TriggerSleepAction(0.25)
-                set t = t + 0.25
+                set t = TimerGetElapsed(gTTClock) - t0
             endloop
-            if TT_UnitAlive(u) then
-                call TT_Res(1, "hero revive :: " + GetUnitName(alt) + " revived " + GetUnitName(u) + " after " + R2SW(t, 1, 2) + " s")
-            else
-                call TT_Res(2, "hero revive :: " + GetUnitName(alt) + " did not revive " + GetUnitName(u) + " within 9 s (order " + OrderId2String(GetUnitCurrentOrder(alt)) + ", long revive time?)")
+            if LoadReal(gTTH, k, 1242) > 1.0 then
+                set queued = true
             endif
+            if not TT_UnitAlive(u) and not gTTStalled and (shortened or queued) then
+                if shortened then
+                    set fallback = true
+                    call TT_Log("hero revive :: " + GetUnitName(u) + " not alive after the shortened wait of " + R2SW(t, 1, 2) + " s; waiting for the full computed revive time " + R2SW(expected, 1, 2) + " s plus margin")
+                endif
+                set limit = expected + 3.0
+                if queued then
+                    set limit = expected + 3.0 + RMaxBJ(expected, LoadReal(gTTH, k, 1242))
+                endif
+                loop
+                    set gTTLastT = TimerGetElapsed(gTTClock)
+                    exitwhen TT_UnitAlive(u) or t >= limit or gTTStalled
+                    call TriggerSleepAction(0.25)
+                    set t = TimerGetElapsed(gTTClock) - t0
+                    if not queued and LoadReal(gTTH, k, 1242) > 1.0 then
+                        set queued = true
+                        set limit = expected + 3.0 + RMaxBJ(expected, LoadReal(gTTH, k, 1242))
+                    endif
+                endloop
+            endif
+            if shortened then
+                call SetPlayerHandicapReviveTime(gTTOwner, oldRate)
+            endif
+            set alive = TT_UnitAlive(u)
+            set dist = TT_ReviveDistance(u, alt)
+            if alive and LoadReal(gTTH, k, 1243) >= 0.0 then
+                set dist = LoadReal(gTTH, k, 1243)
+            endif
+            set atAltar = alive and dist <= TT_ReviveRadius(GetUnitTypeId(alt))
+            set started = LoadReal(gTTH, k, 1242)
+            if started > 1.0 then
+                set queued = true
+            endif
+            set active = 0.0
+            if queued and started > 0.0 then
+                set active = started
+            endif
+            set onTime = false
+            if alive then
+                if t - active >= fast - RMaxBJ(2.0, fast * 0.25) and t - active <= fast + 3.0 then
+                    set onTime = true
+                endif
+                if fallback and t - active >= expected - RMaxBJ(2.0, expected * 0.25) and t - active <= expected + 3.0 then
+                    set onTime = true
+                endif
+            endif
+            set evidence = " [hero alive=" + TT_B2S(alive) + ", at altar=" + TT_B2S(atAltar) + ", at expected time=" + TT_B2S(onTime)
+            set evidence = evidence + "; level " + I2S(lvl) + ", build time " + R2SW(TT_ReviveBuildTime(GetUnitTypeId(u)), 1, 1) + " s"
+            set evidence = evidence + "; elapsed " + R2SW(t, 1, 2) + " s, expected " + R2SW(expected, 1, 2) + " s normal"
+            if shortened then
+                set evidence = evidence + " / " + R2SW(fast, 1, 2) + " s shortened"
+            endif
+            set evidence = evidence + "; distance to altar " + R2SW(dist, 1, 0) + "; altar type " + TT_ReviveId(GetUnitTypeId(alt))
+            set evidence = evidence + ", order accepted=" + TT_B2S(accepted) + ", altar order before=" + TT_ReviveOrder(beforeOrder)
+            set evidence = evidence + ", altar order now=" + TT_ReviveOrder(GetUnitCurrentOrder(alt))
+            set evidence = evidence + ", revive started=" + TT_B2S(started >= 0.0) + ", start delay " + R2SW(started, 1, 2) + " s"
+            set evidence = evidence + ", queued=" + TT_B2S(queued) + ", cancelled=" + TT_B2S(LoadBoolean(gTTH, k, 1244))
+            set evidence = evidence + ", finish event=" + TT_B2S(LoadReal(gTTH, k, 1243) >= 0.0) + ", data=" + TT_ReviveDataSource(GetUnitTypeId(u)) + "]"
+            if alive and atAltar and onTime then
+                call TT_Res(1, "hero revive :: " + GetUnitName(alt) + " revived " + GetUnitName(u) + " after " + R2SW(t, 1, 2) + " s" + evidence)
+            elseif alive and not atAltar then
+                call TT_Res(2, "hero revive :: not at the altar: " + GetUnitName(u) + " is alive but not at " + GetUnitName(alt) + " (script revive or mission trigger moved it?)" + evidence)
+            elseif alive then
+                call TT_Res(2, "hero revive :: unexpected revive time: " + GetUnitName(u) + " is alive at " + GetUnitName(alt) + " but not at the expected time (script revive or custom timing?)" + evidence)
+            elseif not TT_UnitAlive(alt) then
+                call TT_Res(3, "hero revive :: altar destroyed: " + GetUnitName(alt) + " died before reviving " + GetUnitName(u) + evidence)
+            elseif LoadBoolean(gTTH, k, 1244) then
+                call TT_Res(3, "hero revive :: revive cancelled: " + GetUnitName(alt) + " cancelled the revive of " + GetUnitName(u) + evidence)
+            elseif not accepted then
+                call TT_Res(3, "hero revive :: order rejected: " + GetUnitName(alt) + " rejected the revive order for " + GetUnitName(u) + evidence)
+            elseif queued and started < 0.0 then
+                call TT_Res(3, "hero revive :: altar busy: " + GetUnitName(alt) + " did not start reviving " + GetUnitName(u) + " within " + R2SW(t, 1, 2) + " s (queued behind another order)" + evidence)
+            elseif IsUnitPaused(alt) then
+                call TT_Res(3, "hero revive :: altar paused: " + GetUnitName(alt) + " did not revive " + GetUnitName(u) + evidence)
+            else
+                call TT_Res(3, "hero revive :: timeout: " + GetUnitName(alt) + " did not revive " + GetUnitName(u) + " within " + R2SW(t, 1, 2) + " s" + evidence)
+            endif
+            call DestroyTrigger(tr)
+            call FlushChildHashtable(gTTH, k)
+            set tr = null
+            call TT_Stage("hero revive", TT_STEPMAX)
         endif
         if not TT_UnitAlive(u) then
             call ReviveHero(u, GetUnitX(u), GetUnitY(u), false)
@@ -2880,6 +3029,234 @@ def altar_lib(A):
         lines += ["    if id == '%s' then" % t, "        return true", "    endif"]
     return lines + ["    return false", "endfunction"]
 
+def revive_timing_data(UU=None, misc_files=()):
+    """Revive constants and hero build times. Stock: Units\\MiscGame.txt and Units\\UnitBalance.slk (bldtm);
+    map overrides: war3mapMisc.txt / war3mapSkin.txt and the unit field ubld."""
+    import math
+    import stockunits as SU
+    root = os.environ.get('WC3_STOCK_DATA')
+    units = os.path.join(root, 'units') if root else SU.U
+    C = {'ReviveTimeFactor': 0.65, 'ReviveMaxTimeFactor': 2.0, 'HeroMaxReviveTime': 150.0}
+    notes = []
+
+    def number(v, what):
+        try:
+            x = float(str(v).strip())
+            if math.isfinite(x) and x >= 0:
+                return x
+        except (TypeError, ValueError):
+            pass
+        notes.append('hero revive: invalid %s value %r ignored' % (what, v))
+        return None
+
+    def apply_misc(text, what):
+        section = ''
+        changed = False
+        for line in text.splitlines():
+            line = line.split('//', 1)[0].strip().lstrip('\ufeff')
+            if line.startswith('[') and line.endswith(']'):
+                section = line[1:-1].strip().lower()
+                continue
+            if section == 'misc' and '=' in line:
+                k, v = (x.strip() for x in line.split('=', 1))
+                if k in C:
+                    x = number(v, what + ' ' + k)
+                    if x is not None:
+                        C[k] = x
+                        changed = True
+        return changed
+
+    def read_slk(path):
+        cols, rows, cur, x, rid = {}, {}, None, 1, None
+        for line in open(path, encoding='latin1'):
+            if not line.startswith('C;'):
+                continue
+            head, sep, value = line.rstrip('\r\n').partition(';K')
+            xm = re.search(r';X(\d+)', head)
+            ym = re.search(r';Y(\d+)', head)
+            if xm:
+                x = int(xm.group(1))
+            if ym:
+                cur = int(ym.group(1))
+            if not sep:
+                continue
+            v = value[1:].split('"', 1)[0] if value.startswith('"') else value.split(';', 1)[0]
+            if cur == 1:
+                cols[x] = v
+            elif x == 1:
+                rid = v
+                rows[rid] = {}
+            elif rid:
+                rows[rid][cols.get(x, x)] = v
+        return rows
+
+    have_misc = os.path.isfile(os.path.join(units, 'miscgame.txt'))
+    have_bal = os.path.isfile(os.path.join(units, 'unitbalance.slk'))
+    source = 'stock'
+    if have_misc:
+        with open(os.path.join(units, 'miscgame.txt'), encoding='latin1') as f:
+            apply_misc(f.read(), 'MiscGame.txt')
+    B = read_slk(os.path.join(units, 'unitbalance.slk')) if have_bal else {}
+    if not (have_misc and have_bal):
+        source = 'stock defaults (stock data unavailable)'
+        notes.append('hero revive: stock data unavailable; using %s' % source)
+    overridden = False
+    for name, raw in misc_files:
+        if raw:
+            text = raw.decode('utf8', 'replace') if isinstance(raw, bytes) else raw
+            overridden = apply_misc(text, name) or overridden
+    if overridden:
+        source += ' + map constants'
+
+    UU = UU or {}
+
+    def resolve(uid, field, column):
+        seen = set()
+        cur = uid
+        while cur not in seen:
+            seen.add(cur)
+            if cur in UU:
+                base, mods = UU[cur]
+                val = (mods or {}).get(field)
+                if isinstance(val, dict):
+                    val = list(val.values())[-1] if val else None
+                if val is not None:
+                    return number(val, '%s %s' % (cur, field))
+            if cur in B:
+                val = B[cur].get(column)
+                if val in (None, '', '-', '_'):
+                    return None
+                return number(val, '%s %s' % (cur, column))
+            if cur not in UU or UU[cur][0] == cur:
+                return None
+            cur = UU[cur][0]
+        return None
+
+    builds, radii = {}, {}
+    for uid in sorted(set(B) | set(UU)):
+        if not re.fullmatch(r'[A-Za-z0-9]{4}', uid):
+            continue
+        base = UU.get(uid, (uid, {}))[0]
+        if uid[:1].isupper() or base[:1].isupper():
+            b = resolve(uid, 'ubld', 'bldtm')
+            if b is not None:
+                builds[uid] = b
+        if uid in UU:
+            col = resolve(uid, 'ucol', 'collision')
+        else:
+            try:
+                col = float(B.get(uid, {}).get('collision'))
+            except (TypeError, ValueError):
+                col = None
+        if col is not None and math.isfinite(col) and col + 256.0 > 512.0:
+            radii[uid] = col + 256.0
+    return dict(C=C, builds=builds, radii=radii, source=source, notes=notes)
+
+def expected_revive_time(build, level, C):
+    """Stock formula: originalTime * level * ReviveTimeFactor, capped by originalTime * ReviveMaxTimeFactor
+    and by HeroMaxReviveTime."""
+    factor = min(max(1, level) * C['ReviveTimeFactor'], C['ReviveMaxTimeFactor'])
+    return min(build * factor, C['HeroMaxReviveTime'])
+
+def revive_lib(A):
+    """JASS helpers for TT_HeroRevive with the timing data of this map."""
+    D = A.get('revive_timing')
+    if D is None:
+        D = A['revive_timing'] = revive_timing_data()
+    def real(x):
+        return '%.6f' % float(x)
+    C = D['C']
+
+    def table(name, values, default):
+        out = ['function %s takes integer id returns real' % name]
+        first = True
+        for uid, val in sorted(values.items()):
+            out += ["    %s id == '%s' then" % ('if' if first else 'elseif', uid), '        return %s' % real(val)]
+            first = False
+        if not first:
+            out += ['    endif']
+        out += ['    return %s' % real(default), 'endfunction']
+        return out
+
+    L = table('TT_ReviveBuildTime', D['builds'], -1.0)
+    L += table('TT_ReviveRadius', D['radii'], 512.0)
+    body = r"""function TT_ReviveExpected takes integer id, integer lvl returns real
+    local real b = TT_ReviveBuildTime(id)
+    if lvl < 1 then
+        set lvl = 1
+    endif
+    if b < 0.0 then
+        return @MAX@
+    endif
+    return RMinBJ(b * RMinBJ(I2R(lvl) * @FACTOR@, @MAXFACTOR@), @MAX@)
+endfunction
+function TT_ReviveDataSource takes integer id returns string
+    if TT_ReviveBuildTime(id) < 0.0 then
+        return "unknown build time: maximum revive time used"
+    endif
+    return "@SOURCE@"
+endfunction
+function TT_ReviveDistance takes unit u, unit alt returns real
+    local real dx = GetUnitX(u) - GetUnitX(alt)
+    local real dy = GetUnitY(u) - GetUnitY(alt)
+    return SquareRoot(dx * dx + dy * dy)
+endfunction
+function TT_ReviveOrder takes integer o returns string
+    local string s
+    if o == 0 then
+        return "none"
+    endif
+    set s = OrderId2String(o)
+    if s == null then
+        return I2S(o)
+    endif
+    if s == "" then
+        return I2S(o)
+    endif
+    return s
+endfunction
+function TT_ReviveChar takes integer c returns string
+    local string a = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"
+    if c >= 48 and c <= 57 then
+        return SubString(a, c - 48, c - 47)
+    elseif c >= 65 and c <= 90 then
+        return SubString(a, c - 55, c - 54)
+    elseif c >= 97 and c <= 122 then
+        return SubString(a, c - 61, c - 60)
+    endif
+    return "?"
+endfunction
+function TT_ReviveId takes integer id returns string
+    local integer i = 0
+    local string s = ""
+    loop
+        exitwhen i == 4
+        set s = TT_ReviveChar(ModuloInteger(id, 256)) + s
+        set id = id / 256
+        set i = i + 1
+    endloop
+    return s
+endfunction
+function TT_ReviveEvent takes nothing returns nothing
+    local integer k = GetHandleId(GetTriggeringTrigger())
+    local unit u = LoadUnitHandle(gTTH, k, 1240)
+    local eventid e = GetTriggerEventId()
+    if u != null and GetRevivingUnit() == u then
+        if e == EVENT_UNIT_HERO_REVIVE_START then
+            call SaveReal(gTTH, k, 1242, TimerGetElapsed(gTTClock) - LoadReal(gTTH, k, 1241))
+        elseif e == EVENT_UNIT_HERO_REVIVE_CANCEL then
+            call SaveBoolean(gTTH, k, 1244, true)
+        elseif e == EVENT_UNIT_HERO_REVIVE_FINISH then
+            call SaveReal(gTTH, k, 1243, TT_ReviveDistance(u, GetTriggerUnit()))
+        endif
+    endif
+    set u = null
+    set e = null
+endfunction"""
+    body = body.replace('@MAX@', real(C['HeroMaxReviveTime'])).replace('@FACTOR@', real(C['ReviveTimeFactor']))
+    body = body.replace('@MAXFACTOR@', real(C['ReviveMaxTimeFactor'])).replace('@SOURCE@', D['source'])
+    return L + body.split('\n')
+
 def execfunc_threads(J):
     """Rewrite mission call ExecuteFunc("X") into TT_EF_X(), which runs X as the action of a trigger via
     TriggerExecute. The called code then runs in its own thread (GetTriggeringTrigger() != null there), so a wait inside
@@ -3077,6 +3454,7 @@ def build_script(J, A, variant, title, logdir, scale, holdmax=30, tscale=0.25, w
     gen += ['    if bad == 0 then', '        call TT_Res(1, "hero training :: the altar offers only the revive (%d hero types locked)")' % len(_hids),
             '    else', '        call TT_Res(3, "hero training :: the altar can still train new heroes:" + names + " - SetPlayerTechMaxAllowed(p, id, 0) or HERO_TRAIN_OK :: id :: reason")', '    endif', 'endfunction']
     gen += altar_lib(A)
+    gen += revive_lib(A)
     gen += HR_LIB.rstrip('\n').split('\n')
     gen += ['function TT_HeroReviveStep takes nothing returns nothing',
             '    call TT_Res(2, "hero revive :: skipped, a hero death ends this mission")' if hdef else '    call TT_HeroRevive()', 'endfunction']
@@ -3396,6 +3774,14 @@ def main():
         A['altar_types'] = revive_altar_types(objread.read(m.read('war3map.w3u'), False) if m.read('war3map.w3u') else {})
     except Exception as e:
         A['notes'].append('revive altar type lookup failed: %s' % e)
+    try:
+        import objread
+        _ru = objread.read(m.read('war3map.w3u'), False) if m.read('war3map.w3u') else {}
+    except Exception as e:
+        raise SystemExit('FAIL hero revive: cannot read unit object data: %s' % e)
+    A['revive_timing'] = revive_timing_data(_ru, [(n, m.read(n)) for n in ('war3mapMisc.txt', 'war3mapSkin.txt')])
+    for _note in A['revive_timing']['notes']:
+        print('  WARN', _note)
     res = []
     for variant in (['main', 'defeat'] if a.check else [a.variant]):
         TJ, timers = build_script(J, A, variant, title, logdir, a.scale, a.holdmax, a.tscale, diff=a.difficulty, fullvis=fullvis, drivesteps=a.drive_steps)
