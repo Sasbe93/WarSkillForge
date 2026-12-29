@@ -111,7 +111,7 @@ table is `docs/rules/traceability.md`; `python3 tools/check_rule_traceability.py
 
 ### WC3-ATTACK-TYPE-AND-SPEED: Attack type and speed fit the model
 
-- **Rule:** Set attack type explicitly (a magic bolt is Magic, not Pierce); foot units walk at foot speed (about 270-300).
+- **Rule:** Set attack type explicitly (a magic bolt is Magic, not Pierce); foot units walk at foot speed (about 270-300). Custom `ua1g`/`ua2g` overrides must preserve stock `debris` and `structure` targetability unless a documented `ATTACK_TARGETS_OK` exception applies.
 - **Why:** A lich on foot ran as fast as a mounted hero.
 - **Verify:** Checks: `check_attack_type`. Attack type check.
 - **Enforcement:** automated
@@ -139,7 +139,7 @@ table is `docs/rules/traceability.md`; `python3 tools/check_rule_traceability.py
 
 ### WC3-CUSTOM-RACE-PACKAGE: Custom races: full tech tree first
 
-- **Rule:** A custom race (only when the user wants an own people) delivers the full tech tree first: about 12 non-hero units, three distinct casters, no flying transports, a deliberate regeneration model, reusable as a package, tested on the race test harness.
+- **Rule:** A custom race (only when the user wants an own people) delivers the full tech tree first (built with Tech-Tree-Maker as a PDF): about 12 non-hero units, three distinct casters, no flying transports, a deliberate regeneration model, one declared blight/ground rule (`blight_rule`), reusable as a package, tested on the race test harness. Before delivery, complete a **Full Race Audit Table** comparing every custom unit, building, and hero against its stock base and equivalent stock-race role: effective inherited fields (supply `ufma`, attack `uaen`, targets `ua1g`/`ua2g`, abilities, upgrades, requirements, food, costs), role uniqueness (one supply building, attacking towers actually attack, shops sell, altars revive), tooltip claims verified against effective data, and in-game-scale model readability.
 - **Why:** Missions started before the race was complete.
 - **Verify:** Checks: `check_custom_race_inheritance`. Custom race inheritance check; run tools/wc3/check_custom_race_design.py on the race JSON and the race test harness.
 - **Enforcement:** partial

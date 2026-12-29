@@ -107,6 +107,12 @@ The race doc (`custom_race_<name>.md`) needs the sections Concept, Tech tree, Ab
 - **Examples:** `tools/techtree-maker/examples/` ships only the five stock Warcraft III races (Human, Orc, Undead, Night Elf, Naga) with text and built-in vector shapes (no Blizzard art).
 - The visual chart complements, and does not replace, the effective-field/role audit.
 
+## 7c. Mandatory pre-delivery Full Race Audit Table (#110)
+Before delivering a custom race, add a complete audit table to `custom_race_<name>.md` comparing every custom unit, building, and hero against its stock base and the equivalent stock-race role:
+- **Effective inherited fields:** supply (`ufma`), attack enable (`uaen`), attack targets (`ua1g`/`ua2g` preserving `debris`/`structure`), abilities (`uabi` incl. `Abgs`/`Abgl`/`Abgm` vs `blight_rule`), upgrades (`upgr`), requirements, food, and costs, with every intentional deviation listed.
+- **Role uniqueness:** one dedicated supply building (non-supply buildings reset `ufma=0`), defense towers actually attack (`uaen=1` + weapon fields), shops sell, altars revive.
+- **Tooltips & models:** every tooltip claim verified against effective object data (no provenance words or UI-meta narration), every imported/custom model checked at in-game scale for silhouette readability, and the Tech-Tree-Maker PDF synced to the final effective data.
+
 ## 8. Checks
 - `tools/wc3/check_custom_race_design.py races/<name>/race_<name>_full.json`: concept, skeleton, reachability, roster size, casters, hero kits, no transports.
 - `data/wc3/tech/check_tech_wc3.py <map.w3x> --race <json>`: requirements and tiers against the stock rules, per map.

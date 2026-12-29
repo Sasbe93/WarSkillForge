@@ -51,6 +51,7 @@ def _ini(path):
     return out
 def load_stock_dir(U):
     bal=_slk(os.path.join(U,'unitbalance.slk')); ab=_slk(os.path.join(U,'unitabilities.slk')); da=_slk(os.path.join(U,'unitdata.slk'))
+    wp=_slk(os.path.join(U,'unitweapons.slk')) if os.path.isfile(os.path.join(U,'unitweapons.slk')) else {}
     prof={}
     for f in sorted(glob.glob(os.path.join(U,'*unitfunc.txt'))):
         for k,v in _ini(f).items(): prof.setdefault(k,{}).update(v)
@@ -67,6 +68,10 @@ def load_stock_dir(U):
         for fld,v in (('urev',_clean(prof.get(uid,{}).get('Revive'))),('upar',_clean(bal.get(uid,{}).get('requirePlace'))),('urac',_clean(da.get(uid,{}).get('race')))):
             if v: e[fld]=v
         if bal.get(uid,{}).get('isbldg')=='1': e['isbldg']=1
+        fm=_clean(bal.get(uid,{}).get('fmade'))
+        if fm: e['ufma']=int(float(fm))
+        wo=_clean(wp.get(uid,{}).get('weapsOn'))
+        if wo: e['uaen']=int(float(wo))
         out[uid]=e
     return out
 STOCK_SOURCE=''
@@ -128,6 +133,20 @@ def check(f,races):
                 uabi_src='override' if 'uabi' in md else ('inherited from '+base)
                 bl_ab=[a for a in ids(eff_uabi) if a in BLIGHT_CREATE]
                 bldg_blight.append((uid,u['name'],base,bl_ab,uabi_src))
+                # #109 building-role audit: inherited supply (ufma) and attack enable (uaen) vs declared role/tooltip
+                _sup_bases={'hhou','otrb','uzig','emow','ocbw'}
+                _eff_ufma=int(md['ufma']) if 'ufma' in md else int((st or {}).get('ufma') if (st or {}).get('ufma') is not None else (10 if base in _sup_bases else 0))
+                _eff_uaen=int(md['uaen']) if 'uaen' in md else int((st or {}).get('uaen') if (st or {}).get('uaen') is not None else (0 if base in _sup_bases else 1))
+                _role=str(u.get('role') or '').strip().lower()
+                _utub=str(md.get('utub') or '')
+                _claims_atk=_role in ('tower','defense','attacker') or ('tower' in u['name'].lower() and _role!='supply') or (bool(re.search(r'attacks\s+(land|air)',_utub,re.I)) and "can't attack" not in _utub.lower())
+                if _role=='supply' and _eff_ufma<=0:
+                    print('FAIL %s (%s) base %s: role=supply but effective ufma=%d (must provide food)'%(uid,u['name'],base,_eff_ufma)); fail+=1
+                if _claims_atk:
+                    if _eff_ufma>0 and ('MULTI_SUPPLY_OK '+uid) not in dn2:
+                        print('FAIL %s (%s) base %s: defense/tower building inherits supply ufma=%d from %s (reset ufma=0)'%(uid,u['name'],base,_eff_ufma,base)); fail+=1
+                    if _eff_uaen==0:
+                        print('FAIL %s (%s) base %s: tower/attacking building has effective uaen=0 and cannot attack (set uaen=1 and weapon fields)'%(uid,u['name'],base)); fail+=1
                 if 'upar' in md: pv,psrc=md['upar'],'override'
                 elif st is None: pv,psrc=None,None
                 else: pv,psrc=st.get('upar',''),'inherited from '+base

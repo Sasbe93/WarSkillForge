@@ -5,6 +5,9 @@ All notable changes to WarSkillForge. Versions follow `VERSION`; older history i
 ## Unreleased
 
 ### Changed
+- `tools/wc3/check_attack_type.py`: fail when custom `ua1g`/`ua2g` overrides drop stock `debris`/`structure` target classes (unless documented with `ATTACK_TARGETS_OK`); added `tools/wc3/selftest_attack_targets.py` to PR gate (issue #108).
+- `tools/wc3/check_custom_race_inheritance.py`: audit effective building `ufma` (supply) and `uaen` (attack enable) against declared roles so a tower derived from a supply base cannot silently provide food or fail to attack, with regression tests in `selftest_custom_race_inheritance.py` (issue #109).
+- `WC3-CUSTOM-RACE-PACKAGE` & `docs/custom-race-techtree.md`: require a full pre-delivery Race Audit Table comparing every custom unit/building/hero's effective inherited fields, role uniqueness, tooltip truth, and in-game-scale model readability against stock races (issue #110).
 - `tools/wc3/check_custom_race_inheritance.py` & `docs/custom-race-techtree.md`: audit effective building blight creation (`Abgs`/`Abgl`/`Abgm`) against declared `blight_rule` (`none`/`all`/`exceptions`) or cross-building consistency, with regression tests in `selftest_custom_race_inheritance.py` (issue #113).
 - `WC3-PROPS-FIT-SCENE` (`docs/rules/wc3-terrain-and-doodads.md`): explosive barrels must damage buildings as well as ground units unless a documented design exception says otherwise (issue #116).
 - `tools/wc3/check_base_readability.py`: fail when non-mine buildings near a main base reuse mine/burrow silhouettes (`otrb`, `ocbw`, or gold-mine/burrow models) unless documented with `MINE_LOOKALIKE_OK`, with regression tests in `selftest_base_readability.py` (issue #104).

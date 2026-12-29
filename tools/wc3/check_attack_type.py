@@ -46,9 +46,24 @@ def check(path):
     d = path if os.path.isdir(path) else os.path.dirname(os.path.abspath(path))
     notes = F.get('war3map.j', b'').decode('utf8', 'replace') + ''.join(open(p, encoding='utf8', errors='replace').read() for p in glob.glob(os.path.join(d, 'Design_Note*.md')) + glob.glob(os.path.join(d, '..', 'out', 'Design_Note*.md')))
     ok_ids = {m.group(1) for m in re.finditer(r'ATTACK_TYPE_OK\s+(\w{4})\s*::\s*\S', notes)}
+    targ_ok_ids = {m.group(1) for m in re.finditer(r'ATTACK_TARGETS_OK\s+(\w{4})\s*::\s*\S', notes)}
     E = W2 = 0
     for uid, (base, md) in sorted(U.items()):
         g = lambda f: first(md, f)
+        # #108: custom attack targets (ua1g/ua2g) must preserve stock debris/structure targetability
+        if uid != base and uid not in targ_ok_ids:
+            _nm = '%s %s (base %s)' % (uid, g('unam') or g('upro') or '', base)
+            for _fid, _sk in (('ua1g', 'targs1'), ('ua2g', 'targs2')):
+                _ov = g(_fid)
+                if _ov is None: continue
+                _got = {x.strip().lower() for x in str(_ov).split(',') if x.strip()}
+                _braw = str(W.get(base, {}).get(_sk, '') or '').strip().strip('"')
+                _bt = {x.strip().lower() for x in _braw.split(',') if x.strip()}
+                _req = [c for c in ('debris', 'structure') if c in _bt] if _bt else (['debris', 'structure'] if 'ground' in _got else [])
+                _lost = [c for c in _req if c not in _got]
+                if _lost:
+                    print('FAIL %s: %s=%r drops stock target class(es) %s (base %s=%r; preserve debris/structure or add ATTACK_TARGETS_OK %s :: reason)' % (_nm, _fid, _ov, ','.join(_lost), _sk, _braw or 'ground+debris+structure', uid))
+                    E += 1
         hero = uid[:1].isupper() and (base[:1].isupper())
         own_t = g('ua1t'); t = (own_t or W.get(base, {}).get('atkType1') or '').strip().strip('"').lower()
         has_weap = any(f in md for f in ('ua1b', 'ua1d', 'ua1s')) or num(W.get(base, {}).get('dice1', 0)) > 0 or num(W.get(base, {}).get('dmgplus1', 0)) > 0

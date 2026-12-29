@@ -117,6 +117,16 @@ def main():
         open(os.path.join(d_ok, "race_test.json"), "w").write(json.dumps({"units": units, "upgrades": [], "allowed": ["Abgs", "Abgl", "Abgm"], "blight_rule": "none"}))
         r_ok = subprocess.run([sys.executable, CHECK, mp_ok], capture_output=True, text=True, cwd=ROOT)
         need(r_ok.returncode == 0, "#113 blight_rule=none with cleared uabi should PASS: rc=%s\n%s" % (r_ok.returncode, r_ok.stdout + r_ok.stderr))
+        # 8) #109 building role: tower based on hhou (Farm) inheriting ufma>0 and uaen=0 -> FAIL
+        tower = {"id": "h002", "name": "Watch Tower", "kind": "building", "role": "tower"}
+        t_bad = dict(ALL_EMPTY); t_bad["urac"] = "human"
+        rc, out = run(td, "role_tower_bad", [("hpea", "h001", good), ("hhou", "h002", t_bad)], [worker, tower])
+        need(rc != 0 and "inherits supply ufma=" in out and "effective uaen=0" in out,
+             "#109 tower on hhou inheriting supply & uaen=0 must FAIL: rc=%s\n%s" % (rc, out))
+        # 9) #109 building role: same tower resets ufma=0 and sets uaen=1 -> PASS
+        t_ok = dict(ALL_EMPTY); t_ok["urac"] = "human"; t_ok["ufma"] = 0; t_ok["uaen"] = 1
+        rc, out = run(td, "role_tower_ok", [("hpea", "h001", good), ("hhou", "h002", t_ok)], [worker, tower])
+        need(rc == 0, "#109 tower resetting ufma=0 and uaen=1 should PASS: rc=%s\n%s" % (rc, out))
     for e in ERRORS:
         print("FAIL", e)
     print("RESULT selftest_custom_race_inheritance: %s (%d FAIL)" % ("FAIL" if ERRORS else "PASS", len(ERRORS)))
