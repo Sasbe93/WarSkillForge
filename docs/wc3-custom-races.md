@@ -29,7 +29,7 @@ The full tech-tree design method is in [custom-race-techtree.md](custom-race-tec
 2. **Concept**: what makes the race stand apart, how it defends itself, how it constructs buildings, how it harvests gold and lumber.
 3. **Classic by default**: a custom race is structurally a WC3 race: 3 town hall tiers (upgrade in place), worker, altar, barracks-equivalent, food building, towers, shop, blacksmith-type upgrades. Gold comes from gold mines and lumber from trees; only the method varies (like Undead haunting or Night Elf entangling). Passive incomes (tithes, per-structure trickle income) are mission design for one mission, or a race explicitly marked NON_CLASSIC with a reason in its doc.
 4. **Novel abilities**: every unit and hero gets abilities that do not exist in the standard game (no renamed stock spell; stock bases only as technical carriers, e.g. Channel). Each ability has an implementation note. Heroes: classic kit: 3 basic abilities (3 levels, req hero level 1/3/5, scaling per level) + 1 ultimate (1 level, req 6); race JSON fields `levels`/`req_levels`, otherwise `nonclassic_hero` reason. At most ONE of the 4 hero abilities may be passive or an aura; two passives/auras are non-classic (`NONCLASSIC_HERO`). JSON field `kind`: 'passive'/'aura' counted.
-5. **Look and names:** stock models tinted/scaled, generated icons (BTN + DISBTN), plain Blizzard-style tooltips; names checked by ear for sound-alikes.
+5. **Look and names:** imported models or stock models with permanent physical attachments (WC3-RACE-DISTINCT-SILHOUETTES; tint and scale only as additions), generated icons (BTN + DISBTN), plain Blizzard-style tooltips; names checked by ear for sound-alikes.
 6. **Per chapter:** the map's `race_<name>.json` lists the subset used (check_tech_wc3 --race via run_all_checks.sh); deviations from the full tree go into the Design_Note.
 7. **No inherited stock-race lists**: every race unit overrides build/train/research/upgrade/ability lists of its stock base (empty or race-only ids; extra stock ids in the JSON `allowed` list), e.g. a worker based on a stock worker must not keep that race's build menu.
 10. **Imported models**: consider freely usable community models for key units and buildings. Only Hive Workshop models rated 4-5 stars with several votes (>= 3); record URL, star rating, vote count, author and credits per model in the race doc, plus import path, portrait and a size budget (<= 4 MB per map). Credits also go into the map (description or quest log). Keep downloads in `assets/<race>/` with their readme.
@@ -42,6 +42,7 @@ The full tech-tree design method is in [custom-race-techtree.md](custom-race-tec
 - `check_hero_kit.py` (classic hero kit: 3 basic x3 levels req 1/3/5 + 1 ultimate req 6, max 1 passive/aura)
 - `check_autocast.py` (autocast enabled by trigger)
 - `tools/voice_gender.py` (hero gender vs sound set table)
+- `check_race_content.py` (per map, in run_all_checks.sh: custom content consistency and race concept warnings)
 
 - **Roster size:** like TFT, a classic race has ~12 non-hero units incl. worker (11-14): worker, T1 melee, T1 ranged, scout, cavalry/mobile, 3 casters, at least two air units incl. dedicated anti-air, siege, and a T3 heavy/late unit. Each with novel abilities, a building, requirements and upgrades. Check: `check_custom_race_design.py` FAILs outside 11-14.
 - **Spellcasters:** like The Frozen Throne (Priest, Sorceress, Spell Breaker), a classic race has exactly 3 distinct spellcaster units with mana and novel spells: one support/heal, one disabler/debuff, one anti-magic or utility; each with an autocast ability where fitting (base the autocast spell on a stock autocast ability such as Ahea/Aslo/Adis and do the novel effect by trigger; Channel cannot autocast). Mark them in race json with `"caster": "support|disabler|anti-magic|utility"` and `"autocast": true` on the ability. Check: `check_custom_race_design.py` (FAIL not exactly 3 or roles missing, WARN caster without autocast).
@@ -58,6 +59,18 @@ Race heroes used as mission speakers follow wc3-campaign-design.md "Speakers who
 - Building passives whose condition is always met are forbidden. Those are base stats.
 - The special defense must be able to attack, not just heal or armor.
 - Every ability with a mana cost is checked: does the unit have mana and is it enough (max, start, regeneration)? May the unit have mana according to its role? Heroes and casters yes; fighters and workers no, their abilities are mana-free with a cooldown (justify stock exceptions). Tool: `tools/wc3/ability_review/check_mana.py`. Role fit is mandatory for every ability.
+## Race concept review
+These standards also apply to model showcases of a race, even when the owner postpones scripted ability effects there. Run `python3 tools/wc3/check_race_content.py <map>` and review its warnings.
+- **Theme (WC3-RACE-THEME-MECHANICS):** the theme shows in the mechanics, not only in names. List the central theme elements and the mechanics that express them.
+- **Twists (WC3-NOVEL-ABILITIES):** a custom ability may use a stock spell as its base, but it adds a mechanical twist that fits the theme. Record the twist in the ability review.
+- **Variety (WC3-RACE-VARIED-EFFECTS):** list the race's abilities by effect type. Avoid many abilities with the same effect, such as slows or heals, and vary upgrades.
+- **Heroes (WC3-HERO-ROLES-DISTINCT, WC3-HERO-ULTIMATES-DISTINCT):** write one sentence for each hero's role and compare the ultimates; each role and each ultimate is distinct.
+- **Hero availability (WC3-HEROES-FROM-TIER-1):** all heroes are selectable from tier 1 unless a deliberate exception is documented.
+- **Regeneration (WC3-CUSTOM-RACE-PACKAGE):** define one clear regeneration model and how units recover life; make the data and tooltips follow it.
+- **Balance (WC3-ABILITY-BALANCE):** compare each ability level with the closest stock equivalent and correct or justify large deviations.
+- **Tooltips (WC3-TOOLTIP-PROMISES, WC3-TOOLTIP-NUMBERS):** every promised effect, condition and number exists in the data or script.
+- **Silhouettes (WC3-RACE-DISTINCT-SILHOUETTES):** use imported models or stock models with permanent physical attachments; a common tint is not a race identity.
+
 ## Related skills
 - Single new units, buildings or heroes (for a mission or an existing race, not a whole race): `wc3-new-units.md`.
 - Changing existing stock or custom units, buildings, heroes or abilities: `wc3-modifying-units.md`.

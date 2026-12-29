@@ -50,3 +50,11 @@ Tick every line before you hand a map over. The gate checks some lines itself; t
 - [ ] **BLOCKING:** Tooltip numbers match the data at every level (WC3-TOOLTIP-NUMBERS). Manually review numbers that the automatic check does not recognise.
 - [ ] **BLOCKING:** Spell effects are not permanent decoration (WC3-NO-SPELL-EFFECT-DECORATION).
 - [ ] Each main-hall tier looks different (WC3-MAIN-HALL-TIERS-DISTINCT). Compare all tiers in game.
+- [ ] The custom race has distinct silhouettes through imported models or permanent physical attachments (WC3-RACE-DISTINCT-SILHOUETTES).
+- [ ] The race theme is expressed in its mechanics, and each custom ability has a thematic twist (WC3-RACE-THEME-MECHANICS).
+- [ ] Every hero is selectable from tier 1, or each later unlock is documented as deliberate (WC3-HEROES-FROM-TIER-1).
+- [ ] Each hero has a distinct combat role (WC3-HERO-ROLES-DISTINCT).
+- [ ] Each hero ultimate has a distinct effect (WC3-HERO-ULTIMATES-DISTINCT).
+- [ ] The race varies its effect types and avoids redundant abilities and upgrades; deliberate repetitions are documented (WC3-RACE-VARIED-EFFECTS).
+- [ ] **BLOCKING:** Every effect and condition promised by a tooltip exists in the data or script (WC3-TOOLTIP-PROMISES).
+- [ ] The race regeneration model is consistent across data and tooltips (WC3-CUSTOM-RACE-PACKAGE); ability power was compared with stock equivalents at every level (WC3-ABILITY-BALANCE).

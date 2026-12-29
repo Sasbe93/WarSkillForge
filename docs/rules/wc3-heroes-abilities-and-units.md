@@ -23,14 +23,14 @@ table is `docs/rules/traceability.md`; `python3 tools/check_rule_traceability.py
 
 ### WC3-NOVEL-ABILITIES: New abilities are really new
 
-- **Rule:** When new abilities are asked for, never deliver a stock ability with a new name, icon or numbers. Each needs a novel mechanic and general combat value; mission-only abilities only as declared exceptions. Ultimates are powerful and novel. Detection alone is never a hero skill.
+- **Rule:** When new abilities are asked for, never deliver a stock ability with a new name, icon or numbers. Each needs a novel mechanic and general combat value; mission-only abilities only as declared exceptions. Ultimates are powerful and novel. Detection alone is never a hero skill. In a custom race, a custom ability based on a stock spell needs a mechanical twist that fits the race theme; record that twist in the ability review.
 - **Why:** A "new" ultimate was a renamed Blizzard; "Bellow" was Taunt.
 - **Verify:** Checks: `check_ability_novelty`. Ability novelty check.
 - **Enforcement:** automated
 
 ### WC3-ABILITY-BALANCE: Abilities are benchmarked and have synergy
 
-- **Rule:** Benchmark each custom ability against comparable stock abilities (mana, damage, duration, range, cooldown, targets) and give it a clear strength. Hero kits need natural complementarity, not scripted bonus interactions.
+- **Rule:** Benchmark each custom ability against comparable stock abilities (mana, damage, duration, range, cooldown, targets) and give it a clear strength. Hero kits need natural complementarity, not scripted bonus interactions. Compare every level with the stock equivalent available at a comparable tier, and correct or justify abilities that are clearly stronger or weaker, including the combined effect of costs, area and secondary effects.
 - **Why:** A 70-mana strike for 60 damage and a 1 s stun was far too weak.
 - **Verify:** Checks: `check_ability_balance`. Ability balance check.
 - **Enforcement:** automated
@@ -174,7 +174,7 @@ table is `docs/rules/traceability.md`; `python3 tools/check_rule_traceability.py
 
 ### WC3-CUSTOM-RACE-PACKAGE: Custom races: full tech tree first
 
-- **Rule:** A custom race (only when the user wants an own people) delivers the full tech tree first (built with Tech-Tree-Maker as a PDF): about 12 non-hero units, three distinct casters, no flying transports, a deliberate regeneration model, one declared blight/ground rule (`blight_rule`), reusable as a package, tested on the race test harness. Before delivery, complete a **Full Race Audit Table** comparing every custom unit, building, and hero against its stock base and equivalent stock-race role: effective inherited fields (supply `ufma`, attack `uaen`, targets `ua1g`/`ua2g`, abilities, upgrades, requirements, food, costs), role uniqueness (one supply building, attacking towers actually attack, shops sell, altars revive), tooltip claims verified against effective data, and in-game-scale model readability.
+- **Rule:** A custom race (only when the user wants an own people) delivers the full tech tree first (built with Tech-Tree-Maker as a PDF): about 12 non-hero units, three distinct casters, no flying transports, a deliberate regeneration model, one declared blight/ground rule (`blight_rule`), reusable as a package, tested on the race test harness. Before delivery, complete a **Full Race Audit Table** comparing every custom unit, building, and hero against its stock base and equivalent stock-race role: effective inherited fields (supply `ufma`, attack `uaen`, targets `ua1g`/`ua2g`, abilities, upgrades, requirements, food, costs), role uniqueness (one supply building, attacking towers actually attack, shops sell, altars revive), tooltip claims verified against effective data, and in-game-scale model readability. The regeneration model states how every unit and hero recovers life and where and when: natural regeneration, healing sources, units and terrain. The tooltips and the effective data follow that one model, and any race-specific terrain it depends on is visible.
 - **Why:** Missions started before the race was complete.
 - **Verify:** Checks: `check_custom_race_inheritance`. Custom race inheritance check; run tools/wc3/check_custom_race_design.py on the race JSON and the race test harness. Every custom race needs its race_*.json beside the map or passed with --race. Without it, the check reports WARN because it could not check the race, and FAIL when custom_race*.md documentation beside the map declares a custom race; it never reports PASS. Self-test for the missing JSON: python3 tools/wc3/selftest_custom_race_inheritance.py.
 - **Enforcement:** partial
@@ -374,3 +374,52 @@ table is `docs/rules/traceability.md`; `python3 tools/check_rule_traceability.py
 - **Why:** Three main-hall tiers used the same model and could not be distinguished by appearance.
 - **Verify:** Checks: `check_race_content`. Warns when custom main-hall tiers share the same model, decorations and texture settings. Compare the tiers visually in game. Self-test: python3 tools/wc3/selftest_race_content.py.
 - **Enforcement:** partial
+
+### WC3-RACE-DISTINCT-SILHOUETTES: A custom race has distinct silhouettes
+
+- **Rule:** A custom race has a recognisable visual identity across its units, heroes and buildings. Use imported models or stock models with clearly visible permanent physical attachments. A tint or a change of scale alone does not make the race look distinct. Individual stock models remain allowed when they fit (GEN-MODEL-SOURCE); record a deliberate choice to keep most of the race on stock models in the Design Note.
+- **Why:** An entire custom race consisted of stock models that only shared a tint, so it looked like the stock race in a different colour.
+- **Verify:** Checks: `check_race_content`. Warns (`stock_tint_look`) for a set of at least eight custom objects with the same playable race when at least half of them and at least four use stock models without a permanent attachment in object data. The check recognises imports by paths under war3mapImported, skips objects named dummy or helper, and does not recognise scripted attachments; review such warnings and compare the silhouettes at in-game scale. Self-test: python3 tools/wc3/selftest_race_content.py.
+- **Enforcement:** partial
+
+### WC3-RACE-THEME-MECHANICS: The race theme shows in its mechanics
+
+- **Rule:** The theme of a custom race is expressed in the mechanics of its abilities, heroes, units, buildings and upgrades, not only in names and visuals. Record which themes become which recurring mechanics, for example a condition tied to a visible terrain type. If a description ties an effect to a terrain or condition, the actual effect has that condition.
+- **Why:** A race theme appeared only in names, while the abilities played like generic spells; descriptions named a terrain condition that the effects ignored.
+- **Verify:** Manual: before building, list the central theme elements and the mechanics that express them. The existing novelty rule WC3-NOVEL-ABILITIES also covers the thematic twist of each custom ability.
+- **Enforcement:** manual
+
+### WC3-HEROES-FROM-TIER-1: Heroes are selectable from tier 1
+
+- **Rule:** Every hero of a classic custom race can be chosen from tier 1. The hall tier only limits how many heroes the player may have at once. A hero may require a building or a later tier only as a deliberate design choice recorded with its reason in the Design Note.
+- **Why:** Several heroes of a custom race were locked behind later hall tiers, which removed the player's choice of a first hero.
+- **Verify:** Checks: `check_race_content`. Warns (`hero_tier_requirement`) when a custom hero sets a requirement (`ureq`). Manually confirm that the altar that trains the hero is available at tier 1 and that scripts or the tech tree do not lock the hero. Self-test: python3 tools/wc3/selftest_race_content.py.
+- **Enforcement:** partial
+
+### WC3-HERO-ROLES-DISTINCT: Heroes have distinct roles
+
+- **Rule:** Each hero of a race fills a distinct combat role, such as front line, ranged damage, support or summoner. Heroes that share a primary attribute and attack type need clearly different ability kits. Different base abilities do not make two heroes distinct when their abilities serve the same purpose.
+- **Why:** A race had two heroes with the same primary attribute and similar ability kits, so choosing between them made little difference.
+- **Verify:** Checks: `check_race_content`. Warns (`hero_role_overlap`) when two custom heroes share their primary attribute and at least two non-Channel ability bases. It also warns when they additionally share melee or ranged attacks and at least two one-to-one matching abilities: matching bases, or two Channel abilities (`ANcl`) with similar tooltip effects. Heroes with related names or an upgrade between them are treated as variants. Channel intent is inferred from English keywords in the name and first-level tooltip; plain damage alone, unmatched wording, and comparisons between a Channel ability and a different stock base are not detected. Compare all hero kits manually. Self-test: python3 tools/wc3/selftest_race_content.py.
+- **Enforcement:** partial
+
+### WC3-HERO-ULTIMATES-DISTINCT: Hero ultimates have distinct effects
+
+- **Rule:** The ultimates of a race's heroes differ in what they do. Do not give several heroes the same kind of ultimate, such as area damage combined with a slow. Vary them with effects such as summoning, protecting, moving or disabling.
+- **Why:** All ultimates of a race were area damage, and most of them also slowed their targets.
+- **Verify:** Checks: `check_race_content`. Warns (`ultimate_overlap`) when area ultimates of two different heroes (required level 6) both describe damage and at least one other shared effect. Detection uses English keywords in the name and first-level tooltip and requires an area value; compare other ultimates manually. Self-test: python3 tools/wc3/selftest_race_content.py.
+- **Enforcement:** partial
+
+### WC3-RACE-VARIED-EFFECTS: Avoid redundant effects within a race
+
+- **Rule:** Avoid many abilities or upgrades with the same effect type within one race, such as numerous slows or several overlapping heals. A race may favour one effect as its signature, but its abilities must use that effect in clearly different situations. Give upgrades a purpose beyond repeating another flat stat bonus where possible. Record a deliberate repetition with its reason.
+- **Why:** Many abilities of one race slowed their targets, several were identical, and a support unit had three overlapping healing spells.
+- **Verify:** Checks: `check_race_content`. Warns (`effect_redundancy`) for a custom race when at least five custom abilities on its objects slow targets, or when two or more share one of the stock bases for slow, curse, poison, ensnare, heal or detection. It considers sets of at least eight custom objects with the same playable race. Channel abilities count as slows only through their tooltips. Internal or helper abilities and abilities flagged as hidden are skipped. Review other repeated effects manually. Self-test: python3 tools/wc3/selftest_race_content.py.
+- **Enforcement:** partial
+
+### WC3-TOOLTIP-PROMISES: Every promised tooltip effect exists
+
+- **Rule:** Every effect, condition, target restriction and recipient promised by an ability, unit or upgrade tooltip exists in the effective object data or in the script, at every level. Implement a missing effect or remove the promise. In a model showcase the owner may postpone scripted effects; this does not make the promises implemented for a playable release.
+- **Why:** Tooltips promised stacking effects, bonus effects and conditions on terrain that neither the object data nor the script contained.
+- **Verify:** Manual: compare every clause of each tooltip with the effective data and script, and verify the effects on the unit test map. Numeric values are covered by WC3-TOOLTIP-NUMBERS and upgrade recipients by WC3-UPGRADE-TOOLTIP-RECIPIENTS.
+- **Enforcement:** manual

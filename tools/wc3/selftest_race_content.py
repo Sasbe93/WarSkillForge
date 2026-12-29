@@ -145,6 +145,168 @@ endfunction
         ]
     expect('same main-hall appearance', run(halls(imp + 'Hall1.mdx')), 'main_hall_tiers', 'WARN')
     expect('different main-hall appearance', run(halls(imp + 'Hall2.mdx')), 'main_hall_tiers')
+    # Race concepts and silhouettes
+    stock_model = 'units' + BS + 'human' + BS + 'Footman' + BS + 'Footman.mdl'
+    decor_obj = ('Asph', 'A090', {'anam': 'Ornament', 'atat': {1: 'units' + BS + 'Ornament.mdx'}})
+
+    def race(count=8, look=None):
+        units = []
+        for i in range(count):
+            m = {'unam': 'Unit %d' % i, 'urac': 'human', 'umdl': stock_model, 'uabi': '', 'uclr': 40}
+            if look:
+                m.update(look(i))
+            units.append(('hfoo', 'h1%02d' % i, m))
+        return run(units, [decor_obj], extra={model: b'MDLX'})
+
+    expect('tinted stock models across a race', race(), 'stock_tint_look', 'WARN')
+    expect('race with imported models', race(look=lambda i: {'umdl': imp + 'Unit%d.mdx' % i}), 'stock_tint_look')
+    expect('race with permanent attachments', race(look=lambda i: {'uabi': 'A090'}), 'stock_tint_look')
+    expect('race with a minority of plain stock models',
+           race(look=lambda i: {'umdl': imp + 'Unit%d.mdx' % i} if i >= 3 else {}), 'stock_tint_look')
+    expect('small custom unit set is not a race', race(count=4), 'stock_tint_look')
+
+    spell = lambda base, aid, text, **kw: (base, aid, dict({'anam': 'Spell ' + aid, 'aub1': {1: text}}, **kw))
+    kit = [
+        spell('AHfs', 'A100', 'Burns an enemy.'),
+        spell('AHbz', 'A101', 'Freezes targets.'),
+        spell('AHhb', 'A102', 'Heals an ally.'),
+        spell('AOwk', 'A103', 'Turns invisible.'),
+        spell('ANcl', 'A110', 'Deals damage and slows an enemy.'),
+        spell('ANcl', 'A111', 'Stuns an enemy.'),
+        spell('ANcl', 'A120', 'Deals damage and slows nearby enemies.'),
+        spell('ANcl', 'A121', 'Stuns nearby targets for a moment.'),
+        spell('ANcl', 'A130', 'Summons a guardian.'),
+        spell('ANcl', 'A131', 'Heals friendly units.'),
+        spell('AHfs', 'A140', 'Burns a target.'),
+        spell('AHfs', 'A141', 'Burns another target.'),
+    ]
+
+    def hero(hid, name, abilities, attr='INT', weapon='missile', **kw):
+        m = {'unam': name, 'uhab': ','.join(abilities), 'upra': attr, 'ua1w': weapon, 'uaen': 1, 'ureq': ''}
+        m.update(kw)
+        return ('Hamg', hid, m)
+
+    first = hero('H100', 'Ash Mage', ['A100', 'A101'])
+    expect('hero available from tier 1', run([first], kit), 'hero_tier_requirement')
+    expect('hero requires a building',
+           run([hero('H100', 'Ash Mage', ['A100', 'A101'], ureq='hkee')], kit), 'hero_tier_requirement', 'WARN')
+    expect('ordinary unit may require a building',
+           run([('hfoo', 'h100', {'unam': 'Guard', 'ureq': 'hkee'})]), 'hero_tier_requirement')
+
+    expect('heroes share attribute and abilities',
+           run([first, hero('H101', 'Frost Seer', ['A100', 'A101'])], kit), 'hero_role_overlap', 'WARN')
+    expect('shared ability bases also count across attack types',
+           run([first, hero('H101', 'Frost Seer', ['A100', 'A101'], weapon='normal')], kit), 'hero_role_overlap', 'WARN')
+    two_same = kit + [
+        spell('AHfs', 'A150', 'Burns a line.'),
+        spell('AHfs', 'A151', 'Burns a wave.'),
+    ]
+    expect('two copies of one base are still similar on heroes with matching attacks',
+           run([hero('H100', 'Ash Mage', ['A100', 'A140']), hero('H101', 'Frost Seer', ['A150', 'A151'])], two_same),
+           'hero_role_overlap', 'WARN')
+    expect('heroes share attribute, attack and several channel intents',
+           run([hero('H100', 'Ash Mage', ['A110', 'A111']), hero('H101', 'Frost Seer', ['A120', 'A121'])], kit),
+           'hero_role_overlap', 'WARN')
+    expect('heroes share attribute, attack, one base and one channel intent',
+           run([hero('H100', 'Ash Mage', ['A100', 'A111']), hero('H101', 'Frost Seer', ['A140', 'A121'])], kit),
+           'hero_role_overlap', 'WARN')
+    expect('heroes with distinct abilities',
+           run([first, hero('H101', 'Frost Seer', ['A102', 'A103'])], kit), 'hero_role_overlap')
+    expect('heroes with different primary attributes',
+           run([first, hero('H101', 'Frost Seer', ['A100', 'A101'], attr='STR')], kit), 'hero_role_overlap')
+    expect('channel abilities with distinct intents',
+           run([hero('H100', 'Ash Mage', ['A110', 'A111']), hero('H101', 'Frost Seer', ['A130', 'A131'])], kit),
+           'hero_role_overlap')
+    expect('channel intents with different attack types',
+           run([hero('H100', 'Ash Mage', ['A110', 'A111']),
+                hero('H101', 'Frost Seer', ['A120', 'A121'], weapon='normal')], kit), 'hero_role_overlap')
+    expect('one channel ability does not match two abilities',
+           run([hero('H100', 'Ash Mage', ['A110', 'A120']), hero('H101', 'Frost Seer', ['A120', 'A131'])], kit),
+           'hero_role_overlap')
+    expect('alternate forms of one hero',
+           run([hero('H100', 'Ash Mage', ['A100', 'A101'], uupt='H101'),
+                hero('H101', 'Ember Form', ['A100', 'A101'])], kit), 'hero_role_overlap')
+
+    def ultimates(text1, text2, area2=300.0):
+        abilities = [
+            spell('ANcl', 'A200', text1, arlv={1: 6}, aare={1: 300.0}),
+            spell('ANcl', 'A201', text2, arlv={1: 6}, aare={1: area2}),
+        ]
+        return run([hero('H100', 'Ash Mage', ['A200']), hero('H101', 'Frost Seer', ['A201'], attr='STR')], abilities)
+
+    expect('overlapping area ultimates',
+           ultimates('Deals damage in an area and slows enemies.', 'Damages enemies and slows them.'),
+           'ultimate_overlap', 'WARN')
+    expect('distinct ultimates',
+           ultimates('Deals damage in an area and slows enemies.', 'Summons guardians and heals allies.'),
+           'ultimate_overlap')
+    expect('single-target ultimate differs from area ultimate',
+           ultimates('Deals damage in an area and slows enemies.', 'Damages an enemy and slows it.', area2=0.0),
+           'ultimate_overlap')
+    basic = [
+        spell('ANcl', 'A200', 'Deals damage in an area and slows enemies.', arlv={1: 1}, aare={1: 300.0}),
+        spell('ANcl', 'A201', 'Damages enemies and slows them.', arlv={1: 1}, aare={1: 300.0}),
+    ]
+    expect('basic abilities are not compared as ultimates',
+           run([hero('H100', 'Ash Mage', ['A200']), hero('H101', 'Frost Seer', ['A201'], attr='STR')], basic),
+           'ultimate_overlap')
+
+    def effects(abilities):
+        units = []
+        for i in range(8):
+            units.append(('hfoo', 'h1%02d' % i, {
+                'unam': 'Unit %d' % i, 'urac': 'human', 'umdl': imp + 'Unit%d.mdx' % i,
+                'uabi': ','.join(a[1] for a in abilities) if i == 0 else ''}))
+        return run(units, abilities)
+
+    slows = [spell('ANcl', 'A3%02d' % i, 'Slows an enemy.') for i in range(5)]
+    expect('five slowing abilities in a race', effects(slows), 'effect_redundancy', 'WARN')
+    expect('four slowing abilities in a race', effects(slows[:4]), 'effect_redundancy')
+    expect('internal slow does not count',
+           effects(slows[:4] + [spell('ANcl', 'A304', 'Internal: slows an enemy.')]), 'effect_redundancy')
+    expect('repeated stock base in a race',
+           effects([spell('Ahea', 'A300', 'Restores an ally.'), spell('Ahea', 'A301', 'Restores another ally.')]),
+           'effect_redundancy', 'WARN')
+    expect('one shared ability on many units', effects([spell('Ahea', 'A300', 'Restores an ally.')]),
+           'effect_redundancy')
+    expect('distinct channel effects',
+           effects([spell('ANcl', 'A300', 'Summons a guardian.'), spell('ANcl', 'A301', 'Stuns an enemy.')]),
+           'effect_redundancy')
+
+    # Inherited stock values, when the stock data is installed.
+    actual = C.Stock()
+    if actual.root:
+        global STOCK
+        saved = STOCK
+        STOCK = actual
+        try:
+            inherited = [
+                ('Hamg', 'H100', {'unam': 'Ash Mage', 'uhab': 'AHbz,AHab', 'ureq': ''}),
+                ('Hamg', 'H101', {'unam': 'Frost Seer', 'uhab': 'AHbz,AHab', 'ureq': ''}),
+            ]
+            expect('inherited stock attributes show hero overlap', run(inherited), 'hero_role_overlap', 'WARN')
+            inherited_distinct = [
+                ('Hamg', 'H100', {'unam': 'Ash Mage', 'uhab': 'A110,A111', 'ureq': ''}),
+                ('Ulic', 'H101', {'unam': 'Frost Seer', 'uhab': 'A120,A121', 'ureq': ''}),
+            ]
+            expect('inherited attack types show channel overlap', run(inherited_distinct, kit), 'hero_role_overlap', 'WARN')
+            inherited_distinct[1] = ('Hmkg', 'H101', {'unam': 'Frost Seer', 'uhab': 'A120,A121', 'upra': 'INT', 'ureq': ''})
+            expect('inherited different attack types', run(inherited_distinct, kit), 'hero_role_overlap')
+            storm = [
+                ('Hamg', 'H100', {'unam': 'Ash Mage', 'uhab': 'A200', 'ureq': ''}),
+                ('Ulic', 'H101', {'unam': 'Frost Seer', 'uhab': 'A201', 'ureq': ''}),
+            ]
+            stock_ults = [aid for aid, row in sorted(actual.get('units/abilitydata.slk').items())
+                          if str(row.get('reqlevel', '')) == '6' and row.get('code') != 'ANcl'][:2]
+            assert len(stock_ults) == 2
+            ult = [spell(base, aid, 'Deals damage and slows enemies.', aare={1: 300.0})
+                   for base, aid in zip(stock_ults, ('A200', 'A201'))]
+            expect('inherited ultimate levels', run(storm, ult), 'ultimate_overlap', 'WARN')
+            units = [('hfoo', 'h1%02d' % i, {'unam': 'Unit %d' % i, 'urac': 'human', 'uabi': ''}) for i in range(8)]
+            expect('inherited stock models across a race', run(units), 'stock_tint_look', 'WARN')
+        finally:
+            STOCK = saved
+
     print('RESULT selftest_race_content: PASS (%d cases)' % COUNT)
 
 

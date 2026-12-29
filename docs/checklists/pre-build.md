@@ -45,3 +45,11 @@ Tick every line before you build a map. Each line points to the rule docs in `do
 - [ ] Planned: tooltip numbers match the data at every level (WC3-TOOLTIP-NUMBERS).
 - [ ] Planned: spell effects are not permanent decoration (WC3-NO-SPELL-EFFECT-DECORATION).
 - [ ] Planned: each main-hall tier looks different (WC3-MAIN-HALL-TIERS-DISTINCT).
+- [ ] Planned: the custom race has distinct silhouettes through imported models or permanent physical attachments (WC3-RACE-DISTINCT-SILHOUETTES).
+- [ ] Planned: the race theme is expressed in its mechanics, and each custom ability has a thematic twist (WC3-RACE-THEME-MECHANICS).
+- [ ] Planned: every hero is selectable from tier 1, or each later unlock is documented as deliberate (WC3-HEROES-FROM-TIER-1).
+- [ ] Planned: each hero has a distinct combat role (WC3-HERO-ROLES-DISTINCT).
+- [ ] Planned: each hero ultimate has a distinct effect (WC3-HERO-ULTIMATES-DISTINCT).
+- [ ] Planned: the race varies its effect types and avoids redundant abilities and upgrades; deliberate repetitions are documented (WC3-RACE-VARIED-EFFECTS).
+- [ ] Planned: every effect and condition promised by a tooltip exists in the data or script (WC3-TOOLTIP-PROMISES).
+- [ ] Planned: the race regeneration model is defined and consistent (WC3-CUSTOM-RACE-PACKAGE); ability power is compared with stock equivalents at every level (WC3-ABILITY-BALANCE).

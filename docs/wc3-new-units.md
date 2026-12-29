@@ -126,3 +126,5 @@ Custom attacking units must be able to force-attack their own and allied units a
 ## Custom content consistency
 
 Run python3 tools/wc3/check_race_content.py output/<map>.w3x. For custom content, check upgrade recipients, hotkey colour codes, use of imported models and icons, decorative attachments on later units, Channel effects, tooltip numbers at every level, permanent use of spell effects and the appearance of main-hall tiers. The rules are WC3-UPGRADE-TOOLTIP-RECIPIENTS, WC3-HOTKEY-COLOUR-TEXT, WC3-IMPORTS-USED, WC3-ATTACHMENTS-LATER-UNITS, WC3-CHANNEL-SCRIPTED-EFFECT, WC3-TOOLTIP-NUMBERS, WC3-NO-SPELL-EFFECT-DECORATION, WC3-MAIN-HALL-TIERS-DISTINCT in docs/rules/wc3-heroes-abilities-and-units.md.
+
+The same checker warns about plain stock-model races, heroes locked behind requirements, overlapping hero roles, overlapping ultimates and repeated effects. For a whole race, also follow the [race concept review](wc3-custom-races.md#race-concept-review).

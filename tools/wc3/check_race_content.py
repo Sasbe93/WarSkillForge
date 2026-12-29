@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Custom content consistency: upgrade recipients, hotkey colour codes, unused imports, decorative attachments
-for later units, Channel effects, tooltip numbers per level, spell effects used as decorations, and main-hall tiers.
+for later units, Channel effects, tooltip numbers per level, spell effects used as decorations, main-hall tiers,
+stock-model looks, hero tier requirements, hero role overlap, ultimate overlap and repeated effects.
 Usage: check_race_content.py MAP.w3x|pack_dir [...]   Exit 1 on FAIL."""
 import glob
 import json
@@ -1032,12 +1033,263 @@ def check_halls(c):
                           % (a, b, la[0]))
 
 
+def race_units(c):
+    """Custom units that belong to a custom race: custom ids whose race is a playable race."""
+    out = {}
+    for uid, (base, m) in c.obj['w3u'].items():
+        if not uid_custom(c, uid):
+            continue
+        race = str(c.u(uid, 'urac')).lower()
+        out.setdefault(race, []).append(uid)
+    return out
+
+
+def custom_race_groups(c):
+    groups = race_units(c)
+    return {r: u for r, u in groups.items() if len(u) >= 8 and r in ('human', 'orc', 'undead', 'nightelf')}
+
+
+def check_stock_look(c):
+    for race, units in custom_race_groups(c).items():
+        plain_stock = []
+        for uid in sorted(units):
+            _, m = c.obj['w3u'][uid]
+            mdl = model(c.u(uid, 'umdl'))
+            if not mdl or mdl.startswith('war3mapimported'):
+                continue
+            if 'umdl' in m and any(model(c.text(v)).startswith('war3mapimported') for v in m['umdl'].values()):
+                continue
+            dressed = False
+            for a in ids(c.u(uid, 'uabi')):
+                if c.decoration(a):
+                    dressed = True
+            name = c.name('w3u', uid)
+            if re.search(r'\b(dummy|helper)\b', name, re.I):
+                continue
+            if not dressed:
+                plain_stock.append(uid)
+        if len(plain_stock) >= 4 and len(plain_stock) * 2 >= len(units):
+            c.add('WARN', 'stock_tint_look', 'custom race (%s): %d of %d objects use a stock model without an imported model or a permanent attachment in object data (%s); a tint or scale alone does not make a distinct silhouette'
+                  % (race, len(plain_stock), len(units), ', '.join(plain_stock[:12])))
+
+
+def hero_ids(c):
+    return sorted(u for u, (b, m) in c.obj['w3u'].items() if uid_custom(c, u) and u[0].isupper() and ids(c.u(u, 'uhab')))
+
+
+def check_hero_requirements(c):
+    for h in hero_ids(c):
+        req = ids(c.u(h, 'ureq'))
+        if req:
+            c.add('WARN', 'hero_tier_requirement', 'hero %s [%s] requires %s; in a classic race every hero is trainable from tier 1 and the hall tier only limits the number of heroes'
+                  % (c.name('w3u', h), h, ', '.join(req)))
+
+
+def primary(c, h):
+    base, m = c.obj['w3u'].get(h, (h, {}))
+    if 'upra' in m and m['upra']:
+        return str(m['upra'][min(m['upra'])]).upper()
+    return str(c.s.get('units/unitbalance.slk').get(base, {}).get('primary', '')).upper()
+
+
+def hero_abilities(c, h):
+    return [a for a in ids(c.u(h, 'uhab')) if a in c.obj['w3a'] or True]
+
+
+def is_ultimate(c, a):
+    base, m = c.obj['w3a'].get(a, (a, {}))
+    lv = m.get('arlv', {})
+    if lv:
+        return number(lv[min(lv)]) == 6
+    row = c.s.get('units/abilitydata.slk').get(base, {})
+    return str(row.get('reqlevel', '')) == '6'
+
+
+def variant_pair(c, a, b):
+    na, nb = c.name('w3u', a).lower(), c.name('w3u', b).lower()
+    if na and nb and (na in nb or nb in na):
+        return True
+    ups = set(ids(c.u(a, 'uupt'))) | set(ids(c.u(b, 'uupt')))
+    return a in ups or b in ups
+
+
+def hero_attack_type(c, h):
+    """Melee or ranged, from the enabled weapon; empty when unknown."""
+    base, m = c.obj['w3u'].get(h, (h, {}))
+    row = c.s.get('units/unitweapons.slk').get(base, {})
+    enabled = str(c.u(h, 'uaen') or row.get('weapson', '1')).strip()
+    field, col = ('ua2w', 'weaptp2') if enabled == '2' else ('ua1w', 'weaptp1')
+    w = str(c.u(h, field) or row.get(col, '')).strip().lower()
+    if w == 'normal':
+        return 'melee'
+    if w in ('missile', 'msplash', 'mbounce', 'mline', 'artillery', 'aline', 'artilleryline', 'instant'):
+        return 'ranged'
+    return ''
+
+
+def hero_intent(c, a):
+    text = plain(ability_text(c, a))
+    out = effect_classes(text)
+    t = text.lower()
+    if re.search(r'\b(regenerat\w*|restor\w*)\b', t) and re.search(r'\b(mana|life|hit points|health)\b', t):
+        out.add('restore')
+    if re.search(r'\b(aura)\b', t):
+        out.add('aura')
+    if re.search(r'\b(invisible|invisibility|unseen|undetected)\b', t):
+        out.add('stealth')
+    if re.search(r'\b(root|roots|rooted|entangle\w*|immobiliz\w*|binds?|bound)\b', t):
+        out.add('root')
+    return out
+
+
+def same_intent(e1, e2):
+    common = e1 & e2
+    # Plain damage alone is too common to indicate the same hero role.
+    if not common or common == {'damage'}:
+        return False
+    return len(common) * 2 >= len(e1 | e2)
+
+
+def similar_hero_abilities(c, a, b):
+    """Maximum one-to-one matching of abilities with the same base or similar Channel intent."""
+    aa = list(dict.fromkeys(hero_abilities(c, a)))
+    bb = list(dict.fromkeys(hero_abilities(c, b)))
+
+    def similar(x, y):
+        cx, cy = c.acode(x), c.acode(y)
+        bx = c.obj['w3a'].get(x, (x, {}))[0]
+        by = c.obj['w3a'].get(y, (y, {}))[0]
+        if cx == 'ANcl' or cy == 'ANcl':
+            return cx == cy and same_intent(hero_intent(c, x), hero_intent(c, y))
+        return bx == by or cx == cy
+
+    edges = {i: [j for j, y in enumerate(bb) if similar(x, y)] for i, x in enumerate(aa)}
+    match = {}
+
+    def assign(i, seen):
+        for j in edges[i]:
+            if j in seen:
+                continue
+            seen.add(j)
+            if j not in match or assign(match[j], seen):
+                match[j] = i
+                return True
+        return False
+
+    for i in range(len(aa)):
+        assign(i, set())
+    return [(aa[i], bb[j]) for i, j in sorted((i, j) for j, i in match.items())]
+
+
+def check_hero_roles(c):
+    heroes = hero_ids(c)
+    for i, a in enumerate(heroes):
+        for b in heroes[i + 1:]:
+            pa, pb = primary(c, a), primary(c, b)
+            if not pa or pa != pb or variant_pair(c, a, b):
+                continue
+            ca = {c.acode(x) for x in hero_abilities(c, a)}
+            cb = {c.acode(x) for x in hero_abilities(c, b)}
+            shared = (ca & cb) - {'ANcl'}
+            if len(shared) >= 2:
+                c.add('WARN', 'hero_role_overlap', 'heroes %s [%s] and %s [%s] share primary attribute %s and %d ability bases (%s); give each hero a distinct role'
+                      % (c.name('w3u', a), a, c.name('w3u', b), b, pa, len(shared), ', '.join(sorted(shared))))
+                continue
+            ta, tb = hero_attack_type(c, a), hero_attack_type(c, b)
+            if ta and ta == tb:
+                pairs = similar_hero_abilities(c, a, b)
+                if len(pairs) >= 2:
+                    c.add('WARN', 'hero_role_overlap', 'heroes %s [%s] and %s [%s] share primary attribute %s, %s attacks and %d similar abilities (%s); give each hero a distinct role'
+                          % (c.name('w3u', a), a, c.name('w3u', b), b, pa, ta, len(pairs),
+                             ', '.join(x + '/' + y for x, y in pairs)))
+
+
+def ability_text(c, a):
+    return ' '.join([c.name('w3a', a)] + [c.atext(a, 'aub1', l, 'ubertip') for l in (1,)])
+
+
+def effect_classes(text):
+    t = text.lower()
+    out = set()
+    if re.search(r'\bdamag', t):
+        out.add('damage')
+    if SLOW_WORDS.search(t):
+        out.add('slow')
+    if re.search(r'\b(summon|summons|raise|raises|animate|revive|revives)\b', t):
+        out.add('summon')
+    if re.search(r'\b(stun|stuns|stunned)\b', t):
+        out.add('stun')
+    if re.search(r'\b(heal|heals|mend|mends)\b', t):
+        out.add('heal')
+    if re.search(r'\b(silence|silences)\b', t):
+        out.add('silence')
+    return out
+
+
+def check_ultimates(c):
+    ults = []
+    for h in hero_ids(c):
+        for a in hero_abilities(c, h):
+            if is_ultimate(c, a):
+                ults.append((h, a))
+    for i, (h1, a1) in enumerate(ults):
+        for h2, a2 in ults[i + 1:]:
+            if h1 == h2 or variant_pair(c, h1, h2):
+                continue
+            area1 = number(c.avalue(a1, 'aare', 1, 'area')) or 0
+            area2 = number(c.avalue(a2, 'aare', 1, 'area')) or 0
+            e1, e2 = effect_classes(ability_text(c, a1)), effect_classes(ability_text(c, a2))
+            if area1 > 0 and area2 > 0 and len(e1 & e2) >= 2 and 'damage' in (e1 & e2):
+                c.add('WARN', 'ultimate_overlap', 'ultimates %s [%s] of %s and %s [%s] of %s share the same effects (%s); give each ultimate a distinct effect'
+                      % (c.name('w3a', a1), a1, h1, c.name('w3a', a2), a2, h2, ', '.join(sorted(e1 & e2))))
+
+
+SLOW_WORDS = re.compile(r'\b(slow|slows|slowed|slowing)\b', re.I)
+
+
+def check_effect_redundancy(c):
+    groups = custom_race_groups(c)
+    if not groups:
+        return
+    race_abils = set()
+    for units in groups.values():
+        for u in units:
+            race_abils.update(ids(c.u(u, 'uabi')))
+            race_abils.update(ids(c.u(u, 'uhab')))
+    slow_bases = {'Aspo', 'Aslo', 'Acrs', 'ACsw'}
+    slows = []
+    by_base = {}
+    for a in sorted(race_abils):
+        if a not in c.obj['w3a']:
+            continue
+        code = c.acode(a)
+        text = c.atext(a, 'aub1', 1, 'ubertip')
+        if re.search(r'\b(internal|helper|dummy)\b', (c.name('w3a', a) + ' ' + (text or '')), re.I):
+            continue
+        _, am = c.obj['w3a'][a]
+        if any((number(v) or 0) < 0 for v in am.get('abpy', {}).values()):
+            continue
+        if code in slow_bases or SLOW_WORDS.search(text or ''):
+            slows.append(a)
+        if code != 'ANcl':
+            by_base.setdefault(code, []).append(a)
+    if len(slows) >= 5:
+        c.add('WARN', 'effect_redundancy', '%d race abilities slow targets (%s); vary the control effects so that a slow stays a distinct feature'
+              % (len(slows), ', '.join(slows)))
+    for code, lst in sorted(by_base.items()):
+        if len(lst) >= 2 and code in slow_bases | {'Apo2', 'Aens', 'Ahea', 'Atru'}:
+            c.add('WARN', 'effect_redundancy', 'abilities %s share the stock base %s; give each a distinct mechanic'
+                  % (', '.join(lst), code))
+
+
 def check_files(files, stock=None):
     c = Content(files, stock)
     if not c.s.root:
         c.add('WARN', 'stock_data', 'stock data is not installed; inherited values may not have been checked')
     for fn in (checker_upgrades, check_hotkeys, check_imports, check_attachments, check_channels,
-               check_numbers, check_spell_decor, check_halls):
+               check_numbers, check_spell_decor, check_halls,
+               check_stock_look, check_hero_requirements, check_hero_roles, check_ultimates,
+               check_effect_redundancy):
         fn(c)
     return c.out
 
