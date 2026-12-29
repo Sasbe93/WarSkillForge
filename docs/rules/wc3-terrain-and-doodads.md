@@ -156,9 +156,9 @@ table is `docs/rules/traceability.md`; `python3 tools/check_rule_traceability.py
 
 ### WC3-OWN-VISUAL-IDENTITY: Each chapter has its own visual identity
 
-- **Rule:** Each chapter gets its own texture palette, doodad families, lighting and time of day and landmark style; never reuse another chapter's terrain preset unchanged. Vary tilesets across a campaign by plot (snow, desert, Outland, dungeon, swamp, city).
-- **Why:** A late chapter used the same preset, textures, lighting and border doodads as an earlier one.
-- **Verify:** Checks: `gate:design_brief`. Design brief variety line; manual comparison.
+- **Rule:** Each chapter gets its own texture palette, doodad families, lighting and time of day and landmark style; never reuse another chapter's terrain preset unchanged. Vary tilesets across a campaign by plot (snow, desert, Outland, dungeon, swamp, city). Before building, every chapter's design note declares its tileset, ground mix, doodad palette, light or time of day, weather, and what changed from the previous chapter (`VISUAL_TILESET`, `VISUAL_GROUND`, `VISUAL_DOODADS`, `VISUAL_LIGHT`, `VISUAL_WEATHER`, `VISUAL_CHANGES`; see `docs/wc3-campaign-design.md`, "Visual identity across campaign chapters"). Keep faction continuity through units and story. Only an intentional return to the same place declared as `SAME_PLACE_OK: <returning chapter> :: reason` allows a similar consecutive chapter, and the note still says what changed there.
+- **Why:** A late chapter used the same preset, textures, lighting and border doodads as an earlier one; consecutive chapters read as the same design style even though place and objective changed.
+- **Verify:** Checks: `gate:design_brief`, `check_chapter_identity`. The campaign check blocks missing identity declarations and consecutive chapters whose ground distance is below 0.19, doodad distance below 0.18 or average distance below 0.19. Also compare minimaps and rendered previews side by side.
 - **Enforcement:** partial
 
 ### WC3-BLACK-MASK-AND-FOG: Black mask and fog of war in campaigns

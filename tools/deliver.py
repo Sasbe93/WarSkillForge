@@ -202,6 +202,8 @@ def gate(mp, ranked=False, note=None, no_tests=None, require_tests=None):
         env.pop('VWF_FENCE_NOTE', None)
         if nf:
             env['VWF_FENCE_NOTE'] = os.path.abspath(nf)
+        if note and nf:
+            env.update(WC3_IDENTITY_NOTE=os.path.abspath(nf), WC3_IDENTITY_MAP=os.path.abspath(mp))
         rc, out = run(['bash', 'tools/wc3/run_all_checks.sh', os.path.abspath(mp)], env=env)
         res = summarise(log)
         rep['checks'] = dict(res, **{k: v for k, v in rep['checks'].items() if k not in res})

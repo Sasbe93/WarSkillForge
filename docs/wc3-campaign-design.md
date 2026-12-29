@@ -186,6 +186,39 @@ Auto-check: `tools/wc3/check_mission_feedback_rules.py` (in `wc3mission.finish(d
 10. **Good ideas are welcome** — novel mechanics are wanted; these rules only make them fit the mission.
 11. **Standalone missions offer a difficulty selection.** Every mission built as a standalone custom map (not a map inside a .w3n campaign, where the campaign difficulty applies) shows an in-game dialog at start: Easy, Normal, Hard, Brutal (English in-game). Each level must feel clearly different: wave size/interval, defenders, creep count/strength, timers. Builder: `g,f = Mission.difficulty_select(on_chosen=...)` gives `gDiff` 0-3 and `DS_Scale(e,n,h,b)`; maps inside a campaign pass `finish(..., campaign=True)` and use `GetGameDifficulty()`. List the per-level scaling in the design note. [auto: dialog with the four buttons, difficulty variable used in at least 8 places]
 
+## Visual identity across campaign chapters (fixed rule)
+Before building each chapter of a multi-chapter campaign, including the first, declare its visual identity in
+`Design_Note_<map>.md` under `## Visual identity`:
+
+    VISUAL_TILESET: Lordaeron Summer
+    VISUAL_GROUND: green grass crossed by brown dirt roads
+    VISUAL_DOODADS: oak trees, wooden fences and a village well
+    VISUAL_LIGHT: morning daylight
+    VISUAL_WEATHER: none
+    VISUAL_CHANGES: the open summer valley replaces the previous snowy mountain pass
+
+All six lines are required, and template placeholders fail. Write `none` for weather when the chapter has no weather;
+the first chapter states in `VISUAL_CHANGES` that it establishes the opening look. A shared design note uses a separate
+`## Visual identity: <map stem>` section for every chapter.
+
+Consecutive chapters need a different readable palette, ground mix, vegetation, boundary material, building dressing,
+base layout and landmark composition. Keep faction and story continuity through the faction's own units, banners and
+recurring characters, not by repeating the same scene. Compare minimaps and rendered previews of consecutive chapters
+side by side.
+
+Check: `tools/wc3/check_chapter_identity.py` (WC3-OWN-VISUAL-IDENTITY), run automatically by
+`tools/wc3/run_all_checks.sh`. It compares the distributions of all ground textures and all placed doodads in
+consecutive chapters. A pair fails when the ground distance is below 0.19, the doodad distance is below 0.18, or their
+average is below 0.19. Store the chapters together and name them in play order (`M1`, `Chapter01_...`, `01_...`), or set
+`CAMPAIGN_CHAPTER: <number>` in each note; script links and `.w3n` button order are also recognised. For chapters in
+different folders, set `PREVIOUS_CHAPTER: <path to previous map>` relative to the later map.
+
+An intentional return to the same place is allowed only when the returning chapter's design note says so:
+`SAME_PLACE_OK: <returning chapter> :: <concrete reason of at least four words>`. Its `VISUAL_CHANGES` still describes what
+changed at that place, for example damage, a different time of day or weather. The exception covers only the similarity
+of that one transition; it never waives a missing identity declaration. Passing the check is a static measurement and
+does not replace the visual comparison or an in-game test.
+
 ## Emotional key scene
 - Each story mission may carry one particularly important emotional scene (loss, sacrifice, farewell, betrayal, reunion) with real character stakes. It must be set up earlier in the mission (the player knows the character and what is at stake, e.g. the character was a defeat condition the player protected), staged as a proper cinematic (cuts between fixed shots with clear sightlines, one slow orbit at most, no pans; music change and a silent beat where it hurts; lines short enough to breathe), and it changes the mission afterwards (lost ally, inherited ability, closed route, failed side quest, changed enemy tactics).
 - Staged deaths in a frozen cutscene use the cinematic staging helpers (CinematicStageDie) so death sounds play and volume groups reopen.

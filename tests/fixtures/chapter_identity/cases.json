@@ -1,0 +1,21 @@
+{
+  "_comment": "Synthetic campaign fixtures. Each chapter changes the given number out of 100 ground points and doodads relative to the base palette.",
+  "cases": [
+    {"name": "distinct chapters", "chapters": [{"name": "M01", "ground": 0, "doodads": 0}, {"name": "M02", "ground": 60, "doodads": 50}], "exit": 0, "expect": ""},
+    {"name": "repeated chapter", "chapters": [{"name": "M01", "ground": 0, "doodads": 0}, {"name": "M02", "ground": 0, "doodads": 0}], "exit": 1, "expect": "chapters_too_similar"},
+    {"name": "repeated ground", "chapters": [{"name": "M01", "ground": 0, "doodads": 0}, {"name": "M02", "ground": 18, "doodads": 80}], "exit": 1, "expect": "ground < 0.19"},
+    {"name": "repeated doodads", "chapters": [{"name": "M01", "ground": 0, "doodads": 0}, {"name": "M02", "ground": 80, "doodads": 17}], "exit": 1, "expect": "doodads < 0.18"},
+    {"name": "low average", "chapters": [{"name": "M01", "ground": 0, "doodads": 0}, {"name": "M02", "ground": 19, "doodads": 18}], "exit": 1, "expect": "average < 0.19"},
+    {"name": "exact thresholds", "chapters": [{"name": "M01", "ground": 0, "doodads": 0}, {"name": "M02", "ground": 20, "doodads": 18}], "exit": 0, "expect": ""},
+    {"name": "declared return", "chapters": [{"name": "M01", "ground": 0, "doodads": 0}, {"name": "M02", "ground": 0, "doodads": 0, "extra": "SAME_PLACE_OK: M02 :: the defenders return to protect the same village"}], "exit": 0, "expect": "intentional return declared"},
+    {"name": "return without reason", "chapters": [{"name": "M01", "ground": 0, "doodads": 0}, {"name": "M02", "ground": 0, "doodads": 0, "extra": "SAME_PLACE_OK: M02 ::"}], "exit": 1, "expect": "identity_exception"},
+    {"name": "return for another chapter", "chapters": [{"name": "M01", "ground": 0, "doodads": 0}, {"name": "M02", "ground": 0, "doodads": 0, "extra": "SAME_PLACE_OK: M03 :: the defenders return to protect the same village"}], "exit": 1, "expect": "chapters_too_similar"},
+    {"name": "return does not cover the next transition", "chapters": [{"name": "M01", "ground": 0, "doodads": 0}, {"name": "M02", "ground": 0, "doodads": 0, "extra": "SAME_PLACE_OK: M02 :: the defenders return to protect the same village"}, {"name": "M03", "ground": 0, "doodads": 0}], "exit": 1, "expect": "chapters_too_similar: M02.w3x -> M03.w3x"},
+    {"name": "missing first declaration", "chapters": [{"name": "M01", "ground": 0, "doodads": 0, "note": false}], "exit": 1, "expect": "identity_missing: M01.w3x"},
+    {"name": "missing weather", "chapters": [{"name": "M01", "ground": 0, "doodads": 0, "remove": "VISUAL_WEATHER"}], "exit": 1, "expect": "VISUAL_WEATHER"},
+    {"name": "placeholder changes", "chapters": [{"name": "M01", "ground": 0, "doodads": 0, "placeholder": "VISUAL_CHANGES"}], "exit": 1, "expect": "VISUAL_CHANGES"},
+    {"name": "return without identity", "chapters": [{"name": "M01", "ground": 0, "doodads": 0}, {"name": "M02", "ground": 0, "doodads": 0, "remove": "VISUAL_TILESET", "extra": "SAME_PLACE_OK: M02 :: the defenders return to protect the same village"}], "exit": 1, "expect": "identity_missing: M02.w3x"},
+    {"name": "missing previous chapter", "chapters": [{"name": "M02", "ground": 0, "doodads": 0}], "exit": 1, "expect": "previous_chapter_missing"},
+    {"name": "missing doodad file", "chapters": [{"name": "M01", "ground": 0, "doodads": 0, "no_doodads": true}], "exit": 1, "expect": "identity_unreadable"}
+  ]
+}

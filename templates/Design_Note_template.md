@@ -22,6 +22,13 @@ Chapter list of the campaign this mission belongs to (a stand-alone mission stil
 As a table with a Goal (or Pattern) column; neighbouring chapters use different patterns (objective type, pressure,
 target count), e.g. not "destroy 3 targets before a countdown" twice in a row.
 
+## Visual identity (every campaign chapter)
+Before building, declare this chapter's look with the lines below. Start each line with the field name and a colon:
+VISUAL_TILESET, VISUAL_GROUND, VISUAL_DOODADS, VISUAL_LIGHT (light or time of day), VISUAL_WEATHER (or none), and
+VISUAL_CHANGES (what changed from the previous chapter). For an unnumbered map, add CAMPAIGN_CHAPTER with the chapter
+number. An intentional return to the same place may add `SAME_PLACE_OK: <returning chapter> :: reason`.
+See `docs/wc3-campaign-design.md`, "Visual identity across campaign chapters".
+
 ## Story
 ## Objectives
 - Required: ...

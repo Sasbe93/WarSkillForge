@@ -48,6 +48,7 @@ for c in check_doodads_present check_map_design_wc3 check_bridge_axis check_w3x 
   fi
   run_step "$c" python3 "$T/$c.py" "$M"
 done
+run_step check_chapter_identity python3 "$T/check_chapter_identity.py" --auto "$M"
 out=$(timeout 300 python3 "$T/check_campaign_motifs_lore.py" "$D" 2>&1); rc=$?; keep campaign_motifs_lore "$out" "$rc"; echo "$out" | tail -2 | sed "s/^/-- campaign_motifs_lore: /"
 run_step trigger_test_gen python3 "$T/mission_testmap/gen_trigger_test.py" "$M" --check
 case "$(basename "$M")" in *ChapterTest*|*TriggerTest*) run_step test_map_name python3 "$T/check_test_map_name.py" "$M";; esac
