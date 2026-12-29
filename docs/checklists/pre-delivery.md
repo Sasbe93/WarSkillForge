@@ -41,6 +41,7 @@ Tick every line before you hand a map over. The gate checks some lines itself; t
 - [ ] **BLOCKING:** Internal helper buffs are hidden, every visible buff has a name, tooltip and icon, and there is no Unknown buff entry (WC3-BUFF-DISPLAY).
 - [ ] **BLOCKING:** Every custom food or resource display matches the stock UI, and the shown food maximum is min(food provided, food maximum) for all displayed players (WC3-FOOD-DISPLAY-CAP).
 - [ ] **BLOCKING:** Every morph, upgrade and scripted replacement target has a valid visible model; in-game unit tests assert the result of each actual morph or upgrade (WC3-MORPH-TARGET-MODEL).
+- [ ] **BLOCKING:** Every building morph, upgrade and scripted replacement keeps all production, research and tech unlocks of the previous building; in-game unit tests assert these unlocks after each actual transition and at every stage of a chain (WC3-MORPH-KEEPS-UNLOCKS).
 - [ ] **BLOCKING:** For every custom race, the custom-race inheritance and icon checks ran with the race JSON and passed; a WARN about missing race JSON was resolved before delivery (WC3-CUSTOM-RACE-PACKAGE, WC3-CUSTOM-RACE-ICONS).
 - [ ] **BLOCKING:** Upgrade tooltips name the units that actually have the upgrade (WC3-UPGRADE-TOOLTIP-RECIPIENTS). Review every upgrade level for generic or scripted recipients.
 - [ ] **BLOCKING:** Hotkey colour codes preserve the name (WC3-HOTKEY-COLOUR-TEXT). Read the visible tooltip titles.

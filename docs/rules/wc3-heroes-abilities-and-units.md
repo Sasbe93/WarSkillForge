@@ -78,6 +78,13 @@ table is `docs/rules/traceability.md`; `python3 tools/check_rule_traceability.py
 - **Verify:** Manual review of every morph, upgrade and scripted replacement in the final map, plus the in-game unit test.
 - **Enforcement:** manual
 
+### WC3-MORPH-KEEPS-UNLOCKS: Building morphs and upgrades keep previous unlocks
+
+- **Rule:** **Blocking, manual:** When a building changes into a different building through an upgrade (Upgrades To uupt), a morph ability such as an alternate form, or a scripted replacement such as ReplaceUnitBJ, the new form keeps satisfying every requirement the old form satisfied: unit and hero training, research, construction, abilities and items, through every stage of the chain. Use the unit field Techtree - Dependency Equivalents (udep, data field DependencyOr) and the shared equivalents in Gameplay Constants (TWN1 to TWN9, TALT), as described in [modifying units](../wc3-modifying-units.md#unlocks-after-building-morphs-and-upgrades-wc3-morph-keeps-unlocks). The new form also keeps offering the old building's production (Trains utra) and research (Researches ures), unless a documented design moves them to another available building. Scripts that check the old building type must also recognise the new form. Any deliberate exception is documented with a reason. The in-game unit test performs every actual morph, upgrade or replacement on the player's only building of the old type, waits for completion, and asserts in a later phase that every previous production, research and tech unlock still works; it logs PASS or FAIL. Repeat for every stage of the chain.
+- **Why:** A building that changed into another form stopped unlocking the units, research or buildings that required its previous form.
+- **Verify:** Manual review of the final map's effective requirement and equivalent data for every building morph, upgrade and scripted replacement, plus the in-game unit test. A failure blocks delivery.
+- **Enforcement:** manual
+
 ### WC3-ICONS-CORRECT: Icons exist and use the right variant
 
 - **Rule:** Every icon path exists in all states (BTN, DISBTN, PASBTN, ATC, DISATC); passives use PASBTN; the gold-cornered autocast frame only for autocast abilities; learn icons match the ability icon. Icons fit their ability.

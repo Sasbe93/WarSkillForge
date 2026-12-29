@@ -36,6 +36,7 @@ Tick every line before you build a map. Each line points to the rule docs in `do
 - [ ] Internal helper buffs are planned as hidden; every visible buff has a planned name, tooltip and icon (WC3-BUFF-DISPLAY).
 - [ ] Custom food and resource displays are planned to match the stock UI; the shown food maximum is capped at the food maximum (WC3-FOOD-DISPLAY-CAP).
 - [ ] Every morph, upgrade and scripted replacement target has a planned valid model and an in-game unit test (WC3-MORPH-TARGET-MODEL).
+- [ ] Every building morph, upgrade and scripted replacement is planned to keep the previous building's production, research and tech unlocks, with Dependency Equivalents (udep) and shared equivalents such as TWN1 (WC3-MORPH-KEEPS-UNLOCKS).
 - [ ] Every custom race has its race_*.json planned beside the map for the inheritance and icon checks (WC3-CUSTOM-RACE-PACKAGE, WC3-CUSTOM-RACE-ICONS).
 - [ ] Planned: upgrade tooltips name the units that actually have the upgrade (WC3-UPGRADE-TOOLTIP-RECIPIENTS).
 - [ ] Planned: hotkey colour codes preserve the name (WC3-HOTKEY-COLOUR-TEXT).
