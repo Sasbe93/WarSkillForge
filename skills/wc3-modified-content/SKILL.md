@@ -23,3 +23,7 @@ Guide: `docs/wc3-modifying-units.md`.
 ## Attack sounds
 
 When changing a unit's model, weapon type, targets or enabled attacks, keep or add a fitting launch or swing sound and a separate impact sound for every enabled attack (WC3-ATTACK-SOUNDS). A replacement model must provide attack sound events if the previous model had them. Unchanged stock behaviour passes; modified attacks are checked. Run `python3 tools/wc3/check_attack_sounds.py <map>` before delivery and resolve every warning.
+
+## Attachment dressing
+
+- Attachment dressing (WC3-ATTACHMENT-DRESSING): use `objdata.attachment_ability()` with one ability per attachment, on units, heroes and every stock-model building of a dressed race. Look up the model's points and compare candidates with `tools/wc3/derive_showcase.py --attachments`; see `docs/wc3-attachment-dressing.md`. Run `python3 tools/wc3/check_attachment_dressing.py <map>`.

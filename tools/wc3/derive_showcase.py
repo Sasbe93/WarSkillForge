@@ -10,7 +10,8 @@ Then:
 
 Keeps the source terrain, doodads, preplaced units, object data and imported assets. Replaces the
 gameplay script with a showcase script. Without --model, every literal unit type created by the
-source script is placed in war3mapUnits.doo. The source map is never modified.
+source script is placed in war3mapUnits.doo. The source map is never modified. Add --attachments for a side-by-side comparison of original and dressed objects
+(docs/wc3-attachment-dressing.md).
 """
 import argparse, hashlib, json, math, os, re, struct, sys
 
@@ -136,7 +137,20 @@ def add_border(files, b):
     files['war3map.doo'] = b''.join(out)
 
 
-def derive(source, out, name, description, players, models=None):
+def attachment_plan(files, models=None, source=None):
+    import check_attachment_dressing as AD
+    c = AD.Checker(AD.Data(), AD.Pack(files))
+    races, notes = AD.load_context(source) if source else ([], [])
+    findings = c.run(races, notes)
+    fails = [m for level, m in findings if level == 'FAIL']
+    if fails:
+        raise ValueError('\n'.join(fails))
+    for level, m in findings:
+        print('%s %s' % (level, m))
+    return AD.showcase(c, races, models)
+
+
+def derive(source, out, name, description, players, models=None, attachments=False):
     if os.path.realpath(source) == os.path.realpath(out):
         raise ValueError('output must be a different file; the source map stays unchanged')
     if os.path.splitext(out)[1].lower() not in ('.w3x', '.w3m'):
@@ -181,6 +195,9 @@ def derive(source, out, name, description, players, models=None):
     units = parsed['units']
     j = (files.get('war3map.j') or b'').decode('utf8', 'replace')
     wanted = list(dict.fromkeys(models if models else source_models(j)))
+    plan = attachment_plan(files, list(dict.fromkeys(models)) if models else None, source) if attachments else None
+    if plan:
+        wanted = list(dict.fromkeys(p['id'] for r in plan['rows'] for p in r['placements']))
     custom = {}
     if files.get('war3map.w3u'):
         sys.path.insert(0, os.path.join(HERE, 'race_testmap'))
@@ -227,7 +244,62 @@ def derive(source, out, name, description, players, models=None):
     added = []
     ci = 0
     first = next(iter(C.visible_units(parsed, b)), None)
-    for uid in wanted:
+    if plan:
+        places = [p for r in plan['rows'] for p in r['placements']]
+        minx = min(p['x'] - p['width'] / 2.0 for p in places)
+        maxx = max(p['x'] + p['width'] / 2.0 for p in places)
+        miny = min(p['y'] - p['height'] / 2.0 for p in places)
+        maxy = max(p['y'] + p['height'] / 2.0 for p in places)
+
+        def fits(dx, dy):
+            if minx + dx < b[0] + 64 or maxx + dx > b[2] - 64 or miny + dy < b[1] + 64 or maxy + dy > b[3] - 64:
+                return False
+            for p in places:
+                x, y = p['x'] + dx, p['y'] + dy
+                hw, hh = p['width'] / 2.0, p['height'] / 2.0
+                z0, _ = height(w3e, x, y)
+                nx = max(1, int(math.ceil(p['width'] / 64.0)))
+                ny = max(1, int(math.ceil(p['height'] / 64.0)))
+                for i in range(nx + 1):
+                    for k in range(ny + 1):
+                        sx, sy = x - hw + 2 * hw * i / nx, y - hh + 2 * hh * k / ny
+                        if not walkable(sx, sy) or abs(height(w3e, sx, sy)[0] - z0) > 32:
+                            return False
+                for qx, qy in unit_occupied:
+                    if abs(qx - x) < hw + other_size.get((qx, qy), (512, 512))[0] + 128 and abs(qy - y) < hh + other_size.get((qx, qy), (512, 512))[1] + 128:
+                        return False
+                for qx, qy in occupied:
+                    if abs(qx - x) < hw + 64 and abs(qy - y) < hh + 64:
+                        return False
+            return True
+
+        unit_occupied = [(u['x'], u['y']) for u in units if u['id'] != 'sloc']
+        import check_attachment_dressing as AD
+        existing_check = AD.Checker(AD.Data(), AD.Pack(files))
+        other_size = {}
+        for u in units:
+            ex = existing_check.unit(u['id'])
+            w, h = AD.size(ex)
+            other_size[(u['x'], u['y'])] = (w / 2.0, h / 2.0)
+        offset = None
+        for q in candidates:
+            dx = round((q[0] - (minx + maxx) / 2.0) / 128.0) * 128.0
+            dy = round((q[1] - (miny + maxy) / 2.0) / 128.0) * 128.0
+            if fits(dx, dy):
+                offset = (dx, dy)
+                break
+        if offset is None:
+            raise ValueError('not enough free, flat, dry space in the playable area for the attachment showcase; '
+                             'use a larger source map or select fewer objects')
+        first = None
+        for p in places:
+            cid += 1
+            x, y = p['x'] + offset[0], p['y'] + offset[1]
+            z, _ = height(w3e, x, y)
+            added.append(unit_record(p['id'], x, y, z, cid, owner=0))
+            if first is None:
+                first = dict(x=(minx + maxx) / 2.0 + offset[0], y=y)
+    for uid in ([] if plan else wanted):
         if not re.fullmatch(r'[A-Za-z0-9]{4}', uid) or uid in ('sloc',):
             raise ValueError('invalid model unit id %r' % uid)
         if uid not in custom and stock is not None and uid not in stock:
@@ -419,9 +491,12 @@ def main(argv=None):
     ap.add_argument('--description', required=True)
     ap.add_argument('--players', required=True, help='recommended players text for the new map')
     ap.add_argument('--model', action='append', default=[], help='unit id to preplace; repeat for several models')
+    ap.add_argument('--attachments', action='store_true',
+                    help='place each original beside its dressed object, with spacing based on footprints; '
+                         '--model selects the dressed objects (default: the race or all dressed objects)')
     a = ap.parse_args(argv)
     try:
-        errors = derive(a.source, a.out, a.name, a.description, a.players, a.model or None)
+        errors = derive(a.source, a.out, a.name, a.description, a.players, a.model or None, attachments=a.attachments)
     except (ValueError, OSError, KeyError) as e:
         print('FAIL %s' % e)
         return 1

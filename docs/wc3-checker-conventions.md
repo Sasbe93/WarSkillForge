@@ -22,6 +22,7 @@ How the WC3 checks in `tools/wc3/` find their inputs. Run every check from the r
 ## Design-note fields read by checks
 - MAP_KIND: showcase, test or derived (optional, check_editor_files): identifies a hand-written inspection map whose file name or metadata does not reveal its kind.
 - `SHOWCASE <id> :: <role> :: <abilities> :: <concrete map situation, >= 6 words>` for every new unit/hero id (check_showcase).
+- `ATTACHMENT_DRESSING <id,id,...> :: <theme matching the icons>`: every listed object must carry attachment dressing (check_attachment_dressing).
 - `## Mechanics Reasoning` section with one entry per special mechanic (check_mechanic_reasoning).
 - Model & voice table: `| id | name | model | voice/sound set | reason |` (check_model_voice; also reads `*Techtree*.md`, `custom_race*.md`).
 - `Tone:` line per speaking character (check_characters).

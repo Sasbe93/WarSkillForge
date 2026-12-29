@@ -20,3 +20,7 @@ Guide: `docs/wc3-new-units.md`. Rules: `docs/rules/wc3-heroes-abilities-and-unit
 6. Test map via `tools/wc3/race_testmap/gen_testmap.py` (`docs/race-test-harness.md`), then the mission checks.
 
 Abilities that a unit gains must be introduced; a unit never suddenly has abilities the player has not been told about (`check_ability_novelty.py`).
+
+## Attachment dressing
+
+- Attachment dressing (WC3-ATTACHMENT-DRESSING): use `objdata.attachment_ability()` with one ability per attachment, on units, heroes and every stock-model building of a dressed race. Look up the model's points and compare candidates with `tools/wc3/derive_showcase.py --attachments`; see `docs/wc3-attachment-dressing.md`. Run `python3 tools/wc3/check_attachment_dressing.py <map>`.

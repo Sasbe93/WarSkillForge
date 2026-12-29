@@ -87,6 +87,7 @@ Only a deliberate individual exception may use a stock icon. Write `RACE_ICON_OK
 - Consider (optional, decide with reasons) group-wide traits for a subset of the race (ground/air/humanoid/beast/druid/female/male), like Night Elf female Shadowmeld.
 - Decide the race's regeneration model deliberately: normal (Human/Orc), night only, day only, on blight, in water, or another condition; balance it and test positive and negative.
 
+- To build distinguishing attachments, follow `docs/wc3-attachment-dressing.md`. If a custom race uses attachment dressing, dress every stock-model building as well, matching its custom icon, and include every building in the showcase.
 - Variants: alternate forms, mounted/unmounted versions and hall upgrades MAY (often should) reuse the base model so the resemblance stays; they must still look visibly different (attachments, effects, scale, animation), a tint alone is not enough. check_unique_visuals must allow a declared variant to share the model of its base object.
 
 - Buffs/debuffs: every temporary effect on a unit must show as a real buff in its status bar (correct positive/negative) and be removable by dispel abilities as appropriate. No hidden scripted effects without a buff. Test map: buff visible + dispel removes the effect.

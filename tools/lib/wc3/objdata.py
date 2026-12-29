@@ -253,6 +253,65 @@ def hero_glow_ability(new_id='A0HG',model=HERO_GLOW_MODEL,attach='origin'):
     return ('Aasl',new_id,dict(anam='Hero Glow',ansf='(hero glow)',atat=model,ata0=attach,ata1='',ata2='',atac=1,
                                Slo1={1:0.0},aare={1:1.0},abuf={1:''},atar={1:'none'},alev=1,aher=0,
                                abpx=0,abpy=-11,arac='other'))
+ATTACHMENT_SUFFIX='(attachment)'
+def attachment_ability(model,point='origin',new_id='A0AT',name='Attachment',host_model=None,host_data=None):
+    """One permanent visual attachment for a unit, hero or building: a hidden dummy aura based on 'Aasl'.
+    Returns a w3a object (orig,new,mods) for write('ability',levels=True). Append new_id to the owner's NORMAL abilities
+    (uabi), keeping its existing abilities (attach_abilities() does this). Use one ability with a unique new_id per
+    attachment. host_model (stock model or unit id) or host_data (imported MDX/MDL bytes) verifies that the point exists.
+    Guide: docs/wc3-attachment-dressing.md"""
+    if not isinstance(new_id,str) or not _re.fullmatch(r'[A-Za-z0-9]{4}',new_id):
+        raise ValueError('attachment ability id must be four ASCII letters or digits: %r'% (new_id,))
+    if not isinstance(model,str) or not model.strip() or ',' in model or any(c in model for c in '\r\n"') \
+            or not _re.search(r'\.(mdl|mdx)$',model.strip(),_re.I):
+        raise ValueError('attachment model must be one .mdl or .mdx path: %r'% (model,))
+    model=model.strip().replace('/','\\')
+    if not isinstance(point,str) or not point.strip():
+        raise ValueError('attachment point must not be empty')
+    parts=[p.strip().lower() for p in point.split(',')]
+    if any(not _re.fullmatch(r'[a-z0-9_]+',p) for p in parts) or 'ref' in parts:
+        raise ValueError("attachment point must look like 'chest' or 'hand,left' (without 'Ref'): %r"% (point,))
+    point=','.join(parts)
+    if len(point)>32:
+        raise ValueError('attachment point is longer than 32 characters: %r'%point)
+    if host_model is not None or host_data is not None:
+        sys.path.insert(0,_os.path.join(_os.path.dirname(_os.path.abspath(__file__)),'..','..','wc3'))
+        import check_attachment_dressing as C
+        if host_data is not None:
+            available=C.model_points(host_data)
+        else:
+            with open(C.LOOKUP,encoding='utf8') as f: index=_json.load(f)
+            host=index.get('units',{}).get(host_model,[host_model])[0]
+            available=index.get('models',{}).get(C.key(host))
+        if available is None:
+            print('WARN objdata: attachment points of %s are unknown; verify %s in the showcase'%(host_model,point))
+        elif not C.matches(point,available):
+            raise ValueError("model %s has no attachment point '%s' (available: %s)"%
+                             (host_model or '(imported)',point,', '.join(dict.fromkeys(C.canonical(x) for x in available))))
+    return ('Aasl',new_id,dict(anam=name,ansf=ATTACHMENT_SUFFIX,atat=model,ata0=point,ata1='',ata2='',ata3='',ata4='',ata5='',
+                               atac=1,Slo1={1:0.0},Slo2={1:0.0},aare={1:1.0},abuf={1:''},atar={1:'none'},
+                               amcs={1:0},acdn={1:0.0},alev=1,aher=0,areq='',
+                               abpx=0,abpy=-11,arac='other'))
+def attach_abilities(unit_mods,abilities,base_id=None):
+    """Return a copy of a unit/hero/building's w3u fields with the attachment abilities appended to uabi.
+    When unit_mods has no uabi, start from base_id's stock abilities so existing abilities are preserved."""
+    out=dict(unit_mods)
+    if 'uabi' in out:
+        cur=_one(out['uabi'])
+    elif base_id is not None:
+        rows=slk.table('unitabilities.slk','unitAbilID')
+        if base_id not in rows and base_id not in slk.table('unitdata.slk','unitID'):
+            raise ValueError('unknown base unit %s'%base_id)
+        cur=rows.get(base_id,{}).get('abilList','')
+    else:
+        raise ValueError('give unit fields with uabi, or base_id to preserve the stock abilities')
+    cur=[] if cur in (None,'','_','-') else [x.strip() for x in str(cur).split(',') if x.strip()]
+    for a in abilities:
+        aid=a[1] if isinstance(a,(tuple,list)) else a
+        if aid not in cur: cur.append(aid)
+    out['uabi']=','.join(cur)
+    return out
+
 def hero_glow_jass(hero_ids,model=HERO_GLOW_MODEL,attach='origin'):
     """JASS that attaches the glow to every unit of hero_ids already on the map and to every one that enters later
     (trained, summoned, created by script). Effects on a hero persist through death and revive. Call HG_Init() in main."""

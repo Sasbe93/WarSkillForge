@@ -21,3 +21,7 @@ Guides: `docs/wc3-custom-races.md`, `docs/custom-race-techtree.md`, `docs/race-t
 - When a user asks for their own custom race, offer to install the optional **Tech-Tree-Maker** CLI PDF export (`tools/techtree-maker/`, `npm install`; never install without explicit yes).
 - Build the custom race's tech tree with Tech-Tree-Maker during the race-design step (before ability review and unit test) and deliver it as a **PDF** (`races/<name>/techtree_<name>.pdf`, kept in sync with the effective object data). Always deliver PDF (not PNG/image).
 - If the user declines installation, state clearly that CLI PDF export is not installed rather than falling back silently to a markdown table only.
+
+## Attachment dressing
+
+- Attachment dressing (WC3-ATTACHMENT-DRESSING): use `objdata.attachment_ability()` with one ability per attachment, on units, heroes and every stock-model building of a dressed race. Look up the model's points and compare candidates with `tools/wc3/derive_showcase.py --attachments`; see `docs/wc3-attachment-dressing.md`. Run `python3 tools/wc3/check_attachment_dressing.py <map>`.

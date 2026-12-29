@@ -78,6 +78,8 @@ To build or convert an animated custom unit model, follow `docs/wc3-custom-model
 
 ## Hero glow and unit voice (future maps)
 
+For general decorative attachments on units, heroes and buildings, use `objdata.attachment_ability()` as described in `docs/wc3-attachment-dressing.md` (WC3-ATTACHMENT-DRESSING).
+
 Custom heroes whose model has no built-in hero glow (stock non-hero or creep models, for example a Tuskarr hero) need a real hero-glow attachment at `origin`. Stock hero models already contain a vertical team-coloured aura (ReplaceableId 2, `ReplaceableTextures\TeamGlow\TeamGlow00.blp`). There is no stock standalone HeroGlow.mdx. `Abilities\Spells\Other\GeneralAuraTarget\GeneralAuraTarget.mdl` is a flat team-coloured disc (aura indicator) and must not be used; nor may a Team-Glow flat disc (z-extent under 40). Import the vertical aura from `tools/wc3/assets/HeroGlow.mdx` (`tools/wc3/hero_glow.py`, CC0) as `war3mapImported\HeroGlow.mdx` and attach it with `objdata.hero_glow_ability()` (a dummy aura based on `Aasl`; item-bonus abilities such as `AId1` do not show Art - Target) or `objdata.hero_glow_jass()`. `wc3mission.finish` adds this by default (`hero_voice_fix.glow`).
 
 A character that speaks in a cutscene must also have a speaking unit sound set (`usnd`). Pick the best-fitting stock set for role, culture and gender (`voice_gender.suggest` / `hero_voice_fix.set_soundset`). A female cutscene voice (`voices={...}` type `female` / `female_*`, or the speaker profile) needs a female unit sound set (Sorceress, Jaina, HeroMoonPriestess, Huntress, Dryad, Banshee, DarkRanger / Sylvanus, NagaSiren, SeaWitch, ...).

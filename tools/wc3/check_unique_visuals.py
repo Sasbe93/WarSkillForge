@@ -4,7 +4,9 @@ Models: each object needs its own model, EXCEPT a variant (alternate form / upgr
   {"q9xx": {"base": "q9yy", "group": "...", "diff": "...", "scale": 2.6, "attach": [["overhead", "path.mdl"], ...]}, "_script": "race.j"}
 A variant may share its BASE's model only when a distinguishing element is recorded AND present in the data:
   - scale: the w3u 'usca' of the variant equals the recorded value and differs from the base's by >= 10%, and/or
-  - attach: every recorded attachment model exists in the game data and appears in the race script (_script) next to the variant id.
+  - attach: every recorded attachment model exists in the game data and appears in the race script (_script) next to the variant id,
+            or is attached by an ability in the variant's normal abilities (uabi/war3map.w3a; imported models must be in the pack).
+            Guide: docs/wc3-attachment-dressing.md.
 Tint alone is not accepted. Members of one variant group must also differ from each other (scale or attachment set).
 Helpers with Aloc (not clickable) are exempt from the icon rule. Every model and icon path must exist in the stock game data.
 Usage: check_unique_visuals.py <pack dir>   -> exit 1 on any FAIL"""
@@ -34,6 +36,34 @@ def script_block(uid):
     # the H_Dress branch of this unit type: from "t == 'uid'" to the next elseif/endif
     d=re.search(r"function H_Dress takes.*?\nendfunction",SCR,re.S); body=d.group(0) if d else SCR
     m=re.search(r"if t == '%s' then(.*?)(?:\n\s*elseif|\n\s*endif)"%uid,body,re.S); return m.group(1) if m else ''
+# Editor attachments: normal abilities (uabi) that the variant actually carries in war3map.w3a.
+sys.path.insert(0,os.path.join(os.path.dirname(os.path.abspath(__file__))))
+import check_attachment_dressing as AD
+_wp=os.path.join(pack,'war3map.w3a')
+_W=objread.read(_wp,True) if os.path.exists(_wp) else {}
+key=lambda p:mdx(p)
+token_key=lambda p:tuple(sorted(AD.words(p)))
+def ability_attachments(uid):
+    if not _W: return set()
+    out=set()
+    # uabi replaces the inherited stock list.
+    md=U[uid][1]
+    own=f(md,'uabi')
+    if own is None: own=skin.get(U[uid][0],{}).get('abilList') or ''
+    for aid in [x.strip() for x in str(own).split(',') if x.strip()]:
+        if aid not in _W: continue
+        base,am=_W[aid]
+        if base not in ('Aasl','Asph') and not (base in ['Asp%d'%n for n in range(1,7)]): continue
+        art=f(am,'atat') or ''; point=f(am,'ata0') or ''
+        if art and point and int(f(am,'atac') or 0)==1: out.add((key(art),token_key(point)))
+    return out
+def is_imported(path):
+    k=path.replace('/','\\')
+    stem=re.sub(r'\.(mdl|mdx)$','',k,flags=re.I)
+    for ext in ('.mdx','.mdl'):
+        if os.path.isfile(os.path.join(pack,*(stem+ext).split('\\'))):
+            return True
+    return False
 okvar={}; sig={}
 for v,e in VAR.items():
     if v.startswith('_'): continue
@@ -47,7 +77,11 @@ for v,e in VAR.items():
         else: why.append('scale %.2f too close to base %.2f'%(S[v],S[b]))
     att=[tuple(a) for a in e.get('attach',[])]
     if att:
-        blk=script_block(v); bad=[a for a in att if mdx(a[1]) not in LF or a[1].replace('\\','\\\\') not in blk or '"%s"'%a[0] not in blk]
+        blk=script_block(v)
+        actual=ability_attachments(v)
+        bad=[a for a in att if (mdx(a[1]) not in LF and not is_imported(a[1])) or
+             ((key(a[1]),token_key(a[0])) not in actual and
+              (mdx(a[1]) not in LF or a[1].replace('\\','\\\\') not in blk or '"%s"'%a[0] not in blk))]
         if bad: fails.append('%s: recorded attachment(s) not present in %s / game data: %s'%(v,VAR.get('_script'),bad))
         else: dist=True
     if not dist: fails.append('%s shares the model of %s without a present distinguishing element (scale/attachment; tint alone is not enough) %s'%(v,b,'; '.join(why)))

@@ -23,3 +23,7 @@ Derived files committed under `data/wc3/tech/` (rebuild with the `build_*.py` sc
 ## Attack sounds
 
 `data/wc3/attack_sounds.json` is a derived lookup for `tools/wc3/check_attack_sounds.py`: unit attack fields, valid Weapon Sound names and model sound-event codes. It contains no game models or audio. When `WC3_STOCK_DATA` is installed, the check reads unit values and Weapon Sound names from there. Rebuild the table with `tools/wc3/build_attack_sounds.py` (see `--help`).
+
+## Attachment points
+
+`data/wc3/attachment_points.json` is a derived lookup for `tools/wc3/check_attachment_dressing.py`: attachment point names of classic stock models, and the unit and ability fields needed to find permanent attachments. It contains no game models. When `WC3_STOCK_DATA` is installed, the check reads unit and ability values from there. Rebuild the table with `tools/wc3/build_attachment_points.py` (see `--help`).

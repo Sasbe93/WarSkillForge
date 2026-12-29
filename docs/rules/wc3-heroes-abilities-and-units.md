@@ -274,3 +274,12 @@ table is `docs/rules/traceability.md`; `python3 tools/check_rule_traceability.py
 - **Unverified cases:** Anything that cannot be decided statically is a `WARN` and also blocks delivery. After verifying the sound in game, record `ATTACK_SOUND_OK: <unit id> :: <reason>` (or `<unit id>:1` / `<unit id>:2` for one attack) in `Design_Note_<map>.md`. This waives warnings only; `FAIL` findings must be fixed.
 - **Verify:** Checks: `check_attack_sounds`. Self-test: `python3 tools/wc3/selftest_attack_sounds.py`. Stock calibration: `python3 tools/wc3/check_attack_sounds.py --stock`. The check is static; listen to every enabled attack in game and confirm that the sounds fit the weapon.
 - **Enforcement:** automated
+
+### WC3-ATTACHMENT-DRESSING: Attachments use points that the model has
+
+- **Rule:** Decorate custom units, heroes and buildings with one hidden, effect-free dummy-aura ability per attachment (Aasl clone, objdata.attachment_ability), added to the owner's normal abilities (uabi). Every attachment point must exist on the actual model. Use Sphere abilities (Asph, Asp1-Asp6) only on models that have all of their sprite points. When a custom race uses attachment dressing, every building of that race with a stock model carries attachments matching its custom icon. Compare the candidates side by side in a showcase before adopting them. Guide: docs/wc3-attachment-dressing.md.
+- **Problem:** A Sphere ability attached to a model without sprite points did not show its decoration, and nothing documented a general way to decorate units or buildings.
+- **Why:** A missing or misplaced attachment silently removes the visual difference between custom objects and makes a race look inconsistent.
+- **Stock calibration:** Unchanged stock pairings of unit, model and ability pass.
+- **Verify:** Checks: `check_attachment_dressing`. Self-test: `python3 tools/wc3/selftest_attachment_dressing.py`. Unknown model points produce a WARN; verify those in the showcase. Whether the decorations match the icons and look right in portraits and after death or revival remains a manual review.
+- **Enforcement:** automated
