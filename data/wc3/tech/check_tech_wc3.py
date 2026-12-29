@@ -126,17 +126,33 @@ def main():
             if table==1: custom[new]=(ext,orig,Fd)
             if orig not in known and orig[0]=='n' and ext=='w3u': add('info',f'{ext}: neutral base {orig} (of {new}) not validated (neutral units are outside the race trees)')
             elif orig not in known and ext in('w3u','w3q') : add('unknown',f'{ext}: base rawcode {orig!r} (of {new}) not in tech tree / known list')
+    def _apply_greq(lr, entries):
+        out=[list(r) for r in (lr or [[]])]
+        for lv,v in entries:
+            idx=max(0,(lv or 1)-1)
+            while len(out)<=idx: out.append([])
+            out[idx]=[x.strip() for x in str(v).split(',') if x.strip()]
+        return out
     for new,(ext,orig,Fd) in custom.items():
         if ext=='w3u':
             base=dict(UN.get(orig,dict(kind='unit',race='?',produced_by=[],how='train',requires=[],note='')))
             base=dict(base,id=new,name=val(Fd,'unam',base.get('name',new)),custom_of=orig,produced_by=[])
             if 'ureq' in Fd: base['requires']=[x for x in str(val(Fd,'ureq')).split(',') if x]
-            UN[new]=base; EQ.setdefault(orig,[]);
+            UN[new]=base
+            eq=EQ.setdefault(orig,[])
+            if new not in eq: eq.append(new)
         if ext=='w3q':
             base=dict(UP.get(orig,dict(race='?',researched_at='',max_level=1,level_requires=[[]],benefits=[],kind='ability')))
-            base=dict(base,id=new,custom_of=orig)
+            base=dict(base,id=new,custom_of=orig,level_requires=[list(r) for r in base.get('level_requires',[[]])])
             if 'glvl' in Fd: base['max_level']=int(val(Fd,'glvl'))
+            if 'greq' in Fd: base['level_requires']=_apply_greq(base['level_requires'],Fd['greq'])
             UP[new]=base
+    for orig,new,Fd,table in objs.get('w3q',[]):
+        if table==0 and orig in UP:
+            base=dict(UP[orig],level_requires=[list(r) for r in UP[orig].get('level_requires',[[]])])
+            if 'glvl' in Fd: base['max_level']=int(val(Fd,'glvl'))
+            if 'greq' in Fd: base['level_requires']=_apply_greq(base['level_requires'],Fd['greq'])
+            UP[orig]=base
     # producers: standard + modified ubui/utra/ures/uupt on any (orig or custom) unit
     builds={u:set() for u in UN}; researches={}
     for u in UN.values():
