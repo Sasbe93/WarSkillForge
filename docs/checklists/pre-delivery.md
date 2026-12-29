@@ -21,6 +21,7 @@ Tick every line before you hand a map over. The gate checks some lines itself; t
 - [ ] `python3 tools/wc3/check_fence_budget.py output/<map>.w3x` passes; every fence belongs to an enclosure with an owner, a purpose and an opening, not to a map boundary or a path (WC3-FENCE-BUDGET).
 - [ ] `python3 tools/wc3/check_preplaced_start.py output/<map>.w3x` passes: the complete start state is pre-placed in `war3mapUnits.doo`, and every script exception is a declared carryover, arrival or spawn (WC3-PREPLACED-START).
 - [ ] `python3 tools/wc3/check_preplaced_units.py output/<map>.w3x --strict` passes: the startup script creates every pre-placed unit, and no script variable is copied from a never-assigned global (WC3-PREPLACED-UNITS).
+- [ ] For a custom race, `python3 tools/wc3/check_custom_race_icons.py output/<map>.w3x --montage output/race_icons.png` passes, and every unit, hero and building icon was reviewed at large, 64 px and 40 px sizes (WC3-CUSTOM-RACE-ICONS).
 - [ ] `Self_Review_<map>.md` answers every question with concrete names, places and times of this map, and admits no shortcut.
 - [ ] My report says honestly what was not tested in game.
 - [ ] Design-coherence checks pass: hero name/archetype, ability target flags vs tooltips, script caps/lifetimes vs tooltips, effect cleanup, item drop usefulness/variety, enemy answers, co-located placements, altar vs hero defeat, named target identity, unexplained gates/dead pauses, and non-obvious interaction signals.

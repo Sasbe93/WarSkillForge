@@ -12,6 +12,7 @@ Guides: `docs/wc3-custom-races.md`, `docs/custom-race-techtree.md`, `docs/race-t
 1. Concept first: identity, playstyle, what it is not.
 2. Tech tree skeleton, tier gating, roster, upgrades; a race is mission-independent (a chapter restricts it with `TECH_LEVEL:`).
 3. Every custom unit: model, voice, ability review (`tools/wc3/ability_review/`).
+   Every custom unit, hero and building needs its own generated BTN/DISBTN icon, similar to its stock base model and fitting the race; review large/64/40 px montages and run `tools/wc3/check_custom_race_icons.py` (WC3-CUSTOM-RACE-ICONS).
 4. Race principles: visually distinct units, no transports unless designed, hero glow and speakers.
 5. Data format and checks (`check_custom_race_design.py`, `check_custom_race_inheritance.py`, `race_fairness.py`).
 6. Automated test map (`tools/wc3/race_testmap/`): the player only watches, every ability gets a challenge first.

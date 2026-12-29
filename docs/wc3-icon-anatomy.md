@@ -12,5 +12,5 @@ icons (`icon_anatomy` failures), not only in file names.
 | On/Off cores | x,y 8..55 | On and Off share the same core art (mean luminance difference <= 12). |
 | Disabled twins | whole icon | DISBTN/DISPASBTN/DISATC: greyscale (channel spread <= 24), darker, no bevel. |
 
-Known limits: the checks measure these pixel signals only. They cannot judge painterly quality, and thresholds are
+`check_custom_race_icons.py` applies the same anatomy to the icons referenced by custom race units, heroes and buildings. Known limits: the checks measure these pixel signals only. They cannot judge painterly quality, and thresholds are
 calibrated on synthetic fixtures, not on stock icons.

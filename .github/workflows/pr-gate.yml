@@ -78,6 +78,7 @@ jobs:
           python3 tools/wc3/selftest_onattack_weapon.py
           python3 tools/wc3/selftest_dummy_casters.py
           python3 tools/wc3/selftest_icon_anatomy.py
+          python3 tools/wc3/selftest_custom_race_icons.py
           python3 tools/wc3/selftest_timer_execfunc.py
           python3 tools/wc3/selftest_campaign_ai_waves.py
           python3 tools/wc3/selftest_hero_revive_timing.py

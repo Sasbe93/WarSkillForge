@@ -31,6 +31,8 @@ How the WC3 checks in `tools/wc3/` find their inputs. Run every check from the r
 - `START_SCRIPT_UNIT <carryover|arrival|spawn> <function> <unit id|*> :: <reason of four or more words>` (optional, `check_preplaced_start`): a unit that script is allowed to create at map start. Everything else that exists at start is pre-placed in `war3mapUnits.doo`.
 - `PREPLACED_LATER <unit id> @x,y :: <reason of four or more words>` (optional, `check_preplaced_units`): one placed unit that deliberately appears only after map start.
 
+- Custom race stock-icon exception: `RACE_ICON_OK <id> :: <reason>` or `"icon_exceptions"` in `race_*.json` (check_custom_race_icons; `docs/wc3-custom-races.md`).
+
 ## Exemption markers
 - `ATTACK_TYPE_OK <unit id> :: reason` (check_attack_type), `GUARD_RESPONSE_OK <var> :: reason` (check_objective_guard), `PHASE_WAIT_OK <function> :: reason` (check_phase_wait), `WATER_SHAPE_OK <x,y|map> :: reason` (check_water_shape).
 A marker never silences a check: it turns the FAIL into a WARN and must carry a reason: `MARKER <id or place> :: reason`,
@@ -65,6 +67,7 @@ in the design note or as a `//` comment in war3map.j.
 | `MISSION_ONLY` | check_ability_novelty.py |
 | `NOVEL` | check_ability_novelty.py |
 | `PASSIVE_OK` | check_hero_kit.py |
+| `RACE_ICON_OK` | check_custom_race_icons.py |
 | `RACE_LEVEL_OK` | check_custom_race_inheritance.py |
 | `SIDEQUEST_TIMING_OK` | check_quest_reveal.py |
 | `SPAWN_CAP_OK` | check_spawn_cap.py |

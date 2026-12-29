@@ -38,6 +38,7 @@ The full tech-tree design method is in [custom-race-techtree.md](custom-race-tec
 ## Checks
 - `check_custom_race_design.py races/<name>/race_<name>_full.json` (rules 1-4, 8-10)
 - `check_custom_race_inheritance.py` (per map, rules 7-9, in run_all_checks.sh)
+- `check_custom_race_icons.py` (per map, in run_all_checks.sh: individual BTN/DISBTN icon for every unit, hero and building)
 - `check_hero_kit.py` (classic hero kit: 3 basic x3 levels req 1/3/5 + 1 ultimate req 6, max 1 passive/aura)
 - `check_autocast.py` (autocast enabled by trigger)
 - `tools/voice_gender.py` (hero gender vs sound set table)
@@ -60,6 +61,21 @@ Race heroes used as mission speakers follow wc3-campaign-design.md "Speakers who
 ## Related skills
 - Single new units, buildings or heroes (for a mission or an existing race, not a whole race): `wc3-new-units.md`.
 - Changing existing stock or custom units, buildings, heroes or abilities: `wc3-modifying-units.md`.
+
+## Icons for every unit, hero and building
+**WC3-CUSTOM-RACE-ICONS:** Generate an individual icon for every custom unit, hero and building, including workers, alternate forms and hall upgrades. Keep the subject and silhouette recognizable as the stock base model, and adapt materials, colours and motifs to the custom race. Import the BTN icon (usually `war3mapImported\BTN<UniqueName>.blp`) and its disabled twin (`ReplaceableTextures\CommandButtonsDisabled\DISBTN<UniqueName>.blp`), following [wc3-icon-anatomy.md](wc3-icon-anatomy.md), and set the object's `uico`.
+
+Put the map's race file next to the map as `race_<name>.json`. The delivery gate runs the blocking audit; to run it alone and create review sheets:
+
+```
+python3 tools/wc3/check_custom_race_icons.py output/<map>.w3x --montage output/race_icons.png
+```
+
+The audit lists every race entry (also separate `heroes` and `buildings` lists, and custom objects that race entries train, build or sell) with its effective `uico` from the map. It fails inherited or explicit stock icons, missing or undecodable imports, shared icons (same path or same image) and wrong BTN/DISBTN anatomy. An imported custom icon with its own unique file name may also live in `ReplaceableTextures\CommandButtons`; a known stock path remains a stock path even if the map contains a file there.
+
+Review `race_icons_large.png` (256 px), `race_icons_64.png` and `race_icons_40.png`: each icon must recall its base model, fit the race and remain distinguishable at 40 px. The montages show imported custom icons only; compare documented stock exceptions separately.
+
+Only a deliberate individual exception may use a stock icon. Write `RACE_ICON_OK <id> :: <specific reason of at least four words>` in `Design_Note_<map>.md` or `custom_race_<name>.md`, or add `"icon_exceptions": {"<id>": "<reason>"}` to the race JSON. The audit reports valid exceptions as warnings. An exception does not permit shared icons. Roster entries from later chapters that are neither defined nor used in this map are skipped and listed as such.
 
 ## Visual distinctness
 - Every unit and building must be distinguishable at a glance: no icon used twice in the race or mission.

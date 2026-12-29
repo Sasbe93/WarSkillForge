@@ -64,6 +64,13 @@ table is `docs/rules/traceability.md`; `python3 tools/check_rule_traceability.py
 - **Verify:** Checks: `check_icons`, `check_learn_icons`. Icon checks.
 - **Enforcement:** automated
 
+### WC3-CUSTOM-RACE-ICONS: Every custom race unit, hero and building has its own icon
+
+- **Rule:** Every custom unit, hero and building of a custom race gets an individually generated icon whose subject and silhouette stay similar to its stock base model, adapted to the race's materials, colours and motifs. It needs a BTN icon and a matching disabled DISBTN twin with the anatomy in docs/wc3-icon-anatomy.md. Review the whole race on large, 64 px and 40 px montages. A stock icon is allowed only for an individual entry with a documented exception and a specific reason.
+- **Why:** A custom race gave custom icons only to one hero, its abilities and its upgrades, while normal units, other heroes and buildings kept the icons of their stock base models; the race looked unfinished and inconsistent (issue #131).
+- **Verify:** Checks: `check_custom_race_icons`. The audit lists the effective uico of every race entry in the map. Visual similarity and race fit are judged on the montages.
+- **Enforcement:** automated
+
 ### WC3-BUTTONS-AND-HOTKEYS: Own command-card slot and hotkey
 
 - **Rule:** Every ability and building has its own slot and unique hotkey (English client); autocast toggles keep their slot; the hotkey is not repeated in the tooltip; research goes in the second row of production buildings.

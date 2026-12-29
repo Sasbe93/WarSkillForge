@@ -1,0 +1,197 @@
+[
+  {
+    "name": "good_all_custom",
+    "expect": "PASS"
+  },
+  {
+    "name": "good_custom_names_in_commandbuttons",
+    "expect": "PASS",
+    "set": {
+      "h001": "{CB}BTNCustomFootman.blp"
+    }
+  },
+  {
+    "name": "good_tga",
+    "expect": "PASS",
+    "format": "tga"
+  },
+  {
+    "name": "good_documented_exception",
+    "expect": "PASS",
+    "set": {
+      "h001": "{CB}BTNFootman.blp"
+    },
+    "note": "RACE_ICON_OK h001 :: This display unit represents a captured foreign soldier"
+  },
+  {
+    "name": "good_json_exception",
+    "expect": "PASS",
+    "set": {
+      "h002": "{CB}BTNBarracks.blp"
+    },
+    "exceptions": {
+      "h002": "This building deliberately imitates the captured foreign barracks"
+    }
+  },
+  {
+    "name": "good_map_without_custom_race",
+    "expect": "PASS",
+    "no_race": true
+  },
+  {
+    "name": "good_unused_later_chapter_entry",
+    "expect": "PASS",
+    "extra": {
+      "units": [
+        {
+          "id": "h099",
+          "name": "Later Unit",
+          "kind": "unit"
+        }
+      ]
+    }
+  },
+  {
+    "name": "bad_unit_inherits_stock",
+    "expect": "stock icon",
+    "remove": [
+      "h001"
+    ]
+  },
+  {
+    "name": "bad_hero_inherits_stock",
+    "expect": "stock icon",
+    "remove": [
+      "H902"
+    ]
+  },
+  {
+    "name": "bad_building_inherits_stock",
+    "expect": "stock icon",
+    "remove": [
+      "h002"
+    ]
+  },
+  {
+    "name": "bad_explicit_stock_unit",
+    "expect": "stock icon",
+    "set": {
+      "h001": "{CB}BTNFootman.blp"
+    }
+  },
+  {
+    "name": "bad_explicit_stock_hero",
+    "expect": "stock icon",
+    "set": {
+      "H902": "{CB}BTNHeroPaladin.blp"
+    }
+  },
+  {
+    "name": "bad_explicit_stock_building",
+    "expect": "stock icon",
+    "set": {
+      "h002": "{CB}BTNBarracks.blp"
+    }
+  },
+  {
+    "name": "bad_normalized_stock_path",
+    "expect": "stock icon",
+    "set": {
+      "h001": "replaceabletextures/commandbuttons/btnfootman.tga"
+    }
+  },
+  {
+    "name": "bad_empty_icon",
+    "expect": "stock icon",
+    "set": {
+      "h001": ""
+    }
+  },
+  {
+    "name": "bad_string_reference_stock",
+    "expect": "stock icon",
+    "set": {
+      "h001": "TRIGSTR_001"
+    }
+  },
+  {
+    "name": "bad_empty_exception_reason",
+    "expect": "at least four words",
+    "set": {
+      "h001": "{CB}BTNFootman.blp"
+    },
+    "note": "RACE_ICON_OK h001 ::"
+  },
+  {
+    "name": "bad_wildcard_exception",
+    "expect": "not an entry",
+    "set": {
+      "h001": "{CB}BTNFootman.blp"
+    },
+    "exceptions": {
+      "*": "Every unit may keep its original icon"
+    }
+  },
+  {
+    "name": "bad_shared_path",
+    "expect": "shared icon",
+    "same": "h001"
+  },
+  {
+    "name": "bad_shared_pixels",
+    "expect": "shared icon",
+    "copy": "h001"
+  },
+  {
+    "name": "bad_missing_import",
+    "expect": "is not imported",
+    "drop": "active"
+  },
+  {
+    "name": "bad_missing_disabled",
+    "expect": "disabled twin missing",
+    "drop": "disabled"
+  },
+  {
+    "name": "bad_undecodable",
+    "expect": "cannot be decoded",
+    "drop": "corrupt"
+  },
+  {
+    "name": "bad_passive_icon",
+    "expect": "must point to a BTN",
+    "set": {
+      "h001": "war3mapImported/PASBTNCustom.blp"
+    }
+  },
+  {
+    "name": "bad_no_bevel",
+    "expect": "lacks the BTN bevel",
+    "art": "flat_border"
+  },
+  {
+    "name": "bad_coloured_disabled",
+    "expect": "is not greyscale",
+    "art": "colour_disabled"
+  },
+  {
+    "name": "bad_linked_omitted_unit",
+    "expect": "h003",
+    "linked": true
+  },
+  {
+    "name": "bad_separate_hero_section",
+    "expect": "H903",
+    "separate_hero": true
+  },
+  {
+    "name": "bad_unchanged_stock_type",
+    "expect": "unchanged or undefined",
+    "unchanged": true
+  },
+  {
+    "name": "bad_skin_override",
+    "expect": "stock icon",
+    "skin": true
+  }
+]
