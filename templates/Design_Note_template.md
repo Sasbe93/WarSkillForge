@@ -10,6 +10,8 @@ CREDITS: <who did what>      (only when the map has credits; multiplayer custom 
 FUNMAP_TYPE: <type>[, <type>]      (optional fun-map layout check hint: mazing_td, versus_td, random_defense, tower_survivor, auto_lane, hero_army, moba, survival_tag, hero_defense, hero_arena, orpg, minigame, board)
 SPAWN_EXIT: <label> :: <x1>,<y1> -> <x2>,<y2>      (optional explicit ground spawn-to-exit check pair in world units)
 START_STATE: <what the player owns and sees at t=0, initial enemy activity, and the obvious win point>
+Pre-place every starting building and unit in war3mapUnits.doo. For each carryover, arrival or spawn unit that script
+creates at start, add a separate exception line; see docs/rules/wc3-editor-and-delivery.md (WC3-PREPLACED-START).
 LEVEL_CAP_OK: <reason>      (only when MaxHeroLevel < 10 is deliberate, e.g. early campaign chapter)
 INVULN_OK :: <unit or id> :: <reason>      (only when a non-critter unit stays invulnerable on purpose)
 BOT_LEVEL: <simple|standard|advanced> :: <what the bots do>      (when computer player slots are scripted as bots)

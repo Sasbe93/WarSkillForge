@@ -1,0 +1,49 @@
+{
+  "description": "Large trigger-test script: forwarding calls with global owners after many functions. The global text contains the blanked-out function bodies.",
+  "filler_functions": 1200,
+  "wrapper": "function TT_CreateUnit takes player p, integer id, real x, real y, real f returns unit\n    set bj_lastCreatedUnit = CreateUnit(p, id, x, y, f)\n    if gTTRun and gTTOwner != null and IsPlayerEnemy(p, gTTOwner) then\n        call GroupAddUnit(gTTSpawn, bj_lastCreatedUnit)\n        set gTTSpawns = gTTSpawns + 1\n        if TimerGetElapsed(gTTClock) - gTTLastSpawn > 3.0 then\n            set gTTBursts = gTTBursts + 1\n        endif\n        set gTTLastSpawn = TimerGetElapsed(gTTClock)\n    endif\n    return bj_lastCreatedUnit\nendfunction\n",
+  "cases": [
+    {
+      "name": "good: large wrapped script with global owner",
+      "declarations": "    player enemy = Player(1)\n    player enemyAlias = enemy\n",
+      "extra": false,
+      "prefixed": false,
+      "expected_failures": 0,
+      "expected_info": {
+        "preplaced": 2
+      }
+    },
+    {
+      "name": "bad: large wrapped script with extra start unit",
+      "declarations": "    player enemy = Player(1)\n    player enemyAlias = enemy\n",
+      "extra": true,
+      "prefixed": true,
+      "expected_failures": 1,
+      "expected_info": {
+        "preplaced": 2
+      }
+    },
+    {
+      "name": "bad: large wrapped script with cyclic owners",
+      "declarations": "    player enemy = enemyAlias\n    player enemyAlias = enemy\n",
+      "extra": false,
+      "prefixed": false,
+      "expected_failures": 2,
+      "expected_info": {}
+    }
+  ],
+  "units": [
+    {
+      "id": "hfoo",
+      "o": 1,
+      "x": 10.0,
+      "y": 20.0
+    },
+    {
+      "id": "hfoo",
+      "o": 1,
+      "x": 100.0,
+      "y": 200.0
+    }
+  ]
+}

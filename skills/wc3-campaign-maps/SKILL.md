@@ -19,6 +19,7 @@ Entry point and mandatory order: `AGENTS.md` ("Mandatory" and "Campaign mission"
 
 ## Rules that decide most reviews
 - Every campaign chapter declares its visual identity and the changes from the previous chapter in its design note before building (`VISUAL_TILESET`, `VISUAL_GROUND`, `VISUAL_DOODADS`, `VISUAL_LIGHT`, `VISUAL_WEATHER`, `VISUAL_CHANGES`). Run `python3 tools/wc3/check_chapter_identity.py <campaign folder>` and compare previews side by side. Only an intentional return to the same place uses `SAME_PLACE_OK: <returning chapter> :: reason` (`docs/wc3-campaign-design.md`).
+- Pre-place the complete start state in `war3mapUnits.doo`. Only carryover, arrival and spawn units declared in the design note may be created by script at start (WC3-PREPLACED-START).
 - Four rule levels: fixed rules > mission design > campaign rules > classic standards (`GEN-RULE-LEVELS`).
 - Things that exist in the world are pre-placed; only arrivals spawn, from a visible origin (`docs/rules/`).
 - Enemy is clearly stronger and owns more than one base or outpost; the first fight comes before the main objective can finish.

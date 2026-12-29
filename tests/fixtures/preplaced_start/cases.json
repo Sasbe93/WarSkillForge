@@ -1,0 +1,1072 @@
+[
+  {
+    "name": "good: rounded positive and negative editor copies",
+    "jass": "function CreateAllUnits takes nothing returns nothing\n    call CreateUnit(Player(PLAYER_NEUTRAL_AGGRESSIVE), 'nogr', 933.5, -1474.7, 144.9)\n    call CreateUnit(Player(PLAYER_NEUTRAL_AGGRESSIVE), 'nogm', 706.7, -1882.5, 156.9)\n    call CreateUnit(Player(0), 'hfoo', -200, 100, 270.0)\nendfunction\nfunction main takes nothing returns nothing\n    call CreateAllUnits()\nendfunction\n",
+    "units": [
+      {
+        "id": "nogr",
+        "o": 12,
+        "x": 933.49072265625,
+        "y": -1474.6546630859375
+      },
+      {
+        "id": "nogm",
+        "o": 12,
+        "x": 706.6546630859375,
+        "y": -1882.50927734375
+      },
+      {
+        "id": "hfoo",
+        "o": 0,
+        "x": -200.49,
+        "y": 100.49
+      }
+    ],
+    "notes": "",
+    "expected_failures": 0,
+    "expected_info": {
+      "preplaced": 3
+    }
+  },
+  {
+    "name": "good: world editor player and neutral functions",
+    "jass": "function CreateUnitsForPlayer0 takes nothing returns nothing\n    call CreateUnit(Player(0), 'hfoo', -200, 100, 270.0)\nendfunction\nfunction CreateNeutralHostile takes nothing returns nothing\n    local unit u = CreateUnit(Player(PLAYER_NEUTRAL_AGGRESSIVE), 'nogr', 933.5, -1474.7, 0)\nendfunction\nfunction CreateAllUnits takes nothing returns nothing\n    call CreateUnitsForPlayer0()\n    call CreateNeutralHostile()\nendfunction\nfunction main takes nothing returns nothing\n    call CreateAllUnits()\nendfunction\n",
+    "units": [
+      {
+        "id": "nogr",
+        "o": 12,
+        "x": 933.49072265625,
+        "y": -1474.6546630859375
+      },
+      {
+        "id": "nogm",
+        "o": 12,
+        "x": 706.6546630859375,
+        "y": -1882.50927734375
+      },
+      {
+        "id": "hfoo",
+        "o": 0,
+        "x": -200.49,
+        "y": 100.49
+      }
+    ],
+    "notes": "",
+    "expected_failures": 0,
+    "expected_info": {}
+  },
+  {
+    "name": "good: units only in war3mapUnits.doo",
+    "jass": "function main takes nothing returns nothing\n\nendfunction\n",
+    "units": [
+      {
+        "id": "nogr",
+        "o": 12,
+        "x": 933.49072265625,
+        "y": -1474.6546630859375
+      },
+      {
+        "id": "nogm",
+        "o": 12,
+        "x": 706.6546630859375,
+        "y": -1882.50927734375
+      },
+      {
+        "id": "hfoo",
+        "o": 0,
+        "x": -200.49,
+        "y": 100.49
+      }
+    ],
+    "notes": "",
+    "expected_failures": 0,
+    "expected_info": {}
+  },
+  {
+    "name": "good: reforged neutral player slots",
+    "jass": "function CreateNeutralHostile takes nothing returns nothing\n    call BlzCreateUnitWithSkin(Player(PLAYER_NEUTRAL_AGGRESSIVE), 'nogr', 933.5, -1474.7, 0, 'nogr')\nendfunction\nfunction main takes nothing returns nothing\n\nendfunction\n",
+    "units": [
+      {
+        "id": "nogr",
+        "o": 24,
+        "x": 933.49072265625,
+        "y": -1474.6546630859375
+      }
+    ],
+    "notes": "",
+    "expected_failures": 0,
+    "expected_info": {}
+  },
+  {
+    "name": "good: exact tolerance boundary",
+    "jass": "function CreateAllUnits takes nothing returns nothing\n    call CreateUnit(Player(0), 'hfoo', 11.0, 20.0, 0)\nendfunction\nfunction main takes nothing returns nothing\n    call CreateAllUnits()\nendfunction\n",
+    "units": [
+      {
+        "id": "hfoo",
+        "o": 0,
+        "x": 10,
+        "y": 20
+      }
+    ],
+    "notes": "",
+    "expected_failures": 0,
+    "expected_info": {}
+  },
+  {
+    "name": "good: overlapping nearby units match one-to-one",
+    "jass": "function CreateAllUnits takes nothing returns nothing\n    call CreateUnit(Player(0), 'hfoo', 0.8, 0.0, 0)\n    call CreateUnit(Player(0), 'hfoo', -0.2, 0.0, 0)\nendfunction\nfunction main takes nothing returns nothing\n    call CreateAllUnits()\nendfunction\n",
+    "units": [
+      {
+        "id": "hfoo",
+        "o": 0,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "id": "hfoo",
+        "o": 0,
+        "x": 1.5,
+        "y": 0
+      }
+    ],
+    "notes": "",
+    "expected_failures": 0,
+    "expected_info": {
+      "preplaced": 2
+    }
+  },
+  {
+    "name": "good: separate identical units at identical positions",
+    "jass": "function CreateAllUnits takes nothing returns nothing\n    call CreateUnit(Player(PLAYER_NEUTRAL_AGGRESSIVE), 'nogr', 933.5, -1474.7, 144.9)\n    call CreateUnit(Player(PLAYER_NEUTRAL_AGGRESSIVE), 'nogr', 933.5, -1474.7, 144.9)\nendfunction\nfunction main takes nothing returns nothing\n    call CreateAllUnits()\nendfunction\n",
+    "units": [
+      {
+        "id": "nogr",
+        "o": 12,
+        "x": 933.49072265625,
+        "y": -1474.6546630859375
+      },
+      {
+        "id": "nogr",
+        "o": 12,
+        "x": 933.49072265625,
+        "y": -1474.6546630859375
+      }
+    ],
+    "notes": "",
+    "expected_failures": 0,
+    "expected_info": {
+      "preplaced": 2
+    }
+  },
+  {
+    "name": "good: declared carryover",
+    "jass": "function SpawnExtra takes nothing returns nothing\n    call CreateUnit(Player(1), 'hfoo', 600.0, 600.0, 270.0)\nendfunction\nfunction main takes nothing returns nothing\n    call SpawnExtra()\nendfunction\n",
+    "units": [
+      {
+        "id": "nogr",
+        "o": 12,
+        "x": 933.49072265625,
+        "y": -1474.6546630859375
+      },
+      {
+        "id": "nogm",
+        "o": 12,
+        "x": 706.6546630859375,
+        "y": -1882.50927734375
+      },
+      {
+        "id": "hfoo",
+        "o": 0,
+        "x": -200.49,
+        "y": 100.49
+      }
+    ],
+    "notes": "START_SCRIPT_UNIT carryover SpawnExtra hfoo :: This unit is restored or enters from the north gate\n",
+    "expected_failures": 0,
+    "expected_info": {
+      "carryover": 1
+    }
+  },
+  {
+    "name": "good: declared arrival",
+    "jass": "function SpawnExtra takes nothing returns nothing\n    call CreateUnit(Player(1), 'hfoo', 600.0, 600.0, 270.0)\nendfunction\nfunction main takes nothing returns nothing\n    call SpawnExtra()\nendfunction\n",
+    "units": [
+      {
+        "id": "nogr",
+        "o": 12,
+        "x": 933.49072265625,
+        "y": -1474.6546630859375
+      },
+      {
+        "id": "nogm",
+        "o": 12,
+        "x": 706.6546630859375,
+        "y": -1882.50927734375
+      },
+      {
+        "id": "hfoo",
+        "o": 0,
+        "x": -200.49,
+        "y": 100.49
+      }
+    ],
+    "notes": "START_SCRIPT_UNIT arrival SpawnExtra hfoo :: This unit is restored or enters from the north gate\n",
+    "expected_failures": 0,
+    "expected_info": {
+      "arrival": 1
+    }
+  },
+  {
+    "name": "good: declared spawn",
+    "jass": "function SpawnExtra takes nothing returns nothing\n    call CreateUnit(Player(1), 'hfoo', 600.0, 600.0, 270.0)\nendfunction\nfunction main takes nothing returns nothing\n    call SpawnExtra()\nendfunction\n",
+    "units": [
+      {
+        "id": "nogr",
+        "o": 12,
+        "x": 933.49072265625,
+        "y": -1474.6546630859375
+      },
+      {
+        "id": "nogm",
+        "o": 12,
+        "x": 706.6546630859375,
+        "y": -1882.50927734375
+      },
+      {
+        "id": "hfoo",
+        "o": 0,
+        "x": -200.49,
+        "y": 100.49
+      }
+    ],
+    "notes": "START_SCRIPT_UNIT spawn SpawnExtra hfoo :: This unit is restored or enters from the north gate\n",
+    "expected_failures": 0,
+    "expected_info": {
+      "spawn": 1
+    }
+  },
+  {
+    "name": "good: declared caller covering a helper",
+    "jass": "function Helper takes nothing returns nothing\n    call CreateUnit(Player(1), 'hfoo', 600.0, 600.0, 270.0)\nendfunction\nfunction Arrive takes nothing returns nothing\n    call Helper()\nendfunction\nfunction main takes nothing returns nothing\n    call Arrive()\nendfunction\n",
+    "units": [
+      {
+        "id": "nogr",
+        "o": 12,
+        "x": 933.49072265625,
+        "y": -1474.6546630859375
+      },
+      {
+        "id": "nogm",
+        "o": 12,
+        "x": 706.6546630859375,
+        "y": -1882.50927734375
+      },
+      {
+        "id": "hfoo",
+        "o": 0,
+        "x": -200.49,
+        "y": 100.49
+      }
+    ],
+    "notes": "- START_SCRIPT_UNIT arrival Arrive * :: Reinforcements walk through the northern gate\n",
+    "expected_failures": 0,
+    "expected_info": {}
+  },
+  {
+    "name": "good: reinforcements after a gameplay event or later timer",
+    "jass": "function Later takes nothing returns nothing\n    call CreateUnit(Player(1), 'hfoo', 600.0, 600.0, 270.0)\nendfunction\nfunction main takes nothing returns nothing\n    local trigger a = CreateTrigger()\n    local trigger b = CreateTrigger()\n    call TriggerRegisterEnterRectSimple(a, gg_rct_Gate)\n    call TriggerAddAction(a, function Later)\n    call TimerStart(tm, 30.0, false, function Later)\n    // call CreateUnit(Player(1), 'hfoo', 0, 0, 0)\n    call DisplayTextToPlayer(Player(0), 0, 0, \"CreateUnit(Player(1), 'hfoo', 0, 0, 0)\")\nendfunction\n",
+    "units": [
+      {
+        "id": "nogr",
+        "o": 12,
+        "x": 933.49072265625,
+        "y": -1474.6546630859375
+      },
+      {
+        "id": "nogm",
+        "o": 12,
+        "x": 706.6546630859375,
+        "y": -1882.50927734375
+      },
+      {
+        "id": "hfoo",
+        "o": 0,
+        "x": -200.49,
+        "y": 100.49
+      }
+    ],
+    "notes": "",
+    "expected_failures": 0,
+    "expected_info": {}
+  },
+  {
+    "name": "bad: initial base created by main",
+    "jass": "function main takes nothing returns nothing\n    call CreateUnit(Player(0), 'htow', 0.0, 0.0, 270.0)\nendfunction\n",
+    "units": [
+      {
+        "id": "nogr",
+        "o": 12,
+        "x": 933.49072265625,
+        "y": -1474.6546630859375
+      },
+      {
+        "id": "nogm",
+        "o": 12,
+        "x": 706.6546630859375,
+        "y": -1882.50927734375
+      },
+      {
+        "id": "hfoo",
+        "o": 0,
+        "x": -200.49,
+        "y": 100.49
+      }
+    ],
+    "notes": "",
+    "expected_failures": 1,
+    "expected_info": {}
+  },
+  {
+    "name": "bad: helper called during initialization",
+    "jass": "function Helper takes nothing returns nothing\n    call CreateUnit(Player(1), 'hfoo', 600.0, 600.0, 270.0)\nendfunction\nfunction InitCustomTriggers takes nothing returns nothing\n    call Helper()\nendfunction\nfunction main takes nothing returns nothing\n\nendfunction\n",
+    "units": [
+      {
+        "id": "nogr",
+        "o": 12,
+        "x": 933.49072265625,
+        "y": -1474.6546630859375
+      },
+      {
+        "id": "nogm",
+        "o": 12,
+        "x": 706.6546630859375,
+        "y": -1882.50927734375
+      },
+      {
+        "id": "hfoo",
+        "o": 0,
+        "x": -200.49,
+        "y": 100.49
+      }
+    ],
+    "notes": "",
+    "expected_failures": 1,
+    "expected_info": {}
+  },
+  {
+    "name": "bad: wrong unit id",
+    "jass": "function CreateAllUnits takes nothing returns nothing\n    call CreateUnit(Player(PLAYER_NEUTRAL_AGGRESSIVE), 'nogm', 933.5, -1474.7, 0)\nendfunction\nfunction main takes nothing returns nothing\n    call CreateAllUnits()\nendfunction\n",
+    "units": [
+      {
+        "id": "nogr",
+        "o": 12,
+        "x": 933.49072265625,
+        "y": -1474.6546630859375
+      },
+      {
+        "id": "nogm",
+        "o": 12,
+        "x": 706.6546630859375,
+        "y": -1882.50927734375
+      },
+      {
+        "id": "hfoo",
+        "o": 0,
+        "x": -200.49,
+        "y": 100.49
+      }
+    ],
+    "notes": "",
+    "expected_failures": 1,
+    "expected_info": {}
+  },
+  {
+    "name": "bad: wrong owner",
+    "jass": "function CreateAllUnits takes nothing returns nothing\n    call CreateUnit(Player(1), 'nogr', 933.5, -1474.7, 0)\nendfunction\nfunction main takes nothing returns nothing\n    call CreateAllUnits()\nendfunction\n",
+    "units": [
+      {
+        "id": "nogr",
+        "o": 12,
+        "x": 933.49072265625,
+        "y": -1474.6546630859375
+      },
+      {
+        "id": "nogm",
+        "o": 12,
+        "x": 706.6546630859375,
+        "y": -1882.50927734375
+      },
+      {
+        "id": "hfoo",
+        "o": 0,
+        "x": -200.49,
+        "y": 100.49
+      }
+    ],
+    "notes": "",
+    "expected_failures": 1,
+    "expected_info": {}
+  },
+  {
+    "name": "bad: x position 1.1 units away",
+    "jass": "function CreateAllUnits takes nothing returns nothing\n    call CreateUnit(Player(0), 'hfoo', 11.1, 20.0, 0)\nendfunction\nfunction main takes nothing returns nothing\n    call CreateAllUnits()\nendfunction\n",
+    "units": [
+      {
+        "id": "hfoo",
+        "o": 0,
+        "x": 10,
+        "y": 20
+      }
+    ],
+    "notes": "",
+    "expected_failures": 1,
+    "expected_info": {}
+  },
+  {
+    "name": "bad: y position 2 units away",
+    "jass": "function CreateAllUnits takes nothing returns nothing\n    call CreateUnit(Player(0), 'hfoo', 10.0, 22.0, 0)\nendfunction\nfunction main takes nothing returns nothing\n    call CreateAllUnits()\nendfunction\n",
+    "units": [
+      {
+        "id": "hfoo",
+        "o": 0,
+        "x": 10,
+        "y": 20
+      }
+    ],
+    "notes": "",
+    "expected_failures": 1,
+    "expected_info": {}
+  },
+  {
+    "name": "bad: diagonal distance exceeds tolerance",
+    "jass": "function CreateAllUnits takes nothing returns nothing\n    call CreateUnit(Player(0), 'hfoo', 10.8, 20.8, 0)\nendfunction\nfunction main takes nothing returns nothing\n    call CreateAllUnits()\nendfunction\n",
+    "units": [
+      {
+        "id": "hfoo",
+        "o": 0,
+        "x": 10,
+        "y": 20
+      }
+    ],
+    "notes": "",
+    "expected_failures": 1,
+    "expected_info": {}
+  },
+  {
+    "name": "bad: duplicate exact editor copy",
+    "jass": "function CreateAllUnits takes nothing returns nothing\n    call CreateUnit(Player(PLAYER_NEUTRAL_AGGRESSIVE), 'nogr', 933.5, -1474.7, 144.9)\n    call CreateUnit(Player(PLAYER_NEUTRAL_AGGRESSIVE), 'nogr', 933.5, -1474.7, 144.9)\nendfunction\nfunction main takes nothing returns nothing\n    call CreateAllUnits()\nendfunction\n",
+    "units": [
+      {
+        "id": "nogr",
+        "o": 12,
+        "x": 933.49072265625,
+        "y": -1474.6546630859375
+      },
+      {
+        "id": "nogm",
+        "o": 12,
+        "x": 706.6546630859375,
+        "y": -1882.50927734375
+      },
+      {
+        "id": "hfoo",
+        "o": 0,
+        "x": -200.49,
+        "y": 100.49
+      }
+    ],
+    "notes": "",
+    "expected_failures": 1,
+    "expected_info": {}
+  },
+  {
+    "name": "bad: duplicate rounded editor copy",
+    "jass": "function CreateAllUnits takes nothing returns nothing\n    call CreateUnit(Player(PLAYER_NEUTRAL_AGGRESSIVE), 'nogr', 933.5, -1474.7, 144.9)\n    call CreateUnit(Player(PLAYER_NEUTRAL_AGGRESSIVE), 'nogr', 933.49, -1474.65, 0)\nendfunction\nfunction main takes nothing returns nothing\n    call CreateAllUnits()\nendfunction\n",
+    "units": [
+      {
+        "id": "nogr",
+        "o": 12,
+        "x": 933.49072265625,
+        "y": -1474.6546630859375
+      },
+      {
+        "id": "nogm",
+        "o": 12,
+        "x": 706.6546630859375,
+        "y": -1882.50927734375
+      },
+      {
+        "id": "hfoo",
+        "o": 0,
+        "x": -200.49,
+        "y": 100.49
+      }
+    ],
+    "notes": "",
+    "expected_failures": 1,
+    "expected_info": {}
+  },
+  {
+    "name": "bad: editor function creates units in a loop",
+    "jass": "function CreateAllUnits takes nothing returns nothing\n    loop\n    exitwhen true\n    call CreateUnit(Player(PLAYER_NEUTRAL_AGGRESSIVE), 'nogr', 933.5, -1474.7, 144.9)\n    endloop\nendfunction\nfunction main takes nothing returns nothing\n    call CreateAllUnits()\nendfunction\n",
+    "units": [
+      {
+        "id": "nogr",
+        "o": 12,
+        "x": 933.49072265625,
+        "y": -1474.6546630859375
+      },
+      {
+        "id": "nogm",
+        "o": 12,
+        "x": 706.6546630859375,
+        "y": -1882.50927734375
+      },
+      {
+        "id": "hfoo",
+        "o": 0,
+        "x": -200.49,
+        "y": 100.49
+      }
+    ],
+    "notes": "",
+    "expected_failures": 1,
+    "expected_info": {}
+  },
+  {
+    "name": "bad: duplicate created outside editor functions",
+    "jass": "function CreateAllUnits takes nothing returns nothing\n    call CreateUnit(Player(PLAYER_NEUTRAL_AGGRESSIVE), 'nogr', 933.5, -1474.7, 144.9)\nendfunction\nfunction main takes nothing returns nothing\n    call CreateAllUnits()\n    call CreateUnit(Player(PLAYER_NEUTRAL_AGGRESSIVE), 'nogr', 933.5, -1474.7, 144.9)\nendfunction\n",
+    "units": [
+      {
+        "id": "nogr",
+        "o": 12,
+        "x": 933.49072265625,
+        "y": -1474.6546630859375
+      },
+      {
+        "id": "nogm",
+        "o": 12,
+        "x": 706.6546630859375,
+        "y": -1882.50927734375
+      },
+      {
+        "id": "hfoo",
+        "o": 0,
+        "x": -200.49,
+        "y": 100.49
+      }
+    ],
+    "notes": "",
+    "expected_failures": 1,
+    "expected_info": {}
+  },
+  {
+    "name": "bad: missing unit layer",
+    "jass": "function CreateAllUnits takes nothing returns nothing\n    call CreateUnit(Player(PLAYER_NEUTRAL_AGGRESSIVE), 'nogr', 933.5, -1474.7, 144.9)\nendfunction\nfunction main takes nothing returns nothing\n    call CreateAllUnits()\nendfunction\n",
+    "units": [],
+    "notes": "",
+    "expected_failures": 1,
+    "expected_info": {}
+  },
+  {
+    "name": "bad: difficulty selection creates starting units",
+    "jass": "function Intro takes nothing returns nothing\n    call CreateUnit(Player(1), 'hfoo', 600.0, 600.0, 270.0)\nendfunction\nfunction ShowDifficulty takes nothing returns nothing\n    local dialog d = DialogCreate()\n    call TriggerRegisterDialogEvent(gg_trg_Choice, d)\n    call TriggerAddAction(gg_trg_Choice, function Intro)\n    call DialogDisplay(Player(0), d, true)\nendfunction\nfunction main takes nothing returns nothing\n    call ShowDifficulty()\nendfunction\n",
+    "units": [
+      {
+        "id": "nogr",
+        "o": 12,
+        "x": 933.49072265625,
+        "y": -1474.6546630859375
+      },
+      {
+        "id": "nogm",
+        "o": 12,
+        "x": 706.6546630859375,
+        "y": -1882.50927734375
+      },
+      {
+        "id": "hfoo",
+        "o": 0,
+        "x": -200.49,
+        "y": 100.49
+      }
+    ],
+    "notes": "",
+    "expected_failures": 1,
+    "expected_info": {}
+  },
+  {
+    "name": "bad: difficulty button creates starting units",
+    "jass": "function Choose takes nothing returns nothing\n    call CreateUnit(Player(1), 'hfoo', 600.0, 600.0, 270.0)\nendfunction\nfunction ShowDifficulty takes nothing returns nothing\n    set udg_Button = DialogAddButton(udg_Dialog, \"Hard\", 0)\n    call TriggerRegisterDialogButtonEvent(udg_Trigger, udg_Button)\n    call TriggerAddAction(udg_Trigger, function Choose)\n    call DialogDisplayBJ(true, udg_Dialog, Player(0))\nendfunction\nfunction main takes nothing returns nothing\n    call ShowDifficulty()\nendfunction\n",
+    "units": [
+      {
+        "id": "nogr",
+        "o": 12,
+        "x": 933.49072265625,
+        "y": -1474.6546630859375
+      },
+      {
+        "id": "nogm",
+        "o": 12,
+        "x": 706.6546630859375,
+        "y": -1882.50927734375
+      },
+      {
+        "id": "hfoo",
+        "o": 0,
+        "x": -200.49,
+        "y": 100.49
+      }
+    ],
+    "notes": "",
+    "expected_failures": 1,
+    "expected_info": {}
+  },
+  {
+    "name": "bad: zero-delay timer creates starting units",
+    "jass": "function Setup takes nothing returns nothing\n    call CreateUnit(Player(1), 'hfoo', 600.0, 600.0, 270.0)\nendfunction\nfunction main takes nothing returns nothing\n    call TimerStart(CreateTimer(), 0.0, false, function Setup)\nendfunction\n",
+    "units": [
+      {
+        "id": "nogr",
+        "o": 12,
+        "x": 933.49072265625,
+        "y": -1474.6546630859375
+      },
+      {
+        "id": "nogm",
+        "o": 12,
+        "x": 706.6546630859375,
+        "y": -1882.50927734375
+      },
+      {
+        "id": "hfoo",
+        "o": 0,
+        "x": -200.49,
+        "y": 100.49
+      }
+    ],
+    "notes": "",
+    "expected_failures": 1,
+    "expected_info": {}
+  },
+  {
+    "name": "bad: zero-delay timer trigger",
+    "jass": "function Setup takes nothing returns nothing\n    call CreateUnit(Player(1), 'hfoo', 600.0, 600.0, 270.0)\nendfunction\nfunction InitTrig_Setup takes nothing returns nothing\n    set gg_trg_Setup = CreateTrigger()\n    call TriggerRegisterTimerEventSingle(gg_trg_Setup, 0.0)\n    call TriggerAddAction(gg_trg_Setup, function Setup)\nendfunction\nfunction main takes nothing returns nothing\n\nendfunction\n",
+    "units": [
+      {
+        "id": "nogr",
+        "o": 12,
+        "x": 933.49072265625,
+        "y": -1474.6546630859375
+      },
+      {
+        "id": "nogm",
+        "o": 12,
+        "x": 706.6546630859375,
+        "y": -1882.50927734375
+      },
+      {
+        "id": "hfoo",
+        "o": 0,
+        "x": -200.49,
+        "y": 100.49
+      }
+    ],
+    "notes": "",
+    "expected_failures": 1,
+    "expected_info": {}
+  },
+  {
+    "name": "bad: executed helper string",
+    "jass": "function Setup takes nothing returns nothing\n    call CreateUnit(Player(1), 'hfoo', 600.0, 600.0, 270.0)\nendfunction\nfunction main takes nothing returns nothing\n    call ExecuteFunc(\"Setup\")\nendfunction\n",
+    "units": [
+      {
+        "id": "nogr",
+        "o": 12,
+        "x": 933.49072265625,
+        "y": -1474.6546630859375
+      },
+      {
+        "id": "nogm",
+        "o": 12,
+        "x": 706.6546630859375,
+        "y": -1882.50927734375
+      },
+      {
+        "id": "hfoo",
+        "o": 0,
+        "x": -200.49,
+        "y": 100.49
+      }
+    ],
+    "notes": "",
+    "expected_failures": 1,
+    "expected_info": {}
+  },
+  {
+    "name": "bad: alternative unit creation natives",
+    "jass": "function main takes nothing returns nothing\n    call CreateUnitAtLoc(Player(0), 'hfoo', gg_loc, 0)\n    call RestoreUnit('hero', 'chapter', udg_Cache, Player(0), 0, 0, 0)\nendfunction\n",
+    "units": [
+      {
+        "id": "nogr",
+        "o": 12,
+        "x": 933.49072265625,
+        "y": -1474.6546630859375
+      },
+      {
+        "id": "nogm",
+        "o": 12,
+        "x": 706.6546630859375,
+        "y": -1882.50927734375
+      },
+      {
+        "id": "hfoo",
+        "o": 0,
+        "x": -200.49,
+        "y": 100.49
+      }
+    ],
+    "notes": "",
+    "expected_failures": 2,
+    "expected_info": {}
+  },
+  {
+    "name": "bad: declaration for a different unit",
+    "jass": "function SpawnExtra takes nothing returns nothing\n    call CreateUnit(Player(1), 'hfoo', 600.0, 600.0, 270.0)\nendfunction\nfunction main takes nothing returns nothing\n    call SpawnExtra()\nendfunction\n",
+    "units": [
+      {
+        "id": "nogr",
+        "o": 12,
+        "x": 933.49072265625,
+        "y": -1474.6546630859375
+      },
+      {
+        "id": "nogm",
+        "o": 12,
+        "x": 706.6546630859375,
+        "y": -1882.50927734375
+      },
+      {
+        "id": "hfoo",
+        "o": 0,
+        "x": -200.49,
+        "y": 100.49
+      }
+    ],
+    "notes": "START_SCRIPT_UNIT carryover SpawnExtra Hpal :: Hero returns from the previous campaign chapter\n",
+    "expected_failures": 1,
+    "expected_info": {}
+  },
+  {
+    "name": "bad: declaration without a real reason",
+    "jass": "function SpawnExtra takes nothing returns nothing\n    call CreateUnit(Player(1), 'hfoo', 600.0, 600.0, 270.0)\nendfunction\nfunction main takes nothing returns nothing\n    call SpawnExtra()\nendfunction\n",
+    "units": [
+      {
+        "id": "nogr",
+        "o": 12,
+        "x": 933.49072265625,
+        "y": -1474.6546630859375
+      },
+      {
+        "id": "nogm",
+        "o": 12,
+        "x": 706.6546630859375,
+        "y": -1882.50927734375
+      },
+      {
+        "id": "hfoo",
+        "o": 0,
+        "x": -200.49,
+        "y": 100.49
+      }
+    ],
+    "notes": "START_SCRIPT_UNIT spawn SpawnExtra hfoo :: TODO\n",
+    "expected_failures": 2,
+    "expected_info": {}
+  },
+  {
+    "name": "bad: unknown exception category",
+    "jass": "function SpawnExtra takes nothing returns nothing\n    call CreateUnit(Player(1), 'hfoo', 600.0, 600.0, 270.0)\nendfunction\nfunction main takes nothing returns nothing\n    call SpawnExtra()\nendfunction\n",
+    "units": [
+      {
+        "id": "nogr",
+        "o": 12,
+        "x": 933.49072265625,
+        "y": -1474.6546630859375
+      },
+      {
+        "id": "nogm",
+        "o": 12,
+        "x": 706.6546630859375,
+        "y": -1882.50927734375
+      },
+      {
+        "id": "hfoo",
+        "o": 0,
+        "x": -200.49,
+        "y": 100.49
+      }
+    ],
+    "notes": "START_SCRIPT_UNIT start SpawnExtra hfoo :: Starting base should appear before gameplay begins\n",
+    "expected_failures": 2,
+    "expected_info": {}
+  },
+  {
+    "name": "bad: declaration on map entry point",
+    "jass": "function main takes nothing returns nothing\n    call CreateUnit(Player(1), 'hfoo', 600.0, 600.0, 270.0)\nendfunction\n",
+    "units": [
+      {
+        "id": "nogr",
+        "o": 12,
+        "x": 933.49072265625,
+        "y": -1474.6546630859375
+      },
+      {
+        "id": "nogm",
+        "o": 12,
+        "x": 706.6546630859375,
+        "y": -1882.50927734375
+      },
+      {
+        "id": "hfoo",
+        "o": 0,
+        "x": -200.49,
+        "y": 100.49
+      }
+    ],
+    "notes": "START_SCRIPT_UNIT spawn main * :: Everything in this function is part of the start\n",
+    "expected_failures": 2,
+    "expected_info": {}
+  },
+  {
+    "name": "bad: commented-out declaration",
+    "jass": "function SpawnExtra takes nothing returns nothing\n    call CreateUnit(Player(1), 'hfoo', 600.0, 600.0, 270.0)\nendfunction\nfunction main takes nothing returns nothing\n    call SpawnExtra()\nendfunction\n",
+    "units": [
+      {
+        "id": "nogr",
+        "o": 12,
+        "x": 933.49072265625,
+        "y": -1474.6546630859375
+      },
+      {
+        "id": "nogm",
+        "o": 12,
+        "x": 706.6546630859375,
+        "y": -1882.50927734375
+      },
+      {
+        "id": "hfoo",
+        "o": 0,
+        "x": -200.49,
+        "y": 100.49
+      }
+    ],
+    "notes": "<!-- START_SCRIPT_UNIT spawn SpawnExtra hfoo :: This unit enters through the northern gate -->\n",
+    "expected_failures": 1,
+    "expected_info": {}
+  },
+  {
+    "name": "bad: shared helper has an undeclared start path",
+    "jass": "function Helper takes nothing returns nothing\n    call CreateUnit(Player(1), 'hfoo', 600.0, 600.0, 270.0)\nendfunction\nfunction Arrive takes nothing returns nothing\n    call Helper()\nendfunction\nfunction main takes nothing returns nothing\n    call Arrive()\n    call Helper()\nendfunction\n",
+    "units": [
+      {
+        "id": "nogr",
+        "o": 12,
+        "x": 933.49072265625,
+        "y": -1474.6546630859375
+      },
+      {
+        "id": "nogm",
+        "o": 12,
+        "x": 706.6546630859375,
+        "y": -1882.50927734375
+      },
+      {
+        "id": "hfoo",
+        "o": 0,
+        "x": -200.49,
+        "y": 100.49
+      }
+    ],
+    "notes": "START_SCRIPT_UNIT arrival Arrive hfoo :: Reinforcements walk through the northern gate\n",
+    "expected_failures": 1,
+    "expected_info": {}
+  },
+  {
+    "name": "bad: missing main",
+    "jass": "function Setup takes nothing returns nothing\n\nendfunction\n",
+    "units": [
+      {
+        "id": "nogr",
+        "o": 12,
+        "x": 933.49072265625,
+        "y": -1474.6546630859375
+      },
+      {
+        "id": "nogm",
+        "o": 12,
+        "x": 706.6546630859375,
+        "y": -1882.50927734375
+      },
+      {
+        "id": "hfoo",
+        "o": 0,
+        "x": -200.49,
+        "y": 100.49
+      }
+    ],
+    "notes": "",
+    "expected_failures": 1,
+    "expected_info": {}
+  },
+  {
+    "name": "good: rounded binding to a pre-placed unit",
+    "jass": "function GS_Bind takes player p, integer id, real x, real y, real f returns unit\n    local group g = CreateGroup()\n    local unit best = null\n    call GroupEnumUnitsInRange(g, x, y, 384.0, null)\n    if best == null then set best = CreateUnit(p, id, x, y, f) endif\n    return best\nendfunction\nfunction CreateAllUnits takes nothing returns nothing\n    call CreateUnit(Player(PLAYER_NEUTRAL_AGGRESSIVE), 'nogr', 933.5, -1474.7, 144.9)\nendfunction\nfunction main takes nothing returns nothing\n    call CreateAllUnits()\n    call GS_Bind(Player(PLAYER_NEUTRAL_AGGRESSIVE), 'nogr', 933.5, -1474.7, 0)\nendfunction\n",
+    "units": [
+      {
+        "id": "nogr",
+        "o": 12,
+        "x": 933.49072265625,
+        "y": -1474.6546630859375
+      },
+      {
+        "id": "nogm",
+        "o": 12,
+        "x": 706.6546630859375,
+        "y": -1882.50927734375
+      },
+      {
+        "id": "hfoo",
+        "o": 0,
+        "x": -200.49,
+        "y": 100.49
+      }
+    ],
+    "notes": "",
+    "expected_failures": 0,
+    "expected_info": {
+      "preplaced": 1,
+      "bound": 1
+    }
+  },
+  {
+    "name": "bad: duplicate binding to one unit",
+    "jass": "function GS_Bind takes player p, integer id, real x, real y, real f returns unit\n    local group g = CreateGroup()\n    local unit best = null\n    call GroupEnumUnitsInRange(g, x, y, 384.0, null)\n    if best == null then set best = CreateUnit(p, id, x, y, f) endif\n    return best\nendfunction\nfunction main takes nothing returns nothing\n    call GS_Bind(Player(PLAYER_NEUTRAL_AGGRESSIVE), 'nogr', 933.5, -1474.7, 0)\n    call GS_Bind(Player(PLAYER_NEUTRAL_AGGRESSIVE), 'nogr', 933.5, -1474.7, 0)\nendfunction\n",
+    "units": [
+      {
+        "id": "nogr",
+        "o": 12,
+        "x": 933.49072265625,
+        "y": -1474.6546630859375
+      },
+      {
+        "id": "nogm",
+        "o": 12,
+        "x": 706.6546630859375,
+        "y": -1882.50927734375
+      },
+      {
+        "id": "hfoo",
+        "o": 0,
+        "x": -200.49,
+        "y": 100.49
+      }
+    ],
+    "notes": "",
+    "expected_failures": 1,
+    "expected_info": {}
+  },
+  {
+    "name": "bad: binding outside tolerance",
+    "jass": "function GS_Bind takes player p, integer id, real x, real y, real f returns unit\n    local group g = CreateGroup()\n    local unit best = null\n    call GroupEnumUnitsInRange(g, x, y, 384.0, null)\n    if best == null then set best = CreateUnit(p, id, x, y, f) endif\n    return best\nendfunction\nfunction main takes nothing returns nothing\n    call GS_Bind(Player(PLAYER_NEUTRAL_AGGRESSIVE), 'nogr', 936.0, -1474.7, 0)\nendfunction\n",
+    "units": [
+      {
+        "id": "nogr",
+        "o": 12,
+        "x": 933.49072265625,
+        "y": -1474.6546630859375
+      },
+      {
+        "id": "nogm",
+        "o": 12,
+        "x": 706.6546630859375,
+        "y": -1882.50927734375
+      },
+      {
+        "id": "hfoo",
+        "o": 0,
+        "x": -200.49,
+        "y": 100.49
+      }
+    ],
+    "notes": "",
+    "expected_failures": 1,
+    "expected_info": {}
+  },
+  {
+    "name": "good: trigger test wrapper forwards a pre-placed unit",
+    "jass": "function TT_CreateUnit takes player p, integer id, real x, real y, real f returns unit\n    set bj_lastCreatedUnit = CreateUnit(p, id, x, y, f)\n    if gTTRun and gTTOwner != null and IsPlayerEnemy(p, gTTOwner) then\n        call GroupAddUnit(gTTSpawn, bj_lastCreatedUnit)\n        set gTTSpawns = gTTSpawns + 1\n        if TimerGetElapsed(gTTClock) - gTTLastSpawn > 3.0 then\n            set gTTBursts = gTTBursts + 1\n        endif\n        set gTTLastSpawn = TimerGetElapsed(gTTClock)\n    endif\n    return bj_lastCreatedUnit\nendfunction\nfunction CreateAll takes nothing returns nothing\n    set u = TT_CreateUnit(Player(0), 'hfoo', 10.5, -20.5, 0)\nendfunction\nfunction main takes nothing returns nothing\n    call CreateAll()\nendfunction\n",
+    "units": [
+      {
+        "id": "hfoo",
+        "o": 0,
+        "x": 10.49,
+        "y": -20.49
+      }
+    ],
+    "notes": "",
+    "expected_info": {
+      "preplaced": 1
+    },
+    "expected_failures": 0
+  },
+  {
+    "name": "good: prefixed trigger test wrapper",
+    "jass": "function TT_CreateUnit takes player p, integer id, real x, real y, real f returns unit\n    set bj_lastCreatedUnit = CreateUnit(p, id, x, y, f)\n    if udg_gTTRun and udg_gTTOwner != null and IsPlayerEnemy(p, udg_gTTOwner) then\n        call GroupAddUnit(udg_gTTSpawn, bj_lastCreatedUnit)\n        set udg_gTTSpawns = udg_gTTSpawns + 1\n        if TimerGetElapsed(udg_gTTClock) - udg_gTTLastSpawn > 3.0 then\n            set udg_gTTBursts = udg_gTTBursts + 1\n        endif\n        set udg_gTTLastSpawn = TimerGetElapsed(udg_gTTClock)\n    endif\n    return bj_lastCreatedUnit\nendfunction\nfunction CreateAll takes nothing returns nothing\n    set u = TT_CreateUnit(Player(0), 'hfoo', 10.5, -20.5, 0)\nendfunction\nfunction main takes nothing returns nothing\n    call CreateAll()\nendfunction\n",
+    "units": [
+      {
+        "id": "hfoo",
+        "o": 0,
+        "x": 10.49,
+        "y": -20.49
+      }
+    ],
+    "notes": "",
+    "expected_info": {
+      "preplaced": 1
+    },
+    "expected_failures": 0
+  },
+  {
+    "name": "bad: trigger test wrapper duplicates a unit",
+    "jass": "function TT_CreateUnit takes player p, integer id, real x, real y, real f returns unit\n    set bj_lastCreatedUnit = CreateUnit(p, id, x, y, f)\n    if gTTRun and gTTOwner != null and IsPlayerEnemy(p, gTTOwner) then\n        call GroupAddUnit(gTTSpawn, bj_lastCreatedUnit)\n        set gTTSpawns = gTTSpawns + 1\n        if TimerGetElapsed(gTTClock) - gTTLastSpawn > 3.0 then\n            set gTTBursts = gTTBursts + 1\n        endif\n        set gTTLastSpawn = TimerGetElapsed(gTTClock)\n    endif\n    return bj_lastCreatedUnit\nendfunction\nfunction CreateAll takes nothing returns nothing\n    set u = TT_CreateUnit(Player(0), 'hfoo', 10.5, -20.5, 0)\n    set u = TT_CreateUnit(Player(0), 'hfoo', 10.5, -20.5, 0)\nendfunction\nfunction main takes nothing returns nothing\n    call CreateAll()\nendfunction\n",
+    "units": [
+      {
+        "id": "hfoo",
+        "o": 0,
+        "x": 10.49,
+        "y": -20.49
+      }
+    ],
+    "notes": "",
+    "expected_info": {
+      "preplaced": 1
+    },
+    "expected_failures": 1
+  },
+  {
+    "name": "bad: modified trigger test wrapper creates another unit",
+    "jass": "function TT_CreateUnit takes player p, integer id, real x, real y, real f returns unit\n    set bj_lastCreatedUnit = CreateUnit(p, id, x, y, f)\n    if gTTRun and gTTOwner != null and IsPlayerEnemy(p, gTTOwner) then\n        call GroupAddUnit(gTTSpawn, bj_lastCreatedUnit)\n        set gTTSpawns = gTTSpawns + 1\n        if TimerGetElapsed(gTTClock) - gTTLastSpawn > 3.0 then\n            set gTTBursts = gTTBursts + 1\n        endif\n        set gTTLastSpawn = TimerGetElapsed(gTTClock)\n    endif\n    call CreateUnit(p, id, x, y, f)\n    return bj_lastCreatedUnit\nendfunction\nfunction CreateAll takes nothing returns nothing\n    set u = TT_CreateUnit(Player(0), 'hfoo', 10.5, -20.5, 0)\nendfunction\nfunction main takes nothing returns nothing\n    call CreateAll()\nendfunction\n",
+    "units": [
+      {
+        "id": "hfoo",
+        "o": 0,
+        "x": 10.49,
+        "y": -20.49
+      }
+    ],
+    "notes": "",
+    "expected_info": {},
+    "expected_failures": 2
+  }
+]

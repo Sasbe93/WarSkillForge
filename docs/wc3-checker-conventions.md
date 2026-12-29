@@ -28,6 +28,8 @@ How the WC3 checks in `tools/wc3/` find their inputs. Run every check from the r
 - `FENCE_ENCLOSURE: area=x1,y1,x2,y2 :: owner=<owner> :: purpose=<purpose> :: opening=x,y <entrance>` and, for ranked or custom town maps, `FENCE_THEME: town :: <description>` (check_fence_budget; `docs/rules/wc3-fences.md`).
 - Campaign visual identity: `VISUAL_TILESET`, `VISUAL_GROUND`, `VISUAL_DOODADS`, `VISUAL_LIGHT`, `VISUAL_WEATHER`, `VISUAL_CHANGES` in each chapter's `Design_Note_<map>.md` (check_chapter_identity); optional ordering: `CAMPAIGN_CHAPTER: <number>`, `PREVIOUS_CHAPTER: <path>`.
 
+- `START_SCRIPT_UNIT <carryover|arrival|spawn> <function> <unit id|*> :: <reason of four or more words>` (optional, `check_preplaced_start`): a unit that script is allowed to create at map start. Everything else that exists at start is pre-placed in `war3mapUnits.doo`.
+
 ## Exemption markers
 - `ATTACK_TYPE_OK <unit id> :: reason` (check_attack_type), `GUARD_RESPONSE_OK <var> :: reason` (check_objective_guard), `PHASE_WAIT_OK <function> :: reason` (check_phase_wait), `WATER_SHAPE_OK <x,y|map> :: reason` (check_water_shape).
 A marker never silences a check: it turns the FAIL into a WARN and must carry a reason: `MARKER <id or place> :: reason`,

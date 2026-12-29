@@ -14,6 +14,11 @@ Usage (see tools/wc3/mission/example_mission.py):
     m.finish(out,J,extra_files)      # writes the map with your war3map.j (+ w3u/w3a from objdata.write); injects the
                                      # cinematic/story helpers (tools/wc3/jass_story.j) and StoryMapInit() by default
 
+Pre-place the complete start state (player and enemy bases, starting units, creeps, quest units) with m.add() and
+related placement methods so it is written to war3mapUnits.doo. Do not create it in initialization script. At start,
+declare only carryover, arrival or spawn units in the design note as
+START_SCRIPT_UNIT <carryover|arrival|spawn> <function> <unit id|*> :: <reason> (WC3-PREPLACED-START).
+
 Caves / underground (class CaveMission): WALLS='rock' turns every solid cell (interior grove, border band, margin) into a
 raised rock wall (baked unwalkable, WALL_DOODADS rocks/stalagmites, WALL_TEX ground) instead of trees; Dungeon tileset,
 dark fog (FOG_RANGE) and a cave minimap palette. Lighting: call SetDayNightModels with DNCUnderground in your main().
