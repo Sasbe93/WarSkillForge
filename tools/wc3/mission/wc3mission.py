@@ -435,6 +435,9 @@ class Mission(wc3water.MeleeW):
         import check_map_loadable as CML   # map-list/load check (header, w3i, tileset, stock cliffs per tileset) blocks delivery
         _mle,_mlw=CML.check(out,notes=[design_note] if isinstance(design_note,str) and os.path.exists(design_note) else [])
         for _x in _mlw: print('WARN map_loadable: '+_x)
+        import check_doodads_present as CDP   # no doodads: Reforged can show only a flat fog-coloured screen
+        _dpe,_dpi=CDP.check(out)
+        if _dpe: raise ValueError('map has no valid doodads (check_doodads_present):\n'+'\n'.join('  '+e for e in _dpe))
         if _mle: raise ValueError('map not loadable / invalid terrain ids (check_map_loadable):\n'+'\n'.join('  '+e for e in _mle))
         import check_mission_feedback_rules as MF   # playtest feedback rules (see docs: mission design contract)
         _nf=design_note or MF.find_note(out)

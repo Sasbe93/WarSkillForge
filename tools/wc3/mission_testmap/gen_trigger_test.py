@@ -2571,6 +2571,9 @@ def main():
             import check_game_end_at_start as GE
             ge = GE.check(a.out)
             if ge: res.append('FAIL game end at start: %s' % ge)
+            import check_doodads_present as CDP
+            _dpe, _dpi = CDP.check(a.out)
+            res += ['FAIL ' + e for e in _dpe]
             nm, bad = check_test_name(a.out); print('map name:', nm)
             res += ['FAIL test name: ' + b for b in bad if 'file name' not in b] + ['WATCH test name: ' + b for b in bad if 'file name' in b]
     if not A['probe']: res.append('FAIL no probe hero found')

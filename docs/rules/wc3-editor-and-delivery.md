@@ -14,6 +14,21 @@ table is `docs/rules/traceability.md`; `python3 tools/check_rule_traceability.py
 - **Verify:** Checks: `check_w3x`, `check_map_loadable`. Structural and loadability checks; the owner confirms in the editor.
 - **Enforcement:** partial
 
+### WC3-DOODADS-PRESENT: Every map places at least one doodad
+
+- **Rule:** Every Warcraft III map, including missions, ranked maps and test maps, has at least one doodad or destructible placed in `war3map.doo`; visible stock trees or rocks fitting the tileset are preferred. The race test map generator writes a ring of 12 alternating trees and rocks into the margin outside the playable area. Trigger test maps inherit the doodads of their source mission. There is no exemption.
+- **Why:** In Reforged 3.0.1, every tested map with an empty `war3map.doo` showed only a flat fog-coloured screen: no terrain and no models, while the script, UI and minimap still worked. A copy of such a map with 213 doodads rendered, and removing those doodads (together with the start locations) from it brought the fog screen back. The empty encoding itself is correct: `W3do`, version 8, subversion 11, count 0, then special-doodad section version 0 and count 0, which is what the World Editor also writes.
+- **Verify:** Checks: `check_doodads_present`. Parses every regular and special doodad record (classic, Reforged skin ids, item drops) and fails on a missing or malformed file or when both sections are empty. Maps containing only special terrain doodads have not been tested in game. Run it on the final map before delivery; a static pass does not replace an in-game test.
+- **Enforcement:** automated
+
+#### Diagnosing a fog-coloured screen
+
+Maps with zero placed doodads can render as a flat fog-coloured screen in Warcraft III Reforged (terrain and units not drawn); every generated map must contain doodads.
+
+1. Compare the screen colour with the terrain fog colour stored in `war3map.w3i`. Read those colour bytes as BGR (blue, green, red); a matching colour indicates that the scene is filled with the map's fog.
+2. Check the doodad count first with `python3 tools/wc3/check_doodads_present.py MAP.w3x`. An encoded empty list still fails.
+3. If the cause is still unknown, start from a known-good map and build variants that each change only one thing (terrain, `war3map.w3i`, doodads, pathing, archive header, or archive writer). Have the user test them in game, and narrow down the cause from those results instead of blaming the model, camera or script. Only turn the cause into a blocking check after the in-game results confirm it.
+
 ### WC3-ONE-STRUCTURAL-CHECK: Repack maps only with the repository MPQ writer
 
 - **Rule:** Write maps with the repository MPQ writer (raw repack keeps the 512-byte header) and re-run the structural check after every repack.

@@ -1,6 +1,8 @@
 # Race test harness (WC3 custom races)
 
 **Test map rule (testmap_harness_only):** all tests of new or changed units, abilities, heroes and buildings run on the prepared test map built by the established harness `tools/wc3/race_testmap/gen_testmap.py` (see `docs/race-test-harness.md`), adapted for the specific test via the race JSON, hints JSON and pack injector. Never build ad-hoc sandbox test maps. The harness runs `check_game_end_at_start.py` (a test map must never end at start).
+The harness places a ring of 12 stock trees and rocks fitting the tileset in the outer margin, outside the playable area,
+and runs the blocking `tools/wc3/check_doodads_present.py` on the final map. Injectors must preserve `war3map.doo` (WC3-DOODADS-PRESENT).
 
 `tools/wc3/race_testmap/` generates a self-running Warcraft III test map for any custom race. It tests whether and how every ability works (effects plus condition/counter tests), logs measured values, and never modifies the race pack.
 

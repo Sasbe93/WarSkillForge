@@ -11,6 +11,8 @@ Guides: `docs/wc3-world-editor-technical.md`, `docs/wc3-checker-conventions.md`,
 ## Principles
 - Verify ids (tiles, cliffs, doodads, units, abilities) against Blizzard data or stock SLKs, never from memory, and never let a check's allow-list come from your own generator.
 - Maps must open in the World Editor and load in the game; `check_map_loadable.py` runs in the gate. Never commit Blizzard files or generated maps.
+- Every map, including test maps, needs placed doodads in `war3map.doo`; without them Reforged can show only a flat fog-coloured screen. Before delivery run `python3 tools/wc3/check_doodads_present.py MAP.w3x`; a FAIL blocks delivery (WC3-DOODADS-PRESENT).
+- Diagnosing a fog-coloured screen: if the flat screen colour equals the terrain fog colour in `war3map.w3i` (read the bytes as BGR), check the doodad count first; then bisect with one-change variants built from a known-good map (terrain, w3i, doodads, pathing, header, archive) and have the user test them in game, instead of blaming the model, camera or script.
 - JASS: no engine feature you have not verified (`common.j`, `common.ai`); pjass must pass. Without a `war3map.wtg` the script is misread by checkers; pass the generated trigger data.
 - Icons and tooltips: no green (missing) icons, disabled and autocast variants exist, hotkeys are not duplicated in tooltips, strings follow stock style.
 - Fragile engine features (custom movies, Reforged-only APIs): check current bug reports first and ship a fallback.

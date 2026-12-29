@@ -153,6 +153,13 @@ def gate(mp, ranked=False, note=None, no_tests=None, require_tests=None):
         rep['mode'] = 'ranked'
         provenance(mp, rep)
         rep['problems'] += preflight(game)
+        doodad_rc, doodad_out = run([sys.executable, 'tools/wc3/check_doodads_present.py', os.path.abspath(mp)])
+        doodad_lines = [l for l in doodad_out.splitlines() if l.startswith('FAIL')]
+        rep['checks']['check_doodads_present'] = {
+            'status': 'OK' if doodad_rc == 0 else 'FAIL',
+            'fails': doodad_lines if doodad_rc else []}
+        if doodad_rc != 0:
+            rep['problems'].append('check_doodads_present: ' + (' '.join(doodad_lines) or doodad_out.strip()))
         tool = 'tools/wc3/check_ranked_wc3.py'
         rc, out = run([sys.executable, tool, mp])
         st, fails = classify(out)
@@ -365,6 +372,11 @@ def check_test_map_bindings(mp, rep, require_tests=None, no_tests=None):
         elif not rep.get('tests_opt_out_reason'):
             rep.setdefault('warnings', []).append(msg)
         return
+    for tm in tmaps:
+        tm_rc, tm_out = run([sys.executable, 'tools/wc3/check_doodads_present.py', os.path.abspath(tm)])
+        if tm_rc != 0:
+            details = ' '.join(l for l in tm_out.splitlines() if l.startswith('FAIL')) or tm_out.strip()
+            rep['problems'].append(f'test map {os.path.basename(tm)}: check_doodads_present: {details}')
     src_hash = sha256_file(mp)
     rep['mission_sha256'] = src_hash
     try:

@@ -5,6 +5,7 @@ All notable changes to WarSkillForge. Versions follow `VERSION`; older history i
 ## Unreleased
 
 ### Changed
+- `tools/wc3/check_doodads_present.py`: new blocking check that fails maps without placed doodads, which Reforged can render as a flat fog-coloured screen; the race test map generator now places a ring of stock trees and rocks outside the playable area (WC3-DOODADS-PRESENT); added guidance for diagnosing a fog-coloured screen and for handling ambiguous keep-or-remove instructions.
 - Campaign/mission rules strengthened in `docs/rules/`:
   - `WC3-PLENTY-OF-TREES-NEAR-BASE`: enemy bases with workers shown harvesting need a reachable tree line directly beside the base (issue #100).
   - `WC3-CINEMATIC-PRESENTATION` & `WC3-CUTSCENE-ISOLATION`: hide gameplay UI extras like shop patron arrows (`Aneu`/`Aall`), flash the stock speech indicator (`UnitAddIndicator`) on the speaker, and review dialogue for natural character voice without reciting exact military unit counts (issues #101, #117).

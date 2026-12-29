@@ -290,7 +290,10 @@ endfunction
     cx=OX+(np.arange(W*4)+0.5)*32.0; cy=OY+(np.arange(H*4)+0.5)*32.0; CX,CY=np.meshgrid(cx,cy); wc=np.min([np.hypot(CX-px,CY-py) for px,py in PONDS],axis=0)<PR+80
     p[wc]=0x08; print('water pathing cells',int(wc.sum()))
     wpm=b'MP3W'+struct.pack('<iii',0,W*4,H*4)+p.tobytes()
-    doo=b'W3do'+struct.pack('<iii',8,11,0)+struct.pack('<ii',0,0)
+    # testmap_border_doodads: maps without placed doodads can render as a flat fog-coloured screen in Reforged.
+    sys.path.insert(0,os.path.join(HERE,'..','..','lib','wc3'))
+    from testmap_doodads import border_ring
+    doo=border_ring(w3e,m)
     # start locations: the editor shows player start points only from 'sloc' records in war3mapUnits.doo (one per DefineStartLocation)
     SLOC=bytes.fromhex('736c6f6300000000000000000000000000000000e4cb96400000803f0000803f0000803f02000000000000ffffffffffffffffffffffff00000000d4300000000080bf0100000000000000000000000000000000000000000000000000000001000000ffffffffffffffff01000000')
     assert len(SLOC)==111, len(SLOC)
@@ -326,5 +329,7 @@ endfunction
     print(sw.stdout.strip())   # per-lane + global stall watchdog must be in every race test map
     jc=subprocess.run([sys.executable,os.path.join(HERE,'..','check_jass_calls.py'),a.out],capture_output=True,text=True)
     print(jc.stdout.strip())   # verify war3map.wct/wtg stay in sync with injected war3map.j (editor re-save safety)
-    sys.exit(pj.returncode or ge.returncode or sw.returncode or jc.returncode)
+    dp=subprocess.run([sys.executable,os.path.join(HERE,'..','check_doodads_present.py'),a.out],capture_output=True,text=True)
+    print((dp.stdout+dp.stderr).strip())   # final map after injection must still contain doodads
+    sys.exit(pj.returncode or ge.returncode or sw.returncode or jc.returncode or dp.returncode)
 if __name__=='__main__': main()
