@@ -82,6 +82,7 @@ jobs:
           python3 tools/wc3/selftest_ability_visual_spec.py
           python3 tools/wc3/selftest_attack_targets.py
           python3 tools/wc3/selftest_techtree_lines.py
+          python3 tools/wc3/selftest_attack_sounds.py
           python3 tools/lint_blender_addons.py --selftest
           python3 tools/wc3/selftest_fence_budget.py
           python3 tools/wc3/selftest_preplaced_start.py

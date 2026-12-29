@@ -23,6 +23,7 @@ Tick every line before you build a map. Each line points to the rule docs in `do
 - [ ] Map structure evaluated explicitly (separated levels vs connected world vs campaign chapter vs multiplayer variant); asked the user if ambiguous (GEN-EVALUATE-MAP-TYPE-FIRST).
 - [ ] For real-world/template-based places (zoo, suburb, coast, village), reference traits are researched and listed in the Design Note; urban/suburban areas plan street grid, frontage, sidewalks, lamps, hedges/fences and interiors (WC3-TEMPLATE-PLACE-REFERENCE-FIRST, WC3-URBAN-TERRAIN-GUIDE, WC3-SUBURBAN-STREET-AND-INTERIOR).
 - [ ] Named character models match age, humanity, silhouette, clothing and held items; imports planned if stock models fail (WC3-CHARACTER-MODEL-FIT).
+- [ ] Every custom or modified attacking unit has a planned launch or swing sound and a separate fitting impact sound for each enabled attack; replacement models preserve attack sound events (WC3-ATTACK-SOUNDS).
 - [ ] Story maps with distinct areas/phases plan original, seamless, size-mindful music loops ducked under voices (WC3-STORY-MUSIC-LOOPS).
 - [ ] Mixed habitat ground tiles (if any) are declared with `MIXED_TILE_OK <TILE_ID> :: <reason>` within the 16-tile cap; cliffs remain main-tileset stock (WC3-MIXED-HABITAT-TILESET).
 - [ ] For strictly separated level-based maps, each level defines distinct ground, water, buildings and a recognizable landmark silhouette matching its story place (no uniform brown discs) (WC3-DISTINCT-LEVEL-BIOMES).

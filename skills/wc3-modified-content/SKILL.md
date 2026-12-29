@@ -19,3 +19,7 @@ Guide: `docs/wc3-modifying-units.md`.
 6. Compare balance against the stock or previous version.
 7. List the missions and maps that use the object; they are affected.
 8. Regression test with the race test map or the mission trigger test.
+
+## Attack sounds
+
+When changing a unit's model, weapon type, targets or enabled attacks, keep or add a fitting launch or swing sound and a separate impact sound for every enabled attack (WC3-ATTACK-SOUNDS). A replacement model must provide attack sound events if the previous model had them. Unchanged stock behaviour passes; modified attacks are checked. Run `python3 tools/wc3/check_attack_sounds.py <map>` before delivery and resolve every warning.

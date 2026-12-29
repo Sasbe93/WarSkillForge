@@ -38,6 +38,7 @@ in the design note or as a `//` comment in war3map.j.
 | Marker | Read by |
 |---|---|
 | `ANNOUNCE_OK` | check_announce.py, check_announced_events.py |
+| `ATTACK_SOUND_OK` | check_attack_sounds.py |
 | `ARRIVAL_DISCOVERY_OK` | check_quest_reveal.py |
 | `AUTOCAST_OFF_OK` | check_autocast.py |
 | `BALANCE_OK` | check_ability_balance.py |

@@ -9,6 +9,7 @@ Tick every line before you hand a map over. The gate checks some lines itself; t
 - [ ] I tested every instance of every scripted mechanic, every difficulty, and every choice branch, statically or in
       simulation, and I wrote down which.
 - [ ] Every voice line plays real speech (the voice-audio check passed) and no line is cut off by a cinematic.
+- [ ] `python3 tools/wc3/check_attack_sounds.py output/<map>.w3x` passes: every enabled attack of custom and modified units has a launch or swing sound and a separate impact sound, and every warning is resolved (WC3-ATTACK-SOUNDS).
 - [ ] Quests finish before cinematics, never during one; quest text reveals no reward and no boss mechanic.
 - [ ] I looked at the top-down preview: no square patches, no straight shorelines, no empty quarter, no repeated
       doodad clusters, edges look like landscape.

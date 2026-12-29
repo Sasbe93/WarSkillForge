@@ -19,3 +19,7 @@ Inside the stock data folder:
 
 Derived files committed under `data/wc3/tech/` (rebuild with the `build_*.py` scripts there): `stock_buttons.json`,
 `stock_icons.json`, `stock_listfile_buttons.json`, `stock_autocast_art.json`, `ability_reference.json`, `wc3_techtree.json`.
+
+## Attack sounds
+
+`data/wc3/attack_sounds.json` is a derived lookup for `tools/wc3/check_attack_sounds.py`: unit attack fields, valid Weapon Sound names and model sound-event codes. It contains no game models or audio. When `WC3_STOCK_DATA` is installed, the check reads unit values and Weapon Sound names from there. Rebuild the table with `tools/wc3/build_attack_sounds.py` (see `--help`).
