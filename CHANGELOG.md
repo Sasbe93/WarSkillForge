@@ -2,6 +2,9 @@
 
 All notable changes to WarSkillForge. Versions follow `VERSION`; older history is in `git log`.
 
+## [Unreleased]
+- docs/wc3-custom-models.md: animation test map rules (play by sequence index, corpse decay test, pjass stubs, stock data env, terrain-only minimap).
+
 ## Unreleased
 
 ### Changed

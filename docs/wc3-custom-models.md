@@ -218,3 +218,11 @@ must end in the same pose in which they start.
   and check the map size.
 - In a test map, trigger each animation through real in-game actions: move, attack, cast, death and decay, and select
   the unit to see its portrait. Use owners with different player colours.
+
+## 10. Animation test maps
+
+- Play animations from chat commands with `SetUnitAnimationByIndex`, using the sequence indices read from the SEQS chunk of the final MDX. Do not rely on name strings such as "stand - 2" or "portrait talk": how the engine matches those names is not guaranteed.
+- Test Decay on a real corpse: kill the unit, wait until Death has finished, then switch the corpse to Decay Flesh and Decay Bone with timers. A revive command must cancel any pending decay timers. The engine may still override corpse animations, so say that this is untested until it is checked in game.
+- A hand-written `war3map.j` whose `config` calls `InitAllyPriorities` (or `InitCustomTeams`) must also define those functions, even if they are empty. Otherwise pjass fails.
+- When the object-data writer runs outside the repository, set `WC3_STOCK_DATA` to the stock data directory.
+- Keep the in-game minimap (`war3mapMap.blp`) terrain-only. Put unit markers and the legend only in the loading preview and the top-down render, with the legend in its own strip so no text is cut off.
