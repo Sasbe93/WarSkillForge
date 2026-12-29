@@ -20,6 +20,7 @@ How the WC3 checks in `tools/wc3/` find their inputs. Run every check from the r
   (optional `InitCustomTeams`, `InitAllyPriorities`). The ranked builders and the mission builder emit them.
 
 ## Design-note fields read by checks
+- MAP_KIND: showcase, test or derived (optional, check_editor_files): identifies a hand-written inspection map whose file name or metadata does not reveal its kind.
 - `SHOWCASE <id> :: <role> :: <abilities> :: <concrete map situation, >= 6 words>` for every new unit/hero id (check_showcase).
 - `## Mechanics Reasoning` section with one entry per special mechanic (check_mechanic_reasoning).
 - Model & voice table: `| id | name | model | voice/sound set | reason |` (check_model_voice; also reads `*Techtree*.md`, `custom_race*.md`).

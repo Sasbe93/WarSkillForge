@@ -160,6 +160,12 @@ def gate(mp, ranked=False, note=None, no_tests=None, require_tests=None):
             'fails': doodad_lines if doodad_rc else []}
         if doodad_rc != 0:
             rep['problems'].append('check_doodads_present: ' + (' '.join(doodad_lines) or doodad_out.strip()))
+        editor_rc, editor_out = run([sys.executable, 'tools/wc3/check_editor_files.py', os.path.abspath(mp)])   # gate:editor_files
+        rep['checks']['check_editor_files'] = {
+            'status': 'OK' if editor_rc == 0 else 'FAIL',
+            'fails': [l for l in editor_out.splitlines() if l.startswith('FAIL')] if editor_rc else []}
+        if editor_rc != 0:
+            rep['problems'].append('check_editor_files: ' + editor_out.strip())
         fence_args = [sys.executable, 'tools/wc3/check_fence_budget.py', os.path.abspath(mp), '--ranked']
         fence_note = find_note(mp, note)
         if fence_note:
@@ -411,6 +417,10 @@ def check_test_map_bindings(mp, rep, require_tests=None, no_tests=None):
         if tm_rc != 0:
             details = ' '.join(l for l in tm_out.splitlines() if l.startswith('FAIL')) or tm_out.strip()
             rep['problems'].append(f'test map {os.path.basename(tm)}: check_doodads_present: {details}')
+        editor_rc, editor_out = run([sys.executable, 'tools/wc3/check_editor_files.py', os.path.abspath(tm), '--test'])
+        if editor_rc != 0:
+            details = ' '.join(l for l in editor_out.splitlines() if l.startswith('FAIL')) or editor_out.strip()
+            rep['problems'].append(f'test map {os.path.basename(tm)}: check_editor_files: {details}')
         author_rc, author_out = run([sys.executable, 'tools/wc3/check_map_author.py', os.path.abspath(tm),
                                      '--source', os.path.abspath(mp)])
         if author_rc != 0:

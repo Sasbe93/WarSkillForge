@@ -2593,6 +2593,10 @@ function TT_Chat takes nothing returns nothing
         call DisplayCineFilter(false)
         call FogEnable(false)
         call FogMaskEnable(false)
+        if gTTReveal == null then
+            set gTTReveal = CreateFogModifierRect(Player(0), FOG_OF_WAR_VISIBLE, GetPlayableMapRect(), true, false)
+        endif
+        call FogModifierStart(gTTReveal)
         call MultiboardSuppressDisplay(false)
         call TT_MiniCover(false)
         call EnableSelect(true, true)
@@ -2607,6 +2611,11 @@ function TT_Chat takes nothing returns nothing
         set gTTSpoiler = true
         call FogEnable(true)
         call FogMaskEnable(true)
+        if gTTReveal != null then
+            call FogModifierStop(gTTReveal)
+            call DestroyFogModifier(gTTReveal)
+            set gTTReveal = null
+        endif
         set gTTSelOn = false
         call TT_NoControl()
         call TT_MiniCover(true)
@@ -3216,6 +3225,10 @@ function TT_Start takes nothing returns nothing
         // multiplayer custom map test: fully visible from the start, no spoiler protection
         call FogEnable(false)
         call FogMaskEnable(false)
+        if gTTReveal == null then
+            set gTTReveal = CreateFogModifierRect(Player(0), FOG_OF_WAR_VISIBLE, GetPlayableMapRect(), true, false)
+        endif
+        call FogModifierStart(gTTReveal)
         call TT_MiniCover(false)
     endif
     call DisplayTimedTextToPlayer(Player(0), 0.0, 0.0, 15.0, gTTResMsg)
@@ -3835,7 +3848,7 @@ def build_script(J, A, variant, title, logdir, scale, holdmax=30, tscale=0.25, w
          '    constant string TT_EST = "%s"' % ('best %.0f s, worst %.0f s (game time)' % estimate(J, A, float(scale), tscale, w1, w2, holdmax, variant)), '    constant integer TT_STEPS = %d' % steps, '    constant real TT_HOLDMAX = %.1f' % min(holdmax, 10.0),
          '    constant integer TT_NTIMERS = %d' % len(timers), '    constant boolean TT_SPAWNCODE = %s' % ('true' if A['spawn_code'] else 'false'), '    constant boolean TT_CAMPAIGNAI = %s' % ('true' if A.get('campaign_ai') else 'false'),
          '    integer gTTVariant = %d' % (1 if variant == 'defeat' else 0), '    timer gTTClock = CreateTimer()', '    hashtable gTTH = InitHashtable()', '    timer gTTRT = null', '    real gTTRP = 0.0', '    timer array gTTFT', '    integer gTTFTN = 0', '    integer gTTFF = 0', '    integer gTTDriveStage = -1', '    real gTTGX = 0.0', '    boolean gTTMechDone = false', '    real gTTGY = 0.0', '    boolean gTTDriveDone = false', '    boolean gTTDriveOn = false', '    constant boolean TT_HASDRIVE = %s' % ('true' if A.get('drive') else 'false'), '    boolean array gTTUnitCov', '    boolean array gTTDeadTimer',
-         '    group gTTSpawn = CreateGroup()', '    boolean gTTSpoiler = %s' % ('false' if fullvis else 'true'), '    boolean gTTFullVis = %s' % ('true' if fullvis else 'false'), '    constant boolean TT_PROBE_WAIT = %s' % ('true' if fullvis else 'false'), '    integer gTTDefWin = 0', '    integer gTTVicLoss = 0', '    integer gTTMuted = 0', '    boolean gTTRun = false', '    boolean gTTDone = false', '    boolean gTTCine = false',
+         '    group gTTSpawn = CreateGroup()', '    boolean gTTSpoiler = %s' % ('false' if fullvis else 'true'), '    fogmodifier gTTReveal = null', '    boolean gTTFullVis = %s' % ('true' if fullvis else 'false'), '    constant boolean TT_PROBE_WAIT = %s' % ('true' if fullvis else 'false'), '    integer gTTDefWin = 0', '    integer gTTVicLoss = 0', '    integer gTTMuted = 0', '    boolean gTTRun = false', '    boolean gTTDone = false', '    boolean gTTCine = false',
          '    boolean gTTInTimer = false', '    constant real TT_SCENEMAX = 10.0', '    constant real TT_STALLGRACE = 10.0', '    string gTTCurName = "start"', '    real gTTLimit = 150.0', '    real gTTLastT = -1.0', '    boolean gTTStalled = false', '    integer gTTNotRun = 0', '    string gTTTimerName = ""', '    string gTTResMsg = "Results: write check pending"', '    string gTTLastRes = ""', '    framehandle gTTMiniBlack = null', '    framehandle gTTMiniQ = null', '    string gTTLastName = ""', '    boolean gTTSelOn = false', '    string gTTPrevLog = ""', '    integer gTTPrevLogN = 0', '    boolean gTTOrdering = false', '    integer gTTBlocked = 0', '    unit gTTProbe = null', '    player gTTOwner = null', '    quest array gTTQ', '    integer gTTQN = 0',
          '    boolean array gTTFired', '    string array gTTTName', '    real array gTTX', '    real array gTTY', '    integer array gTTKind', '    boolean gTTMuxOn = false', '    integer gTTMuxN = 0', '    integer array gTTMux', '    boolean array gTTMuxable', '    integer array gTTAb',
          '    string array gTTOrder', '    integer array gTTOType', '    string array gTTName', '    string array gTTPre', '    integer array gTTState', '    boolean array gTTHasGuard',
@@ -4352,6 +4365,8 @@ def main():
             import check_doodads_present as CDP
             _dpe, _dpi = CDP.check(a.out)
             res += ['FAIL ' + e for e in _dpe]
+            import check_editor_files as CEF
+            res += ['FAIL ' + e for e in CEF.check(a.out, forced='test')]
             nm, bad = check_test_name(a.out); print('map name:', nm)
             res += ['FAIL test name: ' + b for b in bad if 'file name' not in b] + ['WATCH test name: ' + b for b in bad if 'file name' in b]
     if not A['probe']: res.append('FAIL no probe hero found')

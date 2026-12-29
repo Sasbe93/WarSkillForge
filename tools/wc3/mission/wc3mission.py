@@ -444,6 +444,9 @@ class Mission(wc3water.MeleeW):
         import check_map_loadable as CML   # map-list/load check (header, w3i, tileset, stock cliffs per tileset) blocks delivery
         _mle,_mlw=CML.check(out,notes=[design_note] if isinstance(design_note,str) and os.path.exists(design_note) else [])
         for _x in _mlw: print('WARN map_loadable: '+_x)
+        import check_editor_files as CEF
+        _efe=CEF.check(out)
+        if _efe: raise ValueError('map is missing valid World Editor files or required visibility (check_editor_files):\n'+'\n'.join('  '+e for e in _efe))
         import check_doodads_present as CDP   # no doodads: Reforged can show only a flat fog-coloured screen
         _dpe,_dpi=CDP.check(out)
         if _dpe: raise ValueError('map has no valid doodads (check_doodads_present):\n'+'\n'.join('  '+e for e in _dpe))

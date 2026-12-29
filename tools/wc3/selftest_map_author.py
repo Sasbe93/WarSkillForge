@@ -61,6 +61,7 @@ def source_files(author):
         'war3map.doo': b'W3do' + struct.pack('<iii', 8, 11, 0) + struct.pack('<ii', 0, 0),
         'war3mapUnits.doo': b'W3do' + struct.pack('<iii', 8, 11, 1) + sloc,
         'war3map.j': script().encode(),
+        'war3map.wpm': b'MP3W' + struct.pack('<iii', 0, 128, 128) + bytes(128 * 128),
         '_rolled': True,
     }
 

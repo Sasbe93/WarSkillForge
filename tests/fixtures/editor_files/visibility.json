@@ -1,0 +1,55 @@
+{
+  "good": {
+    "disabled": [
+      "call FogEnable(false)",
+      "call FogMaskEnable(false)",
+      "call FogModifierStart(CreateFogModifierRect(Player(0), FOG_OF_WAR_VISIBLE, GetPlayableMapRect(), true, false))"
+    ],
+    "variable": [
+      "local fogmodifier f = CreateFogModifierRect(Player(0), FOG_OF_WAR_VISIBLE, Rect(-1280.0, -1280.0, 1280.0, 1280.0), true, false)",
+      "call FogEnable(false)",
+      "call FogMaskEnable(false)",
+      "call FogModifierStart(f)",
+      "set f = null"
+    ],
+    "editor_bj": [
+      "call FogEnableOff()",
+      "call FogMaskEnableOff()",
+      "call CreateFogModifierRectBJ(true, Player(0), FOG_OF_WAR_VISIBLE, GetPlayableMapRect())"
+    ]
+  },
+  "bad": {
+    "toggles_only": [
+      "call FogEnable(false)",
+      "call FogMaskEnable(false)"
+    ],
+    "mask_only": [
+      "call FogMaskEnable(false)"
+    ],
+    "created_not_started": [
+      "call FogEnable(false)",
+      "call FogMaskEnable(false)",
+      "call CreateFogModifierRectBJ(false, Player(0), FOG_OF_WAR_VISIBLE, GetPlayableMapRect())"
+    ],
+    "wrong_state": [
+      "call FogEnable(false)",
+      "call FogMaskEnable(false)",
+      "call FogModifierStart(CreateFogModifierRect(Player(0), FOG_OF_WAR_FOGGED, GetPlayableMapRect(), true, false))"
+    ],
+    "wrong_player": [
+      "call FogEnable(false)",
+      "call FogMaskEnable(false)",
+      "call FogModifierStart(CreateFogModifierRect(Player(1), FOG_OF_WAR_VISIBLE, GetPlayableMapRect(), true, false))"
+    ],
+    "partial_area": [
+      "call FogEnable(false)",
+      "call FogMaskEnable(false)",
+      "call FogModifierStart(CreateFogModifierRect(Player(0), FOG_OF_WAR_VISIBLE, Rect(-128.0, -128.0, 128.0, 128.0), true, false))"
+    ],
+    "commented_modifier": [
+      "call FogEnable(false)",
+      "call FogMaskEnable(false)",
+      "// call FogModifierStart(CreateFogModifierRect(Player(0), FOG_OF_WAR_VISIBLE, GetPlayableMapRect(), true, false))"
+    ]
+  }
+}

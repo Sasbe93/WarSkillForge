@@ -63,6 +63,7 @@ GLOBALS = """    timer gAITClk = null
     real array gAITCX
     real array gAITCY
     string array gAITCN
+    fogmodifier gAITReveal = null
     boolean gAITDone = false
     boolean gAITW1 = false
     quest gAITQ = null
@@ -362,10 +363,19 @@ function AIT_Chat takes nothing returns nothing
         call DisplayCineFilter(false)
         call FogMaskEnable(false)
         call FogEnable(false)
+        if gAITReveal == null then
+            set gAITReveal = CreateFogModifierRect(Player(0), FOG_OF_WAR_VISIBLE, GetPlayableMapRect(), true, false)
+        endif
+        call FogModifierStart(gAITReveal)
         call AIT_Msg("spoiler ON: map visible")
     elseif s == "-spoiler off" then
         call FogMaskEnable(true)
         call FogEnable(true)
+        if gAITReveal != null then
+            call FogModifierStop(gAITReveal)
+            call DestroyFogModifier(gAITReveal)
+            set gAITReveal = null
+        endif
         call CinematicFadeBJ(bj_CINEFADETYPE_FADEOUT, 0.0, "ReplaceableTextures\\CameraMasks\\Black_mask.blp", 0, 0, 0, 0)
         call AIT_Msg("spoiler OFF: screen black")
     elseif s == "-status" then

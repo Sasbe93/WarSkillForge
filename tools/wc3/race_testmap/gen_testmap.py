@@ -332,5 +332,7 @@ endfunction
     print(jc.stdout.strip())   # verify war3map.wct/wtg stay in sync with injected war3map.j (editor re-save safety)
     dp=subprocess.run([sys.executable,os.path.join(HERE,'..','check_doodads_present.py'),a.out],capture_output=True,text=True)
     print((dp.stdout+dp.stderr).strip())   # final map after injection must still contain doodads
-    sys.exit(pj.returncode or ge.returncode or sw.returncode or jc.returncode or dp.returncode)
+    ef=subprocess.run([sys.executable,os.path.join(HERE,'..','check_editor_files.py'),a.out,'--test'],capture_output=True,text=True)
+    print((ef.stdout+ef.stderr).strip())
+    sys.exit(pj.returncode or ge.returncode or sw.returncode or jc.returncode or dp.returncode or ef.returncode)
 if __name__=='__main__': main()

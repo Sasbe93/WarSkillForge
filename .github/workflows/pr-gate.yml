@@ -95,4 +95,5 @@ jobs:
           python3 tools/check_dependencies.py
           python3 tools/selftest_dependencies.py
           python3 tools/wc3/selftest_preplaced_units.py
+          python3 tools/wc3/selftest_editor_files.py
           python3 tools/gen_tools_overview.py --check

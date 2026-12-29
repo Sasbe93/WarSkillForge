@@ -249,6 +249,21 @@ def derive(source, out, name, description, players, models=None):
         occupied.append(pos)
         if first is None:
             first = dict(x=pos[0], y=pos[1])
+    starts = [u for u in units if u['id'] == 'sloc']
+    config_body = C.functions(j).get('config', '')
+    defined = {}
+    for _, args in C.calls(config_body, 'DefineStartLocation'):
+        if len(args) == 3 and all(C.num(x) is not None for x in args):
+            defined[args[0]] = (C.num(args[1]), C.num(args[2]))
+    needed = [(int(k), xy) for k, xy in defined.items()] or [(0, (cx, cy))]
+    present = {u['owner'] for u in starts}
+    for owner, (sx, sy) in needed:
+        if owner in present or len(present) >= len(needed):
+            continue
+        cid += 1
+        sz, _ = height(w3e, sx, sy)
+        added.append(unit_record('sloc', sx, sy, sz, cid, owner=owner))
+        present.add(owner)
     # Every displayed model belongs to the inspecting player. Keep start locations and ground items.
     items = SC.item_ids(files)
     kept_items = sorted({u['id'] for u in units if u['id'] in items})
@@ -383,6 +398,11 @@ def derive(source, out, name, description, players, models=None):
     os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
     files['_rolled'] = True
     write_mpq(out, files, prefix=prefix)
+    import check_editor_files as CEF
+    editor = CEF.check(out, forced='showcase')
+    if editor:
+        os.remove(out)
+        raise ValueError('\n'.join(editor))
     side = os.path.splitext(out)[0] + '.j'
     if os.path.exists(side):
         with open(side, 'wb') as f:

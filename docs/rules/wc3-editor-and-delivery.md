@@ -50,6 +50,21 @@ Maps with zero placed doodads can render as a flat fog-coloured screen in Warcra
 - **Verify:** Checks: `check_showcase_control`. Runs automatically through `check_map_author` at delivery for derived showcases, maps with "showcase" in the file name or displayed map name, and scripts declaring the contract; use --showcase for other inspection maps. `tools/wc3/derive_showcase.py` generates a compliant map. Self-test: `python3 tools/wc3/selftest_showcase_control.py`. Static checks do not replace viewing the map in the game.
 - **Enforcement:** automated
 
+### WC3-EDITOR-FILES: Every map keeps the files the World Editor needs
+
+- **Rule:** Every delivered map, including derived, showcase and test maps, keeps valid war3map.w3i, war3map.w3e, war3map.wpm, war3map.doo, war3mapUnits.doo, war3map.wtg, war3map.wct, war3map.w3r and war3map.w3c files, a map script, and a (listfile) naming these files. war3mapUnits.doo stays in the archive even when all units are created by script. Derived, showcase and test maps store every player start location there as an sloc record.
+- **Why:** A showcase map derived from a test map removed war3mapUnits.doo because its units were created by script. Its script passed pjass, but the World Editor reported missing or invalid unit data and showed a black screen.
+- **Verify:** Checks: `check_editor_files`. Runs in run_all_checks.sh, for ranked and bundled test maps in tools/deliver.py, and in the mission, showcase, race-test and trigger-test builders. Calibrated on official campaign maps and reference multiplayer maps. Static checks do not replace opening the map in the World Editor. Self-test: python3 tools/wc3/selftest_editor_files.py.
+- **Enforcement:** automated
+
+### WC3-FULL-VISIBILITY: Inspection maps use the complete visibility recipe
+
+- **Rule:** Showcase maps and unit/race test maps always call FogEnable(false) and FogMaskEnable(false) and start a FOG_OF_WAR_VISIBLE fog modifier over the whole playable map for the viewing player: FogModifierStart(CreateFogModifierRect(Player(0), FOG_OF_WAR_VISIBLE, GetPlayableMapRect(), true, false)). Other test and derived maps use the same complete recipe whenever their script turns fog or the black mask off, including a manual reveal. When a protected test returns to spoiler protection, it stops and destroys that modifier. Protected tests that never disable fog keep the mission's visibility.
+- **Why:** A derived showcase map still showed fog in game although its script called FogEnable(false) and FogMaskEnable(false).
+- **Verify:** Checks: `check_editor_files`. Reads the shipped script and ignores comments, strings and functions that cannot run. Hand-written maps are recognized by file name or by MAP_KIND: showcase, test or derived in Design_Note_<map>.md; --showcase, --test and --derived force the same checks. A claim that fog is off in the map's design note, <map>.md or <map>_README.md, or in a document passed with --readme, must match the shipped script. Ordinary campaign, ranked and custom maps are otherwise unchanged. Self-test: python3 tools/wc3/selftest_editor_files.py.
+- **Enforcement:** automated
+
+
 ### WC3-PREPLACED-START: Pre-place the complete start state
 
 - **Rule:** In campaign missions and custom maps with a fixed start state, every building and unit that exists at mission start is stored in `war3mapUnits.doo`: player and enemy bases, starting armies and heroes, creeps, neutral objects and quest units. Do not create this start state in `main`, initialization triggers, helpers, immediate timers or difficulty-selection dialogs. Standard melee creation by the game's own melee initialization is unchanged.

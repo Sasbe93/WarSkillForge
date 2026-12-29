@@ -143,6 +143,7 @@ python3 tools/wc3/race_testmap/gen_testmap.py --race race_X_full.json --pack PAC
 
 **Required**
 - Full vision (FogEnable/FogMaskEnable false).
+  - Also start a visible fog modifier over the whole playable map (WC3-FULL-VISIBILITY); keep all World Editor files when deriving a map (WC3-EDITOR-FILES). Check: tools/wc3/check_editor_files.py.
 - Stations one after another, the camera pans there. Announce unit, ability and expected result before the cast, pause between tests. ESC skips, `-repeat N`, `-pause`.
 - Coverage:
   - every unit, every hero (learn up to the ultimate), every building ability, every upgrade (accept + cancel the order, then SetPlayerTechResearched and measure values)
