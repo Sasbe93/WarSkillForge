@@ -29,6 +29,20 @@ Maps with zero placed doodads can render as a flat fog-coloured screen in Warcra
 2. Check the doodad count first with `python3 tools/wc3/check_doodads_present.py MAP.w3x`. An encoded empty list still fails.
 3. If the cause is still unknown, start from a known-good map and build variants that each change only one thing (terrain, `war3map.w3i`, doodads, pathing, archive header, or archive writer). Have the user test them in game, and narrow down the cause from those results instead of blaming the model, camera or script. Only turn the cause into a blocking check after the in-game results confirm it.
 
+### WC3-MAP-AUTHOR-PROVENANCE: Map authors come from the actual agent and model
+
+- **Rule:** Before building, log the user prompt for the target map with python3 tools/provenance.py add-prompt, naming the actual agent or operator and the actual model. Every builder writes the war3map.w3i author as agent (model) from that record. VIBEFORGE_AGENT and VIBEFORGE_MODEL must agree with it when set. Never hardcode an agent, a tool name or an example name as the author. A scratch build without provenance writes unknown, prints a warning and cannot pass delivery. A derived map rewrites all four header fields (name, author, description, recommended players) instead of inheriting the source map header. Its author is the agent and model logged for the derived map itself; it may be the same text as the source author only when the same agent and model logged the new prompt.
+- **Why:** A derived attachment showcase inherited its source map's name, description and a hardcoded agent name, although a different agent had built it.
+- **Verify:** Checks: `check_map_author`. Compares the delivered map and every bundled test map with the embedded provenance and the current provenance environment. Self-test: python3 tools/wc3/selftest_map_author.py.
+- **Enforcement:** automated
+
+### WC3-INSPECTION-SHOWCASE: Showcase maps are visible in the editor and fully lit
+
+- **Rule:** A showcase or derived inspection map preplaces every displayed model inside the playable area in war3mapUnits.doo and places real doodads or destructables in war3map.doo, so the World Editor shows the scene without running the script. Set daylight with SetDayNightModels and SetTimeOfDay(12), freeze time only from a timer after the start, call FogEnable(false) and FogMaskEnable(false), start a FOG_OF_WAR_VISIBLE fog modifier over the whole playable rectangle, and clear the war3map.w3i terrain-fog flag 0x2000 (also in the HM3W header). Build one with python3 tools/wc3/derive_showcase.py. This rule does not change campaign missions, which may use terrain fog by design.
+- **Why:** A derived attachment showcase contained only a start location and no doodads, created all models from script, kept the terrain-fog flag and had no daylight setup; it looked empty and dark in the editor and the game.
+- **Verify:** Checks: `check_map_author`. Runs automatically for maps created by derive_showcase.py and maps with "showcase" in the file name; use --showcase for any other inspection map. Static checks do not replace viewing the map in the editor and in the game.
+- **Enforcement:** automated
+
 ### WC3-ONE-STRUCTURAL-CHECK: Repack maps only with the repository MPQ writer
 
 - **Rule:** Write maps with the repository MPQ writer (raw repack keeps the 512-byte header) and re-run the structural check after every repack.

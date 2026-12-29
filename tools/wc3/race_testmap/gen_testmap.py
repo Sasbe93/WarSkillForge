@@ -273,7 +273,8 @@ endfunction
     def s(t): return t.encode('utf8')+b'\0'
     KFLAGS=0x8000|0x0400|0x0020|0x0040|0x0001|ST.ENV_FLAGS  # proven campaign flags: no melee flag, custom forces, hide minimap in preview
     m=6
-    w=struct.pack('<iii',25,1,6059)+s('TRIGSTR_001')+s('Grok Bot')+s('TRIGSTR_002')+s('2')
+    import map_author as _MA
+    w=struct.pack('<iii',25,1,6059)+s('TRIGSTR_001')+s(_MA.author_for(a.out))+s('TRIGSTR_002')+s('2')
     w+=struct.pack('<8f',OX+m*128,OY+m*128,-OX-m*128,-OY-m*128,OX+m*128,-OY-m*128,-OX-m*128,OY+m*128)+struct.pack('<4i',m,m,m,m)+struct.pack('<ii',W-2*m,H-2*m)
     w+=struct.pack('<i',KFLAGS)+b'A'
     w+=struct.pack('<i',-1)+s('')+s('Automatic ability test of a custom race.'+(' No imports.' if a.no_imports else ''))+s(a.title)+s('Test map')

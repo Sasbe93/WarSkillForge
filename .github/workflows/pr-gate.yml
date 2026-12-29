@@ -42,6 +42,7 @@ jobs:
           python3 tools/selftest_agent_setup.py
           python3 tools/selftest_examples.py
           python3 tools/selftest_provenance.py
+          python3 tools/wc3/selftest_map_author.py
           python3 tools/selftest_quality_system.py
           python3 tools/selftest_self_review.py
           python3 tools/feedback/selftest_feedback.py

@@ -26,6 +26,8 @@ those older records too.
    find out your version. Environment variables can supply them as defaults: `VIBEFORGE_AGENT`,
    `VIBEFORGE_AGENT_VERSION`, `VIBEFORGE_MODEL`, `VIBEFORGE_MODEL_VERSION`.
    Follow-up prompts that only answer your question count as prompts too. Do not log your own internal steps.
+   The builders write the latest logged agent and model into the visible map author field as agent (model).
+   Delivery with tools/deliver.py runs tools/wc3/check_map_author.py, which refuses a mismatch.
 2. **Build as usual.** The writer embeds the record automatically: `tools/lib/wc3/mpq.py: write_mpq`. A build with no newly logged prompt is
    marked with a warning in the record.
 3. **Maps not written by that writer** (fix copies, other tools, maps from the user) get the record with
@@ -35,6 +37,17 @@ those older records too.
    backup next to the map (`<map>.human-edited-<time>.<ext>`). The rebuild still replaces the human changes, so tell the user.
 5. **Delivery:** `tools/deliver.py` runs `tools/provenance.py verify`. Without a record, with no logged prompt, or with an
    unrecorded human edit, the map is REFUSED. The gate report lists the prompt count, agents, models and tool versions.
+
+## Derived and showcase maps
+
+Log a new prompt for the derived map's own path before building it. To turn an existing map into an inspection showcase:
+
+    python3 tools/wc3/derive_showcase.py output/Source/Source.w3x --out output/Gallery/Gallery.w3x --name "Model Gallery" --description "Inspection of the selected models." --players "1 player (inspection)" --model hfoo --model hrif
+
+The tool rewrites name, author, description and recommended players, preplaces the models, keeps the terrain and
+assets, adds border doodads when the source has none, and writes the daylight recipe. It replaces the source gameplay
+script; the trigger test generator keeps testing the mission and also rewrites the four header fields.
+Rules: WC3-MAP-AUTHOR-PROVENANCE, WC3-INSPECTION-SHOWCASE in docs/rules/wc3-editor-and-delivery.md.
 
 ## Where the record lives and whether editors keep it
 

@@ -5,6 +5,7 @@ All notable changes to WarSkillForge. Versions follow `VERSION`; older history i
 ## Unreleased
 
 ### Added
+- Dynamic map authors from provenance and derived showcase maps with rewritten headers, preplaced models, doodads and daylight; blocking delivery check `tools/wc3/check_map_author.py` and generator `tools/wc3/derive_showcase.py` (issue #136).
 - New Blender workflow quality standard (`docs/blender-workflow.md`: add-ons, headless viewing, textures, cameras, measurements, comparison sheets, videos, import and export), linked from `docs/README.md`, both checklists and the model skills. New `tools/lint_blender_addons.py --selftest` fails when a Blender add-on is enabled without checking the result and stopping on failure; it runs in `tools/selftest_examples.py` and CI.
 
 ### Changed

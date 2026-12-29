@@ -14,6 +14,7 @@ Tick every line before you hand a map over. The gate checks some lines itself; t
       doodad clusters, edges look like landscape.
 - [ ] The map opens in the World Editor with everything visible.
 - [ ] `python3 tools/wc3/check_doodads_present.py output/<map>.w3x` passes for the map and every bundled test map: `war3map.doo` contains placed doodads. Without them Reforged can show only a flat fog-coloured screen (WC3-DOODADS-PRESENT).
+- [ ] `python3 tools/wc3/check_map_author.py output/<map>.w3x` passes for the map and every bundled test map: the author matches the logged agent and model, derived maps have their own headers, and showcase maps (add `--showcase` if not detected) are preplaced and fully lit.
 - [ ] `Self_Review_<map>.md` answers every question with concrete names, places and times of this map, and admits no shortcut.
 - [ ] My report says honestly what was not tested in game.
 - [ ] Design-coherence checks pass: hero name/archetype, ability target flags vs tooltips, script caps/lifetimes vs tooltips, effect cleanup, item drop usefulness/variety, enemy answers, co-located placements, altar vs hero defeat, named target identity, unexplained gates/dead pauses, and non-obvious interaction signals.

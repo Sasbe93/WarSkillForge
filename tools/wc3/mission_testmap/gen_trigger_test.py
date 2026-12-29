@@ -2576,8 +2576,25 @@ def main():
                 'source_sha256': hashlib.sha256(data).hexdigest(),
             }, indent=1).encode('utf-8')
             from mpq import write_mpq
+            import map_author as MA
             pre = data[:512] if data[:4] == b'HM3W' else b''
-            set_map_name(files, title); pre = set_header_name(pre, title)
+            source_files = dict(files)
+            source_headers = MA.headers(source_files)
+            source_record = MA.P.record_from_wc3_files(files)
+            desc = 'Automatic %s trigger test. Starts the mission sequence and records the results.' % variant
+            if desc == source_headers['description'].strip():
+                desc += ' Regenerated test.'
+            recommended = '1 tester (automatic %s trigger test)' % variant
+            if recommended == source_headers['players'].strip():
+                recommended += ', rebuilt'
+            MA.set_headers(files, dict(name=title, author=MA.author_for(a.out), description=desc, players=recommended))
+            files[MA.DERIVED] = json.dumps({
+                'kind': 'trigger_test',
+                'source_sha256': hashlib.sha256(data).hexdigest(),
+                'source_headers': source_headers,
+                'source_prompt_ids': [q.get('id') for q in (source_record or {}).get('prompts', [])],
+            }, indent=1).encode('utf8')
+            pre = set_header_name(pre, title)
             write_mpq(a.out, files, prefix=pre); print('wrote', a.out, '(%s, %d timer callbacks wrapped)' % (variant, len(timers)))
             import check_jass_calls as CJC
             _jf, _jw = CJC.check_path(a.out)
