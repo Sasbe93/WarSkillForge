@@ -4,6 +4,8 @@ description: Use when changing EXISTING Warcraft III objects (stock or custom un
 ---
 # Modifying existing Warcraft III content
 
+For Blender viewing, texture inspection, previews, measurements, import and export, follow the [Blender workflow](../../docs/blender-workflow.md).
+
 Guide: `docs/wc3-modifying-units.md`.
 
 > **Examples are for learning, never for copying.** Do not copy layout, terrain, story, names, numbers or triggers from any example mission, note or case (good or bad). Take only the principle. Accidentally reusing a few general ideas is fine.

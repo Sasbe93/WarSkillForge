@@ -4,6 +4,9 @@ All notable changes to WarSkillForge. Versions follow `VERSION`; older history i
 
 ## Unreleased
 
+### Added
+- New Blender workflow quality standard (`docs/blender-workflow.md`: add-ons, headless viewing, textures, cameras, measurements, comparison sheets, videos, import and export), linked from `docs/README.md`, both checklists and the model skills. New `tools/lint_blender_addons.py --selftest` fails when a Blender add-on is enabled without checking the result and stopping on failure; it runs in `tools/selftest_examples.py` and CI.
+
 ### Changed
 - `tools/wc3/check_doodads_present.py`: new blocking check that fails maps without placed doodads, which Reforged can render as a flat fog-coloured screen; the race test map generator now places a ring of stock trees and rocks outside the playable area (WC3-DOODADS-PRESENT); added guidance for diagnosing a fog-coloured screen and for handling ambiguous keep-or-remove instructions.
 - Campaign/mission rules strengthened in `docs/rules/`:

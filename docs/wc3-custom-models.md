@@ -1,5 +1,7 @@
 # Building custom unit models from GLB (Warcraft III)
 
+For Blender viewing, texture inspection, previews, measurements, import and export, follow the [Blender workflow](blender-workflow.md).
+
 Use this guide to convert an own-made or clearly licensed 3D model into an animated Warcraft III unit.
 Rules: `WC3-CUSTOM-MODEL-BRIEFING`, `WC3-CUSTOM-MODEL-RIG`, `WC3-CUSTOM-MODEL-ANIMATION` and
 `WC3-CUSTOM-MODEL-VALIDATION` in [docs/rules/wc3-editor-and-delivery.md](rules/wc3-editor-and-delivery.md).

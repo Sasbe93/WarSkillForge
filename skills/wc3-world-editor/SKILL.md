@@ -4,6 +4,8 @@ description: Use for technical Warcraft III World Editor work with WarSkillForge
 ---
 # Warcraft III World Editor technical work
 
+For Blender viewing, texture inspection, previews, measurements, import and export, follow the [Blender workflow](../../docs/blender-workflow.md).
+
 Guides: `docs/wc3-world-editor-technical.md`, `docs/wc3-checker-conventions.md`, `docs/wc3-stock-data.md`, `docs/mission-trigger-test.md`, `docs/race-test-harness.md`. Rules: `docs/rules/wc3-editor-and-delivery.md`.
 
 > **Examples are for learning, never for copying.** Do not copy layout, terrain, story, names, numbers or triggers from any example mission, note or case (good or bad). Take only the principle. Accidentally reusing a few general ideas is fine.

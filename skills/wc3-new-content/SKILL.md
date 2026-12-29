@@ -4,6 +4,8 @@ description: Use when designing or building individual NEW Warcraft III custom u
 ---
 # New Warcraft III units, buildings and heroes
 
+For Blender viewing, texture inspection, previews, measurements, import and export, follow the [Blender workflow](../../docs/blender-workflow.md).
+
 Guide: `docs/wc3-new-units.md`. Rules: `docs/rules/wc3-heroes-abilities-and-units.md`. Review sheet: `tools/wc3/ability_review/CHECKLIST.md`.
 
 > **Examples are for learning, never for copying.** Do not copy layout, terrain, story, names, numbers or triggers from any example mission, note or case (good or bad). Take only the principle. Accidentally reusing a few general ideas is fine.
