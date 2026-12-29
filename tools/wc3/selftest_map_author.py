@@ -238,6 +238,8 @@ def main():
         campaign = dict(good)
         A.set_flags(campaign, A.parse_w3i(good['war3map.w3i'])['flags'] | 0x2000)
         campaign.pop(A.DERIVED)
+        import check_showcase_control as SC
+        campaign['war3map.j'] = campaign['war3map.j'].replace(('// ' + SC.CONTRACT).encode(), b'')
         cp = os.path.join(tmp, 'Campaign.w3x')
         # Restore matching provenance by checking the author separately from campaign lighting.
         prompt(cp, 'Claude Code', 'model-beta')

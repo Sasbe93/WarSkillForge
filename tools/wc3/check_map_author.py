@@ -446,9 +446,12 @@ def check(path, showcase=False, source=None, env=None):
         E += author_errors(path, files, env)
         E += derived_errors(path, files, source)
         meta = json.loads(files[A.DERIVED].decode('utf8')) if A.DERIVED in files else {}
-        if meta.get('kind') == 'showcase' or showcase or (
-                not meta and not A.TEST_META in files and re.search(r'showcase', os.path.basename(path), re.I)):
+        import check_showcase_control as SC
+        original = meta.get('kind') == 'showcase' or showcase or (
+                not meta and not A.TEST_META in files and re.search(r'showcase', os.path.basename(path), re.I))
+        if original or SC.is_showcase(path, files, showcase):
             E += showcase_errors(files)
+            E += SC.errors(files)
             if data[:4] == b'HM3W':
                 e = data.index(b'\0', 8)
                 hf = struct.unpack_from('<i', data, e + 1)[0]

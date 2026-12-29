@@ -20,6 +20,7 @@ import forge_provenance as P
 import map_author as A
 import check_map_author as C
 import check_doodads_present as CD
+import check_showcase_control as SC
 from mpq import write_mpq
 from testmap_doodads import border_ring, TILESET_BORDER
 
@@ -52,7 +53,7 @@ def height(w3e, x, y):
     return (h - 8192) / 4.0 + ((w3e[q + 6] & 15) - 2) * 128.0, bool(w3e[q + 4] & 0x40)
 
 
-def unit_record(uid, x, y, z, cid, skin=False, owner=15):
+def unit_record(uid, x, y, z, cid, skin=False, owner=0):
     b = uid.encode('ascii') + struct.pack('<i7f', 0, x, y, z, math.radians(270), 1, 1, 1)
     if skin:
         b += uid.encode('ascii')
@@ -248,7 +249,17 @@ def derive(source, out, name, description, players, models=None):
         occupied.append(pos)
         if first is None:
             first = dict(x=pos[0], y=pos[1])
-    files['war3mapUnits.doo'] = ud[:12] + struct.pack('<i', len(units) + len(added)) + ud[16:] + b''.join(added)
+    # Every displayed model belongs to the inspecting player. Keep start locations and ground items.
+    items = SC.item_ids(files)
+    kept_items = sorted({u['id'] for u in units if u['id'] in items})
+    records = []
+    for u in units:
+        rec = u['record']
+        if u['id'] != 'sloc' and u['id'] not in items:
+            off = 37 + (4 if parsed['skin'] else 0)
+            rec = rec[:off] + struct.pack('<i', 0) + rec[off + 4:]
+        records.append(rec)
+    files['war3mapUnits.doo'] = ud[:12] + struct.pack('<i', len(units) + len(added)) + b''.join(records) + b''.join(added)
 
     gl, funcs = configuration(j)
     rewritten = []
@@ -267,7 +278,42 @@ def derive(source, out, name, description, players, models=None):
     x0, y0, x1, y1 = b
     cam = (first['x'], first['y']) if first else (cx, cy)
     rect = 'Rect(%.1f, %.1f, %.1f, %.1f)' % (x0, y0, x1, y1)
-    own = ['function InspectionDaylight takes nothing returns nothing',
+    hidden = sorted(SC.hidden_abilities(files))
+    own = ['function InspectionLabel takes unit u returns nothing',
+           '    local texttag t = CreateTextTag()',
+           '    call SetTextTagText(t, GetUnitName(u), 0.022)',
+           '    call SetTextTagPosUnit(t, u, 140.0)',
+           '    call SetTextTagColor(t, 255, 255, 255, 255)',
+           '    call SetTextTagPermanent(t, true)',
+           '    call SetTextTagVisibility(t, true)',
+           '    set t = null',
+           'endfunction',
+           'function InspectionModels takes nothing returns nothing',
+           '    local group g = CreateGroup()',
+           '    local unit u = null',
+           '    local rect area = GetWorldBounds()',
+           '    // ' + SC.CONTRACT,
+           '    call EnableUserControl(true)',
+           '    call EnableUserUI(true)',
+           '    call GroupEnumUnitsInRect(g, area, null)',
+           '    loop',
+           '        set u = FirstOfGroup(g)',
+           '        exitwhen u == null',
+           '        call GroupRemoveUnit(g, u)',
+           "        if GetOwningPlayer(u) != Player(0) then",
+           '            call SetUnitOwner(u, Player(0), true)',
+           '        endif',
+           '        call ShowUnit(u, true)',
+           '        call PauseUnit(u, false)',
+           ] + ["        call UnitRemoveAbility(u, '%s')" % a for a in hidden] + [
+           '        call InspectionLabel(u)',
+           '    endloop',
+           '    call DestroyGroup(g)',
+           '    call RemoveRect(area)',
+           '    set g = null',
+           '    set area = null',
+           'endfunction',
+           'function InspectionDaylight takes nothing returns nothing',
            '    call SetTimeOfDay(12.0)',
            '    call SuspendTimeOfDay(true)',
            '    call FogEnable(false)',
@@ -284,9 +330,10 @@ def derive(source, out, name, description, players, models=None):
            '    call FogMaskEnable(false)',
            '    call FogModifierStart(CreateFogModifierRect(Player(0), FOG_OF_WAR_VISIBLE, %s, true, false))' % rect,
            '    call TimerStart(CreateTimer(), 1.0, false, function InspectionDaylight)',
+           '    call InspectionModels()',
            'endfunction']
-    if any(re.match(r'function\s+InspectionDaylight\b', f) for f in rewritten):
-        raise ValueError('source configuration conflicts with InspectionDaylight')
+    if any(re.match(r'function\s+(InspectionDaylight|InspectionLabel|InspectionModels)\b', f) for f in rewritten):
+        raise ValueError('source configuration conflicts with an Inspection function')
     # Functions must be declared before the functions that call them.
     before = [f for f in rewritten if not re.match(r'function\s+(config|InitCustomPlayerSlots|InitCustomTeams|InitAllyPriorities|CreateAllUnits)\b', f)]
     script = ('globals\n' + '\n'.join(gl) + '\nendglobals\n' if gl else '')
@@ -315,6 +362,8 @@ def derive(source, out, name, description, players, models=None):
         'source_headers': old,
         'source_prompt_ids': [p.get('id') for p in (src_rec or {}).get('prompts', [])],
         'models': sorted(set(wanted) | {u['id'] for u in all_units}),
+        'items': kept_items,
+        'contract': SC.CONTRACT,
     }, indent=1).encode('utf8')
     o = data.find(b'MPQ\x1a')
     prefix = data[:o] if o > 0 else b''
@@ -324,7 +373,7 @@ def derive(source, out, name, description, players, models=None):
         body = b'HM3W' + struct.pack('<i', 0) + name.encode('utf8') + b'\0' + struct.pack('<ii', flags, 1)
         prefix = body + bytes(512 - len(body))
 
-    early = C.showcase_errors(files)
+    early = C.showcase_errors(files) + SC.errors(files)
     if early:
         raise ValueError('\n'.join(early))
     if os.path.exists(out):

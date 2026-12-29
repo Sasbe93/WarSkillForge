@@ -46,8 +46,10 @@ Log a new prompt for the derived map's own path before building it. To turn an e
 
 The tool rewrites name, author, description and recommended players, preplaces the models, keeps the terrain and
 assets, adds border doodads when the source has none, and writes the daylight recipe. It replaces the source gameplay
-script; the trigger test generator keeps testing the mission and also rewrites the four header fields.
-Rules: WC3-MAP-AUTHOR-PROVENANCE, WC3-INSPECTION-SHOWCASE in docs/rules/wc3-editor-and-delivery.md.
+script, discarding its test harness; the trigger test generator keeps testing the mission and also rewrites the four header fields.
+Every displayed model belongs to player 0 and carries a permanent name label that follows it. The generated script declares
+that the showcase contains no tests and leaves the models freely controllable.
+Rules: WC3-MAP-AUTHOR-PROVENANCE, WC3-INSPECTION-SHOWCASE, WC3-SHOWCASE-CONTROL in docs/rules/wc3-editor-and-delivery.md.
 
 ## Where the record lives and whether editors keep it
 

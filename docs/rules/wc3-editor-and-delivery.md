@@ -43,6 +43,13 @@ Maps with zero placed doodads can render as a flat fog-coloured screen in Warcra
 - **Verify:** Checks: `check_map_author`. Runs automatically for maps created by derive_showcase.py and maps with "showcase" in the file name; use --showcase for any other inspection map. Static checks do not replace viewing the map in the editor and in the game.
 - **Enforcement:** automated
 
+### WC3-SHOWCASE-CONTROL: Model showcases are calm, labelled and freely controllable
+
+- **Rule:** A model showcase contains no tests: all models are fully visible, labelled, freely selectable, movable and controllable, and never paused. Declare this in the script with the comment // MODEL_SHOWCASE: no tests; every model is visible, labelled and freely controllable. Put test harnesses, test-result output, dialogs and cinematics in separate maps. Every displayed model belongs to Player(0) and has a permanent name label that follows it. Keep fog and the black mask off, and remove Locust or permanent invisibility from displayed models. Never pause models, freeze their animation, hide them, transfer them to another player or disable player control. This applies to custom race, unit, building and attachment showcases; campaign missions and separate test maps keep their own rules.
+- **Why:** A showcase paused every model and read like a test map, so the player could neither inspect the models in motion nor control them.
+- **Verify:** Checks: `check_showcase_control`. Runs automatically through `check_map_author` at delivery for derived showcases, maps with "showcase" in the file name or displayed map name, and scripts declaring the contract; use --showcase for other inspection maps. `tools/wc3/derive_showcase.py` generates a compliant map. Self-test: `python3 tools/wc3/selftest_showcase_control.py`. Static checks do not replace viewing the map in the game.
+- **Enforcement:** automated
+
 ### WC3-PREPLACED-START: Pre-place the complete start state
 
 - **Rule:** In campaign missions and custom maps with a fixed start state, every building and unit that exists at mission start is stored in `war3mapUnits.doo`: player and enemy bases, starting armies and heroes, creeps, neutral objects and quest units. Do not create this start state in `main`, initialization triggers, helpers, immediate timers or difficulty-selection dialogs. Standard melee creation by the game's own melee initialization is unchanged.
