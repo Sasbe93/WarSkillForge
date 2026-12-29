@@ -414,6 +414,7 @@ Pathing-blocking doodads/destructables (non-tree; trees have own symmetry) must 
 ## Farm props need a farm scene (ranked; owner: "Warum liegt hier Stroh/Heu?")
 - Hay bales/clumps (LOhb, LOhc, LOrh), hay carts (LOch/LOcb/LOrc/LOxx), troughs LOtr, wheelbarrows LOwb/LOwr, hitching posts LOhp are artificial props and only stand in a farm scene: a fence (VOfs/VOas/VOfl/VOal/NOfl/NOal/LOsw) or >=3 farm props within 450 wu, at an edge (<=3 cells). A market, shop or camp alone is no context.
 - Builder: farm ids are removed from context_scatter and edge-theme filler; camp themes use fire pits/trash instead of carts/wheelbarrows; m.farmstead(c) builds the scene (fence run + bale + hay clump + cart + trough + wheelbarrow), moved to an edge like graveyards.
+- Fences dress owned enclosures with a purpose and an entrance, not map edges or paths. A ranked town map can declare `FENCE_THEME: town :: <description>` in its Design Note; see `docs/rules/wc3-fences.md`.
 
 ## Dynamic scenes
 - Camp scenes are composed dynamically per location with `tools/wc3/scene_compose.py` from tileset, local terrain (path, cliff, water, trees, open), creep family, purpose and map seed. Fixed scene example lists are not used.

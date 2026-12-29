@@ -12,6 +12,7 @@ Guide: `docs/wc3-map-design.md` (general, campaign, multiplayer, fun maps). Rule
 - Organic terrain: several cliff levels with visible ramps, varied edges, landmarks, no tile squares, no straight shorelines, no large empty areas.
 - Every reachable region has a reason to go there (camp, scene, objective, secret). Items come from creep drops, crates or rewards, not from open ground.
 - Doodads have a purpose and a mix: vary types, sizes, density and grouping; never repeat a cluster or copy a previous mission's decoration. Trees are harvestable and reachable near the base.
+- Use fences only to dress a specific enclosure with an owner, a purpose and a visible opening, never to mark map boundaries, line paths or separate generic zones. Vary other boundaries with hedges, walls, trees, rocks, ditches or buildings. `check_fence_budget` blocks campaign and mission maps over the map or quarter budget unless the Design Note declares the enclosures; ranked and custom town maps can declare a town theme. See `docs/rules/wc3-fences.md`.
 - Bases and mines: the main has a free build area, mines have their back to a blocker, minimum mine distances hold, enemy bases are not always raised with one choke.
 - Creeps: camps have real behaviour in the script, face outward and stand at sensible distances.
 - Pacing: first contact early, pressure from two sources, difficulty matched to the chapter position.

@@ -9,6 +9,7 @@ Guide: `docs/wc3-ranked-maps.md`. Generators: `tools/ranked/wc3/`. Check: `pytho
 > **Examples are for learning, never for copying.** Do not copy layout, terrain, story, names, numbers or triggers from any example mission, note or case (good or bad). Take only the principle. Accidentally reusing a few general ideas is fine.
 
 ## Principles
+- Town and ranked maps may declare a town fence theme in the Design Note; each fence should still enclose an owned property with an entrance. See `docs/rules/wc3-fences.md` (`check_fence_budget`).
 - Model the map on the current ladder pool: measure it (data in `data/reference_metrics/`), do not guess.
 - Symmetry within tolerance; fair expansions; gold mines with their back to a blocker and minimum distances.
 - Camps: distance from bases, drops and behaviour real in the script; guards close to what they guard; neutral buildings guarded and not overused.

@@ -1,0 +1,1055 @@
+[
+  {
+    "name": "no fences",
+    "parts": [],
+    "exit": 0,
+    "contains": [
+      "no fence pieces"
+    ]
+  },
+  {
+    "name": "sparse fences within budget",
+    "parts": [
+      {
+        "kind": "line",
+        "x": -6000,
+        "y": -4000,
+        "n": 3
+      },
+      {
+        "kind": "line",
+        "x": 1000,
+        "y": 1000,
+        "n": 4
+      },
+      {
+        "kind": "line",
+        "x": -4000,
+        "y": 1000,
+        "n": 3
+      }
+    ],
+    "exit": 0,
+    "contains": [
+      "3 runs"
+    ]
+  },
+  {
+    "name": "long boundary fence fails",
+    "parts": [
+      {
+        "kind": "line",
+        "x": -8000,
+        "y": -5900,
+        "n": 40
+      }
+    ],
+    "exit": 1,
+    "contains": [
+      "FAIL fence_map_budget",
+      "FAIL fence_quarter_budget"
+    ]
+  },
+  {
+    "name": "distributed fences exceed map budget",
+    "parts": [
+      {
+        "kind": "line",
+        "x": -8000,
+        "y": -5000,
+        "n": 10
+      },
+      {
+        "kind": "line",
+        "x": 1000,
+        "y": -5000,
+        "n": 10
+      },
+      {
+        "kind": "line",
+        "x": -8000,
+        "y": 1000,
+        "n": 10
+      },
+      {
+        "kind": "line",
+        "x": 1000,
+        "y": 1000,
+        "n": 10
+      }
+    ],
+    "exit": 1,
+    "contains": [
+      "FAIL fence_map_budget"
+    ],
+    "absent": [
+      "fence_quarter_budget"
+    ]
+  },
+  {
+    "name": "concentrated fences exceed quarter budget",
+    "parts": [
+      {
+        "kind": "line",
+        "x": -6000,
+        "y": -4000,
+        "n": 14
+      }
+    ],
+    "exit": 1,
+    "contains": [
+      "FAIL fence_quarter_budget"
+    ],
+    "absent": [
+      "fence_map_budget"
+    ]
+  },
+  {
+    "name": "oversized fences exceed length budget",
+    "parts": [
+      {
+        "kind": "line",
+        "x": -7000,
+        "y": -4000,
+        "n": 4,
+        "scale": 5,
+        "step": 1400
+      }
+    ],
+    "exit": 1,
+    "contains": [
+      "FAIL fence_quarter_budget"
+    ]
+  },
+  {
+    "name": "small map has smaller budget",
+    "size": [
+      64,
+      64
+    ],
+    "parts": [
+      {
+        "kind": "line",
+        "x": -3000,
+        "y": -3000,
+        "n": 9
+      }
+    ],
+    "exit": 1,
+    "contains": [
+      "FAIL fence_quarter_budget"
+    ]
+  },
+  {
+    "name": "missing design note does not skip check",
+    "no_note": true,
+    "parts": [
+      {
+        "kind": "line",
+        "x": -6000,
+        "y": -4000,
+        "n": 14
+      }
+    ],
+    "exit": 1,
+    "contains": [
+      "FAIL fence_quarter_budget"
+    ]
+  },
+  {
+    "name": "stock fence VOfl",
+    "parts": [
+      {
+        "kind": "line",
+        "x": -6000,
+        "y": -4000,
+        "n": 14,
+        "id": "VOfl"
+      }
+    ],
+    "exit": 1,
+    "contains": [
+      "14 fence pieces"
+    ]
+  },
+  {
+    "name": "stock fence VOal",
+    "parts": [
+      {
+        "kind": "line",
+        "x": -6000,
+        "y": -4000,
+        "n": 14,
+        "id": "VOal"
+      }
+    ],
+    "exit": 1,
+    "contains": [
+      "14 fence pieces"
+    ]
+  },
+  {
+    "name": "stock fence VOfs",
+    "parts": [
+      {
+        "kind": "line",
+        "x": -6000,
+        "y": -4000,
+        "n": 14,
+        "id": "VOfs"
+      }
+    ],
+    "exit": 1,
+    "contains": [
+      "14 fence pieces"
+    ]
+  },
+  {
+    "name": "stock fence VOas",
+    "parts": [
+      {
+        "kind": "line",
+        "x": -6000,
+        "y": -4000,
+        "n": 14,
+        "id": "VOas"
+      }
+    ],
+    "exit": 1,
+    "contains": [
+      "14 fence pieces"
+    ]
+  },
+  {
+    "name": "stock fence NOfl",
+    "parts": [
+      {
+        "kind": "line",
+        "x": -6000,
+        "y": -4000,
+        "n": 14,
+        "id": "NOfl"
+      }
+    ],
+    "exit": 1,
+    "contains": [
+      "14 fence pieces"
+    ]
+  },
+  {
+    "name": "stock fence NOal",
+    "parts": [
+      {
+        "kind": "line",
+        "x": -6000,
+        "y": -4000,
+        "n": 14,
+        "id": "NOal"
+      }
+    ],
+    "exit": 1,
+    "contains": [
+      "14 fence pieces"
+    ]
+  },
+  {
+    "name": "non-fence props are not counted",
+    "parts": [
+      {
+        "kind": "line",
+        "x": -8000,
+        "y": -5900,
+        "n": 40,
+        "id": "LTlt"
+      }
+    ],
+    "exit": 0,
+    "contains": [
+      "no fence pieces"
+    ]
+  },
+  {
+    "name": "declared enclosures pass",
+    "parts": [
+      {
+        "kind": "enclosure",
+        "x": -6000,
+        "y": -4000
+      },
+      {
+        "kind": "enclosure",
+        "x": -3000,
+        "y": -4000
+      },
+      {
+        "kind": "enclosure",
+        "x": 3000,
+        "y": -4000
+      },
+      {
+        "kind": "enclosure",
+        "x": -6000,
+        "y": 2000
+      },
+      {
+        "kind": "enclosure",
+        "x": -3000,
+        "y": 2000
+      }
+    ],
+    "exit": 0,
+    "contains": [
+      "60 fence pieces",
+      "declared enclosures account"
+    ]
+  },
+  {
+    "name": "undeclared extra run still fails",
+    "parts": [
+      {
+        "kind": "enclosure",
+        "x": -6000,
+        "y": -4000
+      },
+      {
+        "kind": "enclosure",
+        "x": -3000,
+        "y": -4000
+      },
+      {
+        "kind": "enclosure",
+        "x": 3000,
+        "y": -4000
+      },
+      {
+        "kind": "enclosure",
+        "x": -6000,
+        "y": 2000
+      },
+      {
+        "kind": "enclosure",
+        "x": -3000,
+        "y": 2000
+      },
+      {
+        "kind": "line",
+        "x": 2000,
+        "y": 3000,
+        "n": 14
+      }
+    ],
+    "exit": 1,
+    "contains": [
+      "FAIL fence_quarter_budget: north-east has 14 undeclared"
+    ]
+  },
+  {
+    "name": "missing owner fails",
+    "parts": [
+      {
+        "kind": "enclosure",
+        "x": -3000,
+        "y": -4000
+      },
+      {
+        "kind": "enclosure",
+        "x": 3000,
+        "y": -4000
+      },
+      {
+        "kind": "enclosure",
+        "x": -6000,
+        "y": 2000
+      },
+      {
+        "kind": "enclosure",
+        "x": -3000,
+        "y": 2000
+      },
+      {
+        "kind": "enclosure",
+        "x": -6000,
+        "y": -4000,
+        "changes": {
+          "owner": null
+        }
+      }
+    ],
+    "exit": 1,
+    "contains": [
+      "missing owner"
+    ]
+  },
+  {
+    "name": "missing purpose fails",
+    "parts": [
+      {
+        "kind": "enclosure",
+        "x": -3000,
+        "y": -4000
+      },
+      {
+        "kind": "enclosure",
+        "x": 3000,
+        "y": -4000
+      },
+      {
+        "kind": "enclosure",
+        "x": -6000,
+        "y": 2000
+      },
+      {
+        "kind": "enclosure",
+        "x": -3000,
+        "y": 2000
+      },
+      {
+        "kind": "enclosure",
+        "x": -6000,
+        "y": -4000,
+        "changes": {
+          "purpose": null
+        }
+      }
+    ],
+    "exit": 1,
+    "contains": [
+      "missing purpose"
+    ]
+  },
+  {
+    "name": "missing opening fails",
+    "parts": [
+      {
+        "kind": "enclosure",
+        "x": -3000,
+        "y": -4000
+      },
+      {
+        "kind": "enclosure",
+        "x": 3000,
+        "y": -4000
+      },
+      {
+        "kind": "enclosure",
+        "x": -6000,
+        "y": 2000
+      },
+      {
+        "kind": "enclosure",
+        "x": -3000,
+        "y": 2000
+      },
+      {
+        "kind": "enclosure",
+        "x": -6000,
+        "y": -4000,
+        "changes": {
+          "opening": null
+        }
+      }
+    ],
+    "exit": 1,
+    "contains": [
+      "missing opening"
+    ]
+  },
+  {
+    "name": "placeholder owner fails",
+    "parts": [
+      {
+        "kind": "enclosure",
+        "x": -3000,
+        "y": -4000
+      },
+      {
+        "kind": "enclosure",
+        "x": 3000,
+        "y": -4000
+      },
+      {
+        "kind": "enclosure",
+        "x": -6000,
+        "y": 2000
+      },
+      {
+        "kind": "enclosure",
+        "x": -3000,
+        "y": 2000
+      },
+      {
+        "kind": "enclosure",
+        "x": -6000,
+        "y": -4000,
+        "changes": {
+          "owner": "TODO"
+        }
+      }
+    ],
+    "exit": 1,
+    "contains": [
+      "owner must be concrete"
+    ]
+  },
+  {
+    "name": "blocked opening fails",
+    "parts": [
+      {
+        "kind": "enclosure",
+        "x": -3000,
+        "y": -4000
+      },
+      {
+        "kind": "enclosure",
+        "x": 3000,
+        "y": -4000
+      },
+      {
+        "kind": "enclosure",
+        "x": -6000,
+        "y": 2000
+      },
+      {
+        "kind": "enclosure",
+        "x": -3000,
+        "y": 2000
+      },
+      {
+        "kind": "enclosure",
+        "x": -6000,
+        "y": -4000,
+        "changes": {
+          "opening": "-6384,-3616 northern gate"
+        }
+      }
+    ],
+    "exit": 1,
+    "contains": [
+      "opening lies on a fence"
+    ]
+  },
+  {
+    "name": "boundary purpose fails",
+    "parts": [
+      {
+        "kind": "line",
+        "x": -6000,
+        "y": -4000,
+        "n": 14
+      }
+    ],
+    "note": [
+      "FENCE_ENCLOSURE: area=-6100,-4500,-2000,-3500 :: owner=the mayor :: purpose=mark the map boundary :: opening=-6200,-4000 western gate"
+    ],
+    "exit": 1,
+    "contains": [
+      "not an enclosure"
+    ]
+  },
+  {
+    "name": "partial area does not declare a run",
+    "parts": [
+      {
+        "kind": "line",
+        "x": -6000,
+        "y": -4000,
+        "n": 14
+      }
+    ],
+    "note": [
+      "FENCE_ENCLOSURE: area=-6100,-4500,-5200,-3500 :: owner=the farmer :: purpose=sheep pasture :: opening=-6200,-4000 western gate"
+    ],
+    "exit": 1,
+    "contains": [
+      "no complete fence run",
+      "FAIL fence_quarter_budget"
+    ]
+  },
+  {
+    "name": "one declaration cannot cover distant yards",
+    "parts": [
+      {
+        "kind": "enclosure",
+        "x": -6000,
+        "y": -4000,
+        "declare": false
+      },
+      {
+        "kind": "enclosure",
+        "x": -3000,
+        "y": -4000,
+        "declare": false
+      },
+      {
+        "kind": "enclosure",
+        "x": 3000,
+        "y": -4000,
+        "declare": false
+      },
+      {
+        "kind": "enclosure",
+        "x": -6000,
+        "y": 2000,
+        "declare": false
+      },
+      {
+        "kind": "enclosure",
+        "x": -3000,
+        "y": 2000,
+        "declare": false
+      }
+    ],
+    "note": [
+      "FENCE_ENCLOSURE: area=-7000,-5000,4000,3000 :: owner=the farmer :: purpose=sheep pasture :: opening=-6000,-4384 southern gate"
+    ],
+    "exit": 1,
+    "contains": [
+      "separate fence groups"
+    ]
+  },
+  {
+    "name": "commented declaration is ignored",
+    "parts": [
+      {
+        "kind": "enclosure",
+        "x": -6000,
+        "y": -4000,
+        "declare": false
+      },
+      {
+        "kind": "enclosure",
+        "x": -3000,
+        "y": -4000,
+        "declare": false
+      },
+      {
+        "kind": "enclosure",
+        "x": 3000,
+        "y": -4000,
+        "declare": false
+      },
+      {
+        "kind": "enclosure",
+        "x": -6000,
+        "y": 2000,
+        "declare": false
+      },
+      {
+        "kind": "enclosure",
+        "x": -3000,
+        "y": 2000,
+        "declare": false
+      }
+    ],
+    "comment": "FENCE_ENCLOSURE: area=-6420,-4420,-5580,-3580 :: owner=the farmer :: purpose=sheep pasture :: opening=-6000,-4384 southern gate",
+    "exit": 1,
+    "contains": [
+      "0 declared"
+    ]
+  },
+  {
+    "name": "neighbouring chapter note is not used",
+    "parts": [
+      {
+        "kind": "enclosure",
+        "x": -6000,
+        "y": -4000,
+        "declare": false
+      },
+      {
+        "kind": "enclosure",
+        "x": -3000,
+        "y": -4000,
+        "declare": false
+      },
+      {
+        "kind": "enclosure",
+        "x": 3000,
+        "y": -4000,
+        "declare": false
+      },
+      {
+        "kind": "enclosure",
+        "x": -6000,
+        "y": 2000,
+        "declare": false
+      },
+      {
+        "kind": "enclosure",
+        "x": -3000,
+        "y": 2000,
+        "declare": false
+      }
+    ],
+    "other_note": true,
+    "exit": 1,
+    "contains": [
+      "0 declared"
+    ]
+  },
+  {
+    "name": "explicit note argument",
+    "parts": [
+      {
+        "kind": "enclosure",
+        "x": -6000,
+        "y": -4000
+      },
+      {
+        "kind": "enclosure",
+        "x": -3000,
+        "y": -4000
+      },
+      {
+        "kind": "enclosure",
+        "x": 3000,
+        "y": -4000
+      },
+      {
+        "kind": "enclosure",
+        "x": -6000,
+        "y": 2000
+      },
+      {
+        "kind": "enclosure",
+        "x": -3000,
+        "y": 2000
+      }
+    ],
+    "explicit_note": "arg",
+    "exit": 0
+  },
+  {
+    "name": "delivery note environment",
+    "parts": [
+      {
+        "kind": "enclosure",
+        "x": -6000,
+        "y": -4000
+      },
+      {
+        "kind": "enclosure",
+        "x": -3000,
+        "y": -4000
+      },
+      {
+        "kind": "enclosure",
+        "x": 3000,
+        "y": -4000
+      },
+      {
+        "kind": "enclosure",
+        "x": -6000,
+        "y": 2000
+      },
+      {
+        "kind": "enclosure",
+        "x": -3000,
+        "y": 2000
+      }
+    ],
+    "explicit_note": "env",
+    "exit": 0
+  },
+  {
+    "name": "campaign cannot claim town theme",
+    "parts": [
+      {
+        "kind": "line",
+        "x": -6000,
+        "y": -4000,
+        "n": 14
+      }
+    ],
+    "note": [
+      "FENCE_THEME: town :: Household gardens and livestock yards surround the market town"
+    ],
+    "exit": 1,
+    "contains": [
+      "FAIL fence_theme",
+      "FAIL fence_quarter_budget"
+    ]
+  },
+  {
+    "name": "singleplayer cannot claim town theme",
+    "form": "singleplayer",
+    "parts": [
+      {
+        "kind": "line",
+        "x": -6000,
+        "y": -4000,
+        "n": 14
+      }
+    ],
+    "note": [
+      "FENCE_THEME: town :: Household gardens and livestock yards surround the market town"
+    ],
+    "exit": 1,
+    "contains": [
+      "FAIL fence_theme"
+    ]
+  },
+  {
+    "name": "ranked town theme passes",
+    "form": "ranked",
+    "parts": [
+      {
+        "kind": "line",
+        "x": -8000,
+        "y": -5900,
+        "n": 40
+      }
+    ],
+    "note": [
+      "FENCE_THEME: town :: Household gardens and livestock yards surround the market town"
+    ],
+    "exit": 0,
+    "contains": [
+      "with town theme"
+    ],
+    "absent": [
+      "WARN ",
+      "FAIL "
+    ]
+  },
+  {
+    "name": "ranked delivery with town theme passes",
+    "form": "singleplayer",
+    "args": [
+      "--ranked"
+    ],
+    "parts": [
+      {
+        "kind": "line",
+        "x": -8000,
+        "y": -5900,
+        "n": 40
+      }
+    ],
+    "note": [
+      "FENCE_THEME: town :: Household gardens and livestock yards surround the market town"
+    ],
+    "exit": 0,
+    "contains": [
+      "with town theme"
+    ]
+  },
+  {
+    "name": "custom town theme passes",
+    "form": "custom",
+    "parts": [
+      {
+        "kind": "line",
+        "x": -8000,
+        "y": -5900,
+        "n": 40
+      }
+    ],
+    "note": [
+      "FENCE_THEME: town :: Household gardens and livestock yards surround the market town"
+    ],
+    "exit": 0,
+    "contains": [
+      "with town theme"
+    ]
+  },
+  {
+    "name": "ranked overuse warns",
+    "form": "melee",
+    "parts": [
+      {
+        "kind": "line",
+        "x": -8000,
+        "y": -5900,
+        "n": 40
+      }
+    ],
+    "exit": 0,
+    "contains": [
+      "WARN fence_map_budget"
+    ]
+  },
+  {
+    "name": "forced mission mode blocks ranked declaration",
+    "form": "ranked",
+    "args": [
+      "--mission"
+    ],
+    "parts": [
+      {
+        "kind": "line",
+        "x": -8000,
+        "y": -5900,
+        "n": 40
+      }
+    ],
+    "note": [
+      "FENCE_THEME: town :: Household gardens and livestock yards surround the market town"
+    ],
+    "exit": 1,
+    "contains": [
+      "FAIL fence_theme"
+    ]
+  },
+  {
+    "name": "town theme needs a reason",
+    "form": "ranked",
+    "parts": [
+      {
+        "kind": "line",
+        "x": -6000,
+        "y": -4000,
+        "n": 2
+      }
+    ],
+    "note": [
+      "FENCE_THEME: town :: TODO"
+    ],
+    "exit": 0,
+    "contains": [
+      "WARN fence_theme"
+    ]
+  },
+  {
+    "name": "custom town remains bounded",
+    "form": "custom",
+    "parts": [
+      {
+        "kind": "scattered",
+        "n": 142,
+        "x": -8100,
+        "y": -6000,
+        "cols": 12,
+        "spacing": 400
+      }
+    ],
+    "exit": 1,
+    "contains": [
+      "FAIL fence_quarter_budget"
+    ],
+    "note": [
+      "FENCE_THEME: town :: Household gardens and livestock yards surround the market town"
+    ]
+  },
+  {
+    "name": "custom copy of fence counted",
+    "parts": [
+      {
+        "kind": "line",
+        "x": -6000,
+        "y": -4000,
+        "n": 14,
+        "id": "D000"
+      }
+    ],
+    "custom": {
+      "base": "VOfl",
+      "id": "D000"
+    },
+    "exit": 1,
+    "contains": [
+      "14 fence pieces"
+    ]
+  },
+  {
+    "name": "custom fence model counted",
+    "parts": [
+      {
+        "kind": "line",
+        "x": -6000,
+        "y": -4000,
+        "n": 14,
+        "id": "D001"
+      }
+    ],
+    "custom": {
+      "base": "LTlt",
+      "id": "D001",
+      "model": "Doodads\\Custom\\WoodenFence\\WoodenFence"
+    },
+    "exit": 1,
+    "contains": [
+      "14 fence pieces"
+    ]
+  },
+  {
+    "name": "doodad layout roc",
+    "layout": "roc",
+    "parts": [
+      {
+        "kind": "line",
+        "x": -6000,
+        "y": -4000,
+        "n": 14
+      }
+    ],
+    "exit": 1,
+    "contains": [
+      "14 fence pieces"
+    ]
+  },
+  {
+    "name": "doodad layout skin",
+    "layout": "skin",
+    "parts": [
+      {
+        "kind": "line",
+        "x": -6000,
+        "y": -4000,
+        "n": 14
+      }
+    ],
+    "exit": 1,
+    "contains": [
+      "14 fence pieces"
+    ]
+  },
+  {
+    "name": "doodad layout v13",
+    "layout": "v13",
+    "parts": [
+      {
+        "kind": "line",
+        "x": -6000,
+        "y": -4000,
+        "n": 14
+      }
+    ],
+    "exit": 1,
+    "contains": [
+      "14 fence pieces"
+    ]
+  },
+  {
+    "name": "truncated doodads fail",
+    "parts": [
+      {
+        "kind": "line",
+        "x": -6000,
+        "y": -4000,
+        "n": 2
+      }
+    ],
+    "truncate": true,
+    "exit": 1,
+    "contains": [
+      "FAIL fence_data"
+    ]
+  },
+  {
+    "name": "missing terrain fails",
+    "parts": [
+      {
+        "kind": "line",
+        "x": -6000,
+        "y": -4000,
+        "n": 2
+      }
+    ],
+    "missing": "terrain",
+    "exit": 1,
+    "contains": [
+      "FAIL fence_data"
+    ]
+  }
+]

@@ -15,6 +15,7 @@ INVULN_OK :: <unit or id> :: <reason>      (only when a non-critter unit stays i
 BOT_LEVEL: <simple|standard|advanced> :: <what the bots do>      (when computer player slots are scripted as bots)
 MODEL_SOURCE: <stock|imported|new> :: <reason>      (when the map defines custom units or heroes)
 TARGET_VERSION: <version> :: <reason>      (only when the map deliberately targets a newer game/editor version than TFT 1.31)
+Fences (optional declarations): when the map needs more fences than its budget, add one line per enclosure using FENCE_ENCLOSURE with area, owner, purpose and opening; see docs/rules/wc3-fences.md.
 
 ## Campaign outline
 Chapter list of the campaign this mission belongs to (a stand-alone mission still gets a short outline first).

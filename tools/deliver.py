@@ -160,6 +160,16 @@ def gate(mp, ranked=False, note=None, no_tests=None, require_tests=None):
             'fails': doodad_lines if doodad_rc else []}
         if doodad_rc != 0:
             rep['problems'].append('check_doodads_present: ' + (' '.join(doodad_lines) or doodad_out.strip()))
+        fence_args = [sys.executable, 'tools/wc3/check_fence_budget.py', os.path.abspath(mp), '--ranked']
+        fence_note = find_note(mp, note)
+        if fence_note:
+            fence_args += ['--note', os.path.abspath(fence_note)]
+        fence_rc, fence_out = run(fence_args)
+        rep['checks']['check_fence_budget'] = {
+            'status': 'OK' if fence_rc == 0 else 'FAIL',
+            'fails': [l for l in fence_out.splitlines() if l.startswith('FAIL')] if fence_rc else []}
+        if fence_rc != 0:
+            rep['problems'].append('check_fence_budget: ' + fence_out.strip())
         tool = 'tools/wc3/check_ranked_wc3.py'
         rc, out = run([sys.executable, tool, mp])
         st, fails = classify(out)
@@ -189,6 +199,9 @@ def gate(mp, ranked=False, note=None, no_tests=None, require_tests=None):
     if game == 'wc3':
         log = tempfile.mkdtemp(prefix='vwf_gate_')
         env = dict(os.environ, VWF_CHECK_LOG=log)
+        env.pop('VWF_FENCE_NOTE', None)
+        if nf:
+            env['VWF_FENCE_NOTE'] = os.path.abspath(nf)
         rc, out = run(['bash', 'tools/wc3/run_all_checks.sh', os.path.abspath(mp)], env=env)
         res = summarise(log)
         rep['checks'] = dict(res, **{k: v for k, v in rep['checks'].items() if k not in res})

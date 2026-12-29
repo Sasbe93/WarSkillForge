@@ -41,6 +41,7 @@ The ten parts of an exportable agent and where they live in this repository:
 | `mission-trigger-test.md` | Trigger test map |
 | `campaign-design-catalog.md` | Gameplay and story pattern catalogue (inspiration only) |
 | `voice-delivery-markup.md` | Voice delivery markup |
+| [`rules/wc3-fences.md`](rules/wc3-fences.md) | Fences as owned enclosures with an opening; fence budgets and declared enclosures |
 | [`blender-workflow.md`](blender-workflow.md) | Blender quality standard: add-ons, headless viewing, textures, cameras, measurements, comparisons, videos, import and export |
 
 ## Setup

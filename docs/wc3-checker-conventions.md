@@ -25,6 +25,7 @@ How the WC3 checks in `tools/wc3/` find their inputs. Run every check from the r
 - Model & voice table: `| id | name | model | voice/sound set | reason |` (check_model_voice; also reads `*Techtree*.md`, `custom_race*.md`).
 - `Tone:` line per speaking character (check_characters).
 - `RUNNING_GAG: <what> :: reason` (optional, cutscene kills).
+- `FENCE_ENCLOSURE: area=x1,y1,x2,y2 :: owner=<owner> :: purpose=<purpose> :: opening=x,y <entrance>` and, for ranked or custom town maps, `FENCE_THEME: town :: <description>` (check_fence_budget; `docs/rules/wc3-fences.md`).
 
 ## Exemption markers
 - `ATTACK_TYPE_OK <unit id> :: reason` (check_attack_type), `GUARD_RESPONSE_OK <var> :: reason` (check_objective_guard), `PHASE_WAIT_OK <function> :: reason` (check_phase_wait), `WATER_SHAPE_OK <x,y|map> :: reason` (check_water_shape).

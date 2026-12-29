@@ -168,6 +168,8 @@ table is `docs/rules/traceability.md`; `python3 tools/check_rule_traceability.py
 - **Verify:** Checks: `check_map_design_wc3`. Map design checks.
 - **Enforcement:** partial
 
+For fences specifically, see [fences and enclosures](wc3-fences.md): fences dress owned enclosures with an opening and are not default boundaries.
+
 ### WC3-SUBAREA-BOUNDARIES-THEMATIC: Sub-area boundaries fit the place they enclose
 
 - **Rule:** On a map with several themed sub-areas, each boundary that blocks or separates movement uses a material that belongs to the place it encloses (for example fences, hedges, walls, cliffs, water edges or tree lines chosen for that place). Do not repeat one boundary doodad set across unlike locations so densely that those places lose their identity. A ruin setting may use ruined arches or broken walls when the Design Note says why they belong there.

@@ -92,6 +92,7 @@ the design note) > campaign rules (optional, chosen per campaign) > classic stan
 - **No ground slabs or tile speckle**: no flat cliff-doodad floor quads, smooth tile masks. [check:
   check_terrain_tiles, tile_patch_shape]
 - **Walls and fences are lines**, laid end to end along the traced line, corners with the angled piece.
+- **Fences belong to enclosures**, each with an owner, a purpose and an opening; do not mark map boundaries or paths with them. `check_fence_budget` is blocking for campaign and mission maps (`docs/rules/wc3-fences.md`).
   [judgement; builder `wall_chain`]
 - **No trapped units**: creeps, enemies, rescuables and quest units are never placed in a pocket cut off by walls,
   doodads, trees or cliffs. Exception for ranged units `TRAPPED_RANGED_OK <id> :: reason`.
