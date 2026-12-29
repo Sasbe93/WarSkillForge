@@ -265,6 +265,23 @@ hold zones (passed at once if the drive reached its last stage), gate wait, vict
 `tools/wc3/mission_testmap/examples/escort_chain.ttdrive.j` (column, defense wave, bridge scene, both ambushes, hold, burrows,
 boss release). `TT_KillMechanicUnits` may be called by the drive; a second call does nothing.
 
+**Phase timers and defeat timers (`WC3-FASTFORWARD-DEFEAT-TIMERS`):** before victory, the main run's `TT_FastForward` does not
+expire a one-shot timer whose callback leads to defeat (`CustomDefeatBJ`, or removal of a player with
+`PLAYER_GAME_RESULT_DEFEAT`) when the timer's original duration is more than 10 mission seconds. The callback is followed
+through helper functions, `ExecuteFunc`, executed triggers and short delayed defeat callbacks. The preserved timer keeps running
+on the test clock and remains registered. Phase timers, including survival timers whose callback can give victory and phase
+timers that start a later phase's deadline, are still fast-forwarded. Short delayed defeats (10 mission seconds or less), the
+defeat run and the final report after victory keep the previous behavior. This applies to timed escort, defense, stealth and
+other missions with or without a stage drive.
+
+If static analysis cannot recognize a defeat timer, or a phase timer is wrongly classified because it only defeats the player
+in a side branch, the drive file can override it with a reason:
+`// TT_PROTECT_TIMER <callback> :: <reason>` or `// TT_PHASE_TIMER <callback> :: <reason>`.
+Unknown callbacks, missing reasons and conflicting declarations fail generation. These declarations only affect the test map.
+Check: `tools/wc3/check_fastforward_timers.py` simulates the generated fast-forward and FAILs when a defeat timer expires early
+in the main run or a phase timer does not expire. It runs in `gen_trigger_test.py` (build and `--check`) and in
+`run_all_checks.sh` for test maps. Regenerate older test maps that fail it.
+
 **Wave and phase chains:** a timed wave defense (build timer, wave after wave up to the final-wave victory) and a campaign
 mission with sequential phases (escort, letter, boat, vigil, ...) only reach victory when something advances the chain. Ship a
 `<map>.ttdrive.j` that starts each wave or phase through the mission's real wave/phase path and reaches the victory within the

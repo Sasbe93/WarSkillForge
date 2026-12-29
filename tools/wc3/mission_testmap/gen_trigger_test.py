@@ -2362,11 +2362,14 @@ function TT_PauseTimer takes timer t returns nothing
     call SaveBoolean(gTTH, GetHandleId(t), 905, true)
     call PauseTimer(t)
 endfunction
+// TT_GENERATED_DEFEAT_TIMER_MODE
 function TT_FastForward takes nothing returns nothing
     local integer k = 0
     local integer lim = gTTFTN
     local timer t
     local integer i
+    local integer mode
+    local boolean keep
     if gTTCine then
         // never during a scene: scene helpers (cinematic locks, fades) run on timers of their own
         return
@@ -2378,15 +2381,25 @@ function TT_FastForward takes nothing returns nothing
         if t != null then
             set i = LoadInteger(gTTH, GetHandleId(t), 901)
             if i > 0 and not LoadBoolean(gTTH, GetHandleId(t), 902) and not LoadBoolean(gTTH, GetHandleId(t), 905) and TimerGetRemaining(t) > 0.2 then
-                set gTTRT = t
-                set gTTFF = gTTFF + 1
-                // forget the slot: a later TimerStart of the same timer registers it again (no stale handle is expired)
-                call SaveBoolean(gTTH, GetHandleId(t), 904, false)
-                set gTTFT[k] = null
-                // the test harness only advances the same timer: keep tracking its pending cleanup
-                set gTTCleanInternal = true
-                call ExecuteFunc("TT_Expire_" + I2S(i - 1))
-                set gTTCleanInternal = false
+                set keep = false
+                // main run before victory: a long defeat deadline is one the player must beat, so leave it running
+                if gTTVariant == 0 and gTTVictory == 0 and not (TT_PROBE_WAIT and gTTDefWin > 0) then
+                    set mode = TT_DefeatTimerMode(i - 1)
+                    if mode == 2 or (mode == 1 and LoadReal(gTTH, GetHandleId(t), 903) > TT_STEPMAX) then
+                        set keep = true
+                    endif
+                endif
+                if not keep then
+                    set gTTRT = t
+                    set gTTFF = gTTFF + 1
+                    // forget the slot: a later TimerStart of the same timer registers it again (no stale handle is expired)
+                    call SaveBoolean(gTTH, GetHandleId(t), 904, false)
+                    set gTTFT[k] = null
+                    // the test harness only advances the same timer: keep tracking its pending cleanup
+                    set gTTCleanInternal = true
+                    call ExecuteFunc("TT_Expire_" + I2S(i - 1))
+                    set gTTCleanInternal = false
+                endif
             endif
         endif
         set k = k + 1
@@ -3649,6 +3662,8 @@ def build_script(J, A, variant, title, logdir, scale, holdmax=30, tscale=0.25, w
     J = J.replace('\r\n', '\n')
     J_original = J
     assert 'TT_Start' not in J, 'map is already a trigger test variant'
+    import check_fastforward_timers as FF
+    _ff_source = J
     # Give mission ExecuteFunc calls their own trigger thread (TriggerExecute). Community tests confirm that
     # ExecuteFunc itself starts a new thread in which TriggerSleepAction works; the trigger action keeps calling
     # the target through ExecuteFunc, so the called code still runs in a thread of its own.
@@ -3929,6 +3944,11 @@ def build_script(J, A, variant, title, logdir, scale, holdmax=30, tscale=0.25, w
     _dead_set = set(A.get('dead_timers', []))
     gen += ['    set gTTUnitCov[%d] = true' % i for i, cb in enumerate(timers) if any(cb.startswith(px) for px in A.get('unit_cov', []))]
     gen += ['    set gTTCleanup[%d] = true' % i for i, cb in enumerate(timers) if cb in cleanup]
+    _ff_modes, _ff_errors = FF.analyse(_ff_source, A.get('drive', ''), timers)
+    if _ff_errors:
+        raise ValueError('fastforward_timers: ' + '; '.join(_ff_errors))
+    gen += ['    call TT_Log("static: fast-forward preserves defeat timer %s until victory")' % cb
+            for cb in timers if _ff_modes.get(cb)]
     gen += ['    set gTTDeadTimer[%d] = true' % i for i, cb in enumerate(timers) if cb in _dead_set] + ['endfunction']
     gen += ['function TT_CleanupDispatch takes integer i returns nothing']
     _cg = globals_of(J)
@@ -4028,6 +4048,7 @@ def build_script(J, A, variant, title, logdir, scale, holdmax=30, tscale=0.25, w
                 raise AssertionError('hold driver patch point missing: ' + old)
             driver = driver.replace(old, new, 1)
     lib = LIB.replace('gTTH, GetHandleId', 'gTTH, GetHandleId')
+    lib = lib.replace('// TT_GENERATED_DEFEAT_TIMER_MODE', FF.classifier_jass(timers, _ff_modes), 1)
     J = J[:m.end()] + decl + lib + '\n'.join(gen) + '\n' + driver + J[m.end():]
     # native decl must come before functions: move 'native' line right after endglobals (already)
     # 4) start driver at the end of main
@@ -4157,6 +4178,8 @@ def main():
         import check_stall_watchdog as SW
         _k, _b = SW.check(TJ); res += ['FAIL stall watchdog (%s): %s' % (variant, b) for b in _b]
         res += ['FAIL step wait cap (%s): %s' % (variant, b) for b in wait_caps(TJ)]
+        import check_fastforward_timers as FFC
+        res += ['FAIL fastforward_timers (%s): %s' % (variant, b) for b in FFC.check(TJ, source=J.replace('\r\n', '\n'), drive=A.get('drive', ''))]
         if a.out and not a.check:
             files = {}
             for n in m.read('(listfile)').decode('utf8', 'replace').split():

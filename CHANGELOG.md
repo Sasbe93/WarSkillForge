@@ -6,6 +6,7 @@ All notable changes to WarSkillForge. Versions follow `VERSION`; older history i
 
 ### Fixed
 - Trigger tests: conditional cleanup callbacks such as DF_Expire report never started (info), pending (WATCH), overdue or paused (FAIL) and expired with per-timer counts, including fast-forwarded timers; ordinary timers keep their never-fired WATCH. Rule WC3-CONDITIONAL-CLEANUP-TIMERS; added tools/wc3/selftest_conditional_cleanup.py to the PR gate (issue #126).
+- `tools/wc3/mission_testmap/gen_trigger_test.py`: fast-forward preserves long defeat timers in the main run until victory while still expiring phase timers; drive files can declare timer overrides. Blocking check `tools/wc3/check_fastforward_timers.py` and PR-gate regression test `tools/wc3/selftest_fastforward_timers.py` (WC3-FASTFORWARD-DEFEAT-TIMERS, issue #133).
 - `tools/wc3/mission_testmap/gen_trigger_test.py`: detect and drive hold zones wrapped in boolean proximity helpers (one or several carriers, alive checks) and holds with completion guards; added `tools/wc3/selftest_hold_helpers.py` to the PR gate (issue #123).
 - Trigger tests: the hero-revive step waited only 9 s and reported an unclear WATCH when a normal level-scaled revive took longer. It now computes the revive time from stock data and map overrides, tries a shortened revive with the full computed wait as a fallback, and reports whether the hero is alive, at the altar and revived at the expected time; regression test `tools/wc3/selftest_hero_revive_timing.py` (issue #124).
 

@@ -240,6 +240,13 @@ Maps with zero placed doodads can render as a flat fog-coloured screen in Warcra
 - **Verify:** Manual check in game when running `-spoiler on` / visible unit test maps, plus static assertions in `tools/wc3/selftest_audit_fixes.py`.
 - **Enforcement:** manual
 
+### WC3-FASTFORWARD-DEFEAT-TIMERS: Fast-forward distinguishes phase timers from defeat deadlines
+
+- **Rule:** In the main run of a mission trigger test, before victory, fast-forward expires phase timers but does not expire long defeat timers (original duration over 10 mission seconds) that the player is meant to beat. Those timers continue on the test clock. Short delayed defeats and fast-forward in the defeat run and after victory remain unchanged. A drive file may override the classification with `TT_PROTECT_TIMER <callback> :: <reason>` or `TT_PHASE_TIMER <callback> :: <reason>` comments when a dynamic callback is not recognized or a phase timer defeats the player only in a side branch. See `docs/mission-trigger-test.md`.
+- **Why:** Fast-forwarding a mission-length defeat timer between stage drives ended the main test in defeat and made victory unreachable, although the mission itself was winnable.
+- **Verify:** Checks: `check_fastforward_timers`. Fails when the generated fast-forward expires a protected defeat timer before victory, fails to expire a phase timer, or contains an invalid drive declaration. Selftest: `python3 tools/wc3/selftest_fastforward_timers.py`.
+- **Enforcement:** automated
+
 ### WC3-STAGE-DRIVE-BUDGET: Stage drive budget must cover the whole phase chain
 
 - **Rule:** In mission trigger tests with a `.ttdrive.j` stage drive, `TT_DRIVESTEPS` must be large enough to walk the entire phase chain (or each drive step must advance a complete phase). `gen_trigger_test.py` auto-sizes `TT_DRIVESTEPS` from the drive file (minimum 32, override with `--drive-steps N`). If the drive hits `TT_DRIVESTEPS` before reaching `gTTDriveDone`, victory or defeat, the harness must report a distinct `BUDGET EXHAUSTED` failure instead of silently stopping and letting late quests fail as broken mission logic.
