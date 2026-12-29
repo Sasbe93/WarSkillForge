@@ -122,3 +122,7 @@ The large picture on the right half of the end score screen is a one-plane model
 ## Force attacks on friendly targets (WC3-FORCE-ATTACK-FRIENDLY)
 
 Custom attacking units must be able to force-attack their own and allied units and structures like their stock base units. The allowed attack targets (Targets Allowed 1 and 2, ua1g and ua2g) must include friend and own targets wherever the stock base unit allows them. Many stock units list only ground, air, structure and similar categories, which does not restrict attacks to enemies: do not add restrictive filters such as enemy only or notself in that case. This concerns an explicit attack order by the player; automatic targeting and scripted orders still must not attack own or allied units or structures (WC3-OBJECTIVE-GUARD-RESPONSE). The in-game unit tests include a force-attack-on-own-unit check.
+
+## Custom content consistency
+
+Run python3 tools/wc3/check_race_content.py output/<map>.w3x. For custom content, check upgrade recipients, hotkey colour codes, use of imported models and icons, decorative attachments on later units, Channel effects, tooltip numbers at every level, permanent use of spell effects and the appearance of main-hall tiers. The rules are WC3-UPGRADE-TOOLTIP-RECIPIENTS, WC3-HOTKEY-COLOUR-TEXT, WC3-IMPORTS-USED, WC3-ATTACHMENTS-LATER-UNITS, WC3-CHANNEL-SCRIPTED-EFFECT, WC3-TOOLTIP-NUMBERS, WC3-NO-SPELL-EFFECT-DECORATION, WC3-MAIN-HALL-TIERS-DISTINCT in docs/rules/wc3-heroes-abilities-and-units.md.

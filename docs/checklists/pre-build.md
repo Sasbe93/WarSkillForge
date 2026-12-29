@@ -35,3 +35,11 @@ Tick every line before you build a map. Each line points to the rule docs in `do
 - [ ] Restoring a unit or building to stock size is planned for every size-related field together (WC3-RESTORE-ALL-SIZE-FIELDS); custom attacking units keep the stock ability to force-attack own and allied targets (WC3-FORCE-ATTACK-FRIENDLY).
 - [ ] Internal helper buffs are planned as hidden; every visible buff has a planned name, tooltip and icon (WC3-BUFF-DISPLAY).
 - [ ] Every custom race has its race_*.json planned beside the map for the inheritance and icon checks (WC3-CUSTOM-RACE-PACKAGE, WC3-CUSTOM-RACE-ICONS).
+- [ ] Planned: upgrade tooltips name the units that actually have the upgrade (WC3-UPGRADE-TOOLTIP-RECIPIENTS).
+- [ ] Planned: hotkey colour codes preserve the name (WC3-HOTKEY-COLOUR-TEXT).
+- [ ] Planned: every imported model and icon is used (WC3-IMPORTS-USED).
+- [ ] Planned: decorative attachments also reach later units (WC3-ATTACHMENTS-LATER-UNITS).
+- [ ] Planned: channel abilities have a scripted effect (WC3-CHANNEL-SCRIPTED-EFFECT).
+- [ ] Planned: tooltip numbers match the data at every level (WC3-TOOLTIP-NUMBERS).
+- [ ] Planned: spell effects are not permanent decoration (WC3-NO-SPELL-EFFECT-DECORATION).
+- [ ] Planned: each main-hall tier looks different (WC3-MAIN-HALL-TIERS-DISTINCT).

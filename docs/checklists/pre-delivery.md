@@ -40,3 +40,11 @@ Tick every line before you hand a map over. The gate checks some lines itself; t
 - [ ] **BLOCKING:** Custom or modified attacking units can force-attack own and allied units and structures like stock units; the tests include a force-attack-on-own-unit check (WC3-FORCE-ATTACK-FRIENDLY).
 - [ ] **BLOCKING:** Internal helper buffs are hidden, every visible buff has a name, tooltip and icon, and there is no Unknown buff entry (WC3-BUFF-DISPLAY).
 - [ ] **BLOCKING:** For every custom race, the custom-race inheritance and icon checks ran with the race JSON and passed; a WARN about missing race JSON was resolved before delivery (WC3-CUSTOM-RACE-PACKAGE, WC3-CUSTOM-RACE-ICONS).
+- [ ] **BLOCKING:** Upgrade tooltips name the units that actually have the upgrade (WC3-UPGRADE-TOOLTIP-RECIPIENTS). Review every upgrade level for generic or scripted recipients.
+- [ ] **BLOCKING:** Hotkey colour codes preserve the name (WC3-HOTKEY-COLOUR-TEXT). Read the visible tooltip titles.
+- [ ] Every imported model and icon is used (WC3-IMPORTS-USED).
+- [ ] Decorative attachments also reach later units (WC3-ATTACHMENTS-LATER-UNITS).
+- [ ] **BLOCKING:** Channel abilities have a scripted effect (WC3-CHANNEL-SCRIPTED-EFFECT). Cast each one in game and confirm its effect.
+- [ ] **BLOCKING:** Tooltip numbers match the data at every level (WC3-TOOLTIP-NUMBERS). Manually review numbers that the automatic check does not recognise.
+- [ ] **BLOCKING:** Spell effects are not permanent decoration (WC3-NO-SPELL-EFFECT-DECORATION).
+- [ ] Each main-hall tier looks different (WC3-MAIN-HALL-TIERS-DISTINCT). Compare all tiers in game.

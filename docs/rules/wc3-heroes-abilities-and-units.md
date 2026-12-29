@@ -304,3 +304,59 @@ table is `docs/rules/traceability.md`; `python3 tools/check_rule_traceability.py
 - **Why:** Restrictive attack target filters prevent the player from attacking own or allied units when stock units would allow it.
 - **Verify:** Manual review: compare the allowed attack targets of every custom attacking unit with its stock base unit and run the force-attack test.
 - **Enforcement:** manual
+
+### WC3-UPGRADE-TOOLTIP-RECIPIENTS: Upgrade tooltips name the units that actually have the upgrade
+
+- **Rule:** Every level of an upgrade tooltip names only units, heroes or groups that actually receive that upgrade (upgr) or receive it through a verified script. A tooltip that lists specific recipients covers every recipient or uses an accurate group description. Do not say that all units or all heroes benefit when some of them do not.
+- **Why:** An upgrade tooltip promised a bonus to heroes that did not have the upgrade, while another omitted a hero that did.
+- **Verify:** Checks: `check_race_content`. Compares named units and general hero claims with the effective upgrade lists. Review scripted upgrade effects and generic group wording manually. Self-test: python3 tools/wc3/selftest_race_content.py.
+- **Enforcement:** partial
+
+### WC3-HOTKEY-COLOUR-TEXT: Hotkey colour codes preserve the name
+
+- **Rule:** A hotkey colour code only highlights existing characters and leaves the visible name unchanged. Use a complete colour code and reset, such as |cffffcc00X|r, and use that code to highlight the existing letter. Do not insert, remove or replace letters, and do not leave an incomplete colour code. A correctly formatted highlight inside a word is allowed.
+- **Why:** A broken colour code or a wrongly replaced highlighted character makes the player read a misspelled name.
+- **Verify:** Checks: `check_race_content`. Compares coloured tooltips with the object name and rejects malformed colour codes. Review hotkey wording and tooltips whose title intentionally differs from the name manually. Self-test: python3 tools/wc3/selftest_race_content.py.
+- **Enforcement:** partial
+
+### WC3-IMPORTS-USED: Every imported model and icon is used
+
+- **Rule:** Every imported model and icon is used by object data, a script, a used model or its derived disabled or portrait variant. Assign unused assets or remove them from the archive to save space.
+- **Why:** A map carried an imported model and icon that no object used.
+- **Verify:** Checks: `check_race_content`. Warns about unused imported models and icons. Registration in war3map.imp alone does not count as use. Self-test: python3 tools/wc3/selftest_race_content.py.
+- **Enforcement:** partial
+
+### WC3-ATTACHMENTS-LATER-UNITS: Decorative attachments also reach later units
+
+- **Rule:** Permanent decorative attachments are set in object data (uabi) or applied by an enter-map trigger and by triggers for training, construction, summoning and similar creation events, so that every unit of that type receives them. Attaching decorations only to units present at map start is not sufficient.
+- **Why:** Decorative attachments were added only to units present at map start, so units trained later did not have them.
+- **Verify:** Checks: `check_race_content`. Warns about decorative attachments applied at map start without coverage for later units. Verify in game with a newly trained or built unit. Self-test: python3 tools/wc3/selftest_race_content.py.
+- **Enforcement:** partial
+
+### WC3-CHANNEL-SCRIPTED-EFFECT: Channel abilities have a scripted effect
+
+- **Rule:** Every custom ability based on Channel (ANcl) has a script that implements its effect when the ability is used, or it is removed. Adding the ability to a unit or naming it only in a comment is not an effect. Test the effect in game.
+- **Why:** Custom Channel abilities described effects in their tooltips but did nothing because no script handled them.
+- **Verify:** Checks: `check_race_content`. Fails a custom Channel ability without a scripted effect. Verify in game that the script implements the described effect. Self-test: python3 tools/wc3/selftest_race_content.py.
+- **Enforcement:** automated
+
+### WC3-TOOLTIP-NUMBERS: Tooltip numbers match the data at every level
+
+- **Rule:** Numbers in tooltips match the effective data for every level: damage, healing, regeneration, cooldowns, mana costs, durations, ranges and upgrade values. Check inherited values as well as values set in the map.
+- **Why:** Ability tooltips stated amounts that differed from the ability data.
+- **Verify:** Checks: `check_race_content`. Compares common numeric tooltip phrases with the data for each level. Manually review other numeric statements and scripted values. Self-test: python3 tools/wc3/selftest_race_content.py.
+- **Enforcement:** partial
+
+### WC3-NO-SPELL-EFFECT-DECORATION: Spell effects are not permanent decoration
+
+- **Rule:** A spell effect model, such as a target effect, is not used as permanent decoration, as a permanent unit model or as permanent scenery attachment. Use a physical model. Spell effects remain allowed as temporary visuals of the spell itself.
+- **Why:** Permanent decorations used spell effects, which made them look like active spells or status effects.
+- **Verify:** Checks: `check_race_content`. Fails spell effect models used as unit models or persistent attachment abilities, and warns about spell effects created at map start without a visible removal. Review other permanent scenery manually. Self-test: python3 tools/wc3/selftest_race_content.py.
+- **Enforcement:** partial
+
+### WC3-MAIN-HALL-TIERS-DISTINCT: Each main-hall tier looks different
+
+- **Rule:** Each tier of a race's main hall looks recognisably different from the others, through a different model or clearly visible physical additions. Comparing the tiers side by side in game must show which tier each building is.
+- **Why:** Three main-hall tiers used the same model and could not be distinguished by appearance.
+- **Verify:** Checks: `check_race_content`. Warns when custom main-hall tiers share the same model, decorations and texture settings. Compare the tiers visually in game. Self-test: python3 tools/wc3/selftest_race_content.py.
+- **Enforcement:** partial
