@@ -104,7 +104,7 @@ The race doc (`custom_race_<name>.md`) needs the sections Concept, Tech tree, Ab
   ```
 - **Format:** always deliver the tech tree as **PDF** (zoomable, sharp text, searchable, printable). Do not offer PNG/image as an alternative — large tech trees quickly become unreadable as raster images.
 - **If declined or unavailable:** never fall back silently to a markdown table only. State plainly that Tech-Tree-Maker CLI PDF export is not installed; the user can still open `tools/techtree-maker/index.html` directly in a browser (no install needed) or use `data/wc3/tech/draw.py`.
-- **Examples:** `tools/techtree-maker/examples/` ships only the four stock Warcraft III races (Human, Orc, Undead, Night Elf) with text and built-in vector shapes (no Blizzard art).
+- **Examples:** `tools/techtree-maker/examples/` ships only the five stock Warcraft III races (Human, Orc, Undead, Night Elf, Naga) with text and built-in vector shapes (no Blizzard art).
 - The visual chart complements, and does not replace, the effective-field/role audit.
 
 ## 8. Checks

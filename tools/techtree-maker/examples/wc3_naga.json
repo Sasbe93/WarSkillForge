@@ -1,0 +1,442 @@
+{
+  "format": "tech-tree-maker",
+  "version": 1,
+  "title": {
+    "text": "Naga",
+    "subtitle": "Warcraft III · Naga tech tree (campaign race)",
+    "align": "left"
+  },
+  "titleIcon": "wc3-naga",
+  "theme": {
+    "preset": "temple"
+  },
+  "grid": {
+    "colWidth": 250,
+    "rowHeight": 124,
+    "gapX": 60,
+    "gapY": 50,
+    "snap": true
+  },
+  "techLevels": {
+    "show": true,
+    "width": 210,
+    "heading": "Tech level",
+    "levels": [
+      {
+        "id": "L1",
+        "name": "Tier 1",
+        "rowSpan": 3
+      }
+    ]
+  },
+  "nodes": [
+    {
+      "id": "hall",
+      "type": "building",
+      "name": "Temple of Tides",
+      "col": 0,
+      "row": 0,
+      "tag": "Town hall"
+    },
+    {
+      "id": "ms",
+      "type": "unit",
+      "name": "Mur'gul Slave",
+      "col": 0,
+      "row": 1,
+      "tag": "Worker",
+      "upgradeBadges": [
+        "cb",
+        "cs"
+      ]
+    },
+    {
+      "id": "mr",
+      "type": "unit",
+      "name": "Mur'gul Reaver",
+      "col": 1,
+      "row": 1,
+      "tag": "Melee"
+    },
+    {
+      "id": "cb",
+      "type": "ability",
+      "name": "Coral Blades",
+      "col": 2,
+      "row": 1,
+      "tag": "Upgrade",
+      "levels": 3,
+      "badgeSymbol": "sword"
+    },
+    {
+      "id": "cs",
+      "type": "ability",
+      "name": "Coral Scales",
+      "col": 2,
+      "row": 2,
+      "tag": "Upgrade",
+      "levels": 3,
+      "badgeSymbol": "shield"
+    },
+    {
+      "id": "sub",
+      "type": "ability",
+      "name": "Submerge",
+      "col": 9,
+      "row": 2,
+      "badge": "ToT"
+    },
+    {
+      "id": "bed",
+      "type": "building",
+      "name": "Coral Bed",
+      "col": 7,
+      "row": 0,
+      "tag": "Food"
+    },
+    {
+      "id": "tg",
+      "type": "building",
+      "name": "Tidal Guardian",
+      "col": 8,
+      "row": 0,
+      "tag": "Tower"
+    },
+    {
+      "id": "sg",
+      "type": "building",
+      "name": "Spawning Grounds",
+      "col": 9,
+      "row": 0
+    },
+    {
+      "id": "myr",
+      "type": "unit",
+      "name": "Naga Myrmidon",
+      "col": 9,
+      "row": 1,
+      "tag": "Melee",
+      "upgradeBadges": [
+        "cb",
+        "cs"
+      ]
+    },
+    {
+      "id": "myr2",
+      "type": "unit",
+      "name": "Submerged Naga Myrmidon",
+      "col": 10,
+      "row": 1,
+      "tag": "Submerged"
+    },
+    {
+      "id": "ens",
+      "type": "ability",
+      "name": "Ensnare",
+      "col": 14,
+      "row": 1
+    },
+    {
+      "id": "snp",
+      "type": "unit",
+      "name": "Snap Dragon",
+      "col": 11,
+      "row": 1,
+      "tag": "Ranged · Siege",
+      "upgradeBadges": [
+        "cb",
+        "cs"
+      ]
+    },
+    {
+      "id": "snp2",
+      "type": "unit",
+      "name": "Submerged Snap Dragon",
+      "col": 12,
+      "row": 1,
+      "tag": "Submerged"
+    },
+    {
+      "id": "dt",
+      "type": "unit",
+      "name": "Dragon Turtle",
+      "col": 13,
+      "row": 1,
+      "tag": "Siege",
+      "upgradeBadges": [
+        "cb",
+        "cs"
+      ]
+    },
+    {
+      "id": "sa",
+      "type": "building",
+      "name": "Shrine of Azshara",
+      "col": 3,
+      "row": 0
+    },
+    {
+      "id": "sir",
+      "type": "unit",
+      "name": "Naga Siren",
+      "col": 3,
+      "row": 1,
+      "tag": "Caster",
+      "upgradeBadges": [
+        "cb",
+        "cs"
+      ]
+    },
+    {
+      "id": "sirt",
+      "type": "ability",
+      "name": "Naga Siren Adept Training",
+      "col": 5,
+      "row": 1,
+      "levels": 2
+    },
+    {
+      "id": "cou",
+      "type": "unit",
+      "name": "Couatl",
+      "col": 4,
+      "row": 1,
+      "tag": "Air · Caster",
+      "upgradeBadges": [
+        "cb",
+        "cs"
+      ]
+    },
+    {
+      "id": "abm",
+      "type": "ability",
+      "name": "Abolish Magic",
+      "col": 5,
+      "row": 2
+    },
+    {
+      "id": "alt",
+      "type": "building",
+      "name": "Altar of the Depths",
+      "col": 6,
+      "row": 0,
+      "tag": "Altar"
+    },
+    {
+      "id": "sw",
+      "type": "unit",
+      "name": "Sea Witch",
+      "col": 6,
+      "row": 1,
+      "tag": "Hero",
+      "hero": true
+    },
+    {
+      "id": "rg",
+      "type": "unit",
+      "name": "Naga Royal Guard",
+      "col": 15,
+      "row": 1,
+      "tag": "Melee · Campaign",
+      "upgradeBadges": [
+        "cb",
+        "cs"
+      ]
+    },
+    {
+      "id": "rg2",
+      "type": "unit",
+      "name": "Submerged Naga Royal Guard",
+      "col": 16,
+      "row": 1,
+      "tag": "Submerged"
+    },
+    {
+      "id": "su",
+      "type": "unit",
+      "name": "Summoner",
+      "col": 17,
+      "row": 1,
+      "tag": "Caster · Campaign"
+    }
+  ],
+  "edges": [
+    {
+      "from": "hall",
+      "to": "ms",
+      "kind": "trains",
+      "label": ""
+    },
+    {
+      "from": "hall",
+      "to": "mr",
+      "kind": "trains",
+      "label": ""
+    },
+    {
+      "from": "hall",
+      "to": "cb",
+      "kind": "researches",
+      "label": ""
+    },
+    {
+      "from": "hall",
+      "to": "cs",
+      "kind": "researches",
+      "label": ""
+    },
+    {
+      "from": "hall",
+      "to": "sub",
+      "kind": "researches",
+      "label": ""
+    },
+    {
+      "from": "hall",
+      "to": "bed",
+      "kind": "unlocks",
+      "label": ""
+    },
+    {
+      "from": "hall",
+      "to": "tg",
+      "kind": "unlocks",
+      "label": ""
+    },
+    {
+      "from": "hall",
+      "to": "sg",
+      "kind": "unlocks",
+      "label": ""
+    },
+    {
+      "from": "sg",
+      "to": "myr",
+      "kind": "trains",
+      "label": ""
+    },
+    {
+      "from": "myr",
+      "to": "myr2",
+      "kind": "morphs",
+      "label": ""
+    },
+    {
+      "from": "sub",
+      "to": "myr2",
+      "kind": "researches",
+      "label": ""
+    },
+    {
+      "from": "sg",
+      "to": "ens",
+      "kind": "researches",
+      "label": ""
+    },
+    {
+      "from": "sg",
+      "to": "snp",
+      "kind": "trains",
+      "label": ""
+    },
+    {
+      "from": "snp",
+      "to": "snp2",
+      "kind": "morphs",
+      "label": ""
+    },
+    {
+      "from": "sub",
+      "to": "snp2",
+      "kind": "researches",
+      "label": ""
+    },
+    {
+      "from": "sg",
+      "to": "dt",
+      "kind": "trains",
+      "label": ""
+    },
+    {
+      "from": "hall",
+      "to": "sa",
+      "kind": "unlocks",
+      "label": ""
+    },
+    {
+      "from": "sa",
+      "to": "sir",
+      "kind": "trains",
+      "label": ""
+    },
+    {
+      "from": "sa",
+      "to": "sirt",
+      "kind": "researches",
+      "label": ""
+    },
+    {
+      "from": "sa",
+      "to": "cou",
+      "kind": "trains",
+      "label": ""
+    },
+    {
+      "from": "sa",
+      "to": "abm",
+      "kind": "researches",
+      "label": ""
+    },
+    {
+      "from": "hall",
+      "to": "alt",
+      "kind": "unlocks",
+      "label": ""
+    },
+    {
+      "from": "alt",
+      "to": "sw",
+      "kind": "trains",
+      "label": ""
+    },
+    {
+      "from": "rg",
+      "to": "rg2",
+      "kind": "morphs",
+      "label": ""
+    },
+    {
+      "from": "sub",
+      "to": "myr",
+      "kind": "affects",
+      "label": ""
+    },
+    {
+      "from": "sub",
+      "to": "snp",
+      "kind": "affects",
+      "label": ""
+    }
+  ],
+  "boxes": [
+    {
+      "id": "legend",
+      "kind": "legend",
+      "title": "Legend",
+      "col": 0,
+      "row": 3,
+      "w": 4,
+      "h": "auto"
+    }
+  ],
+  "edgeStyles": {
+    "affects": {
+      "label": "benefits",
+      "dash": "10 5",
+      "head": "filled"
+    }
+  },
+  "groups": [],
+  "showImpliedEdges": false,
+  "bundleEdges": true
+}

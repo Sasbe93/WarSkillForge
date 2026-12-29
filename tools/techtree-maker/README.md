@@ -6,12 +6,13 @@ It is an **optional** component of WarSkillForge: offer and install its CLI expo
 
 ## Examples
 
-`examples/` contains only the four stock Warcraft III races (text and built-in vector shapes, no Blizzard art):
+`examples/` contains only the five stock Warcraft III races (Human, Orc, Undead, Night Elf, and Naga — text and built-in vector shapes, no Blizzard art):
 
 - `examples/wc3_human.json`
 - `examples/wc3_orc.json`
 - `examples/wc3_undead.json`
 - `examples/wc3_nightelf.json`
+- `examples/wc3_naga.json`
 
 ## Interactive Browser Mode (no install needed)
 

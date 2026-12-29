@@ -26,7 +26,7 @@ The overview shows the parts chosen at installation (`feedback/forge-install.jso
 - ✅ **Map design:** the agent designs classic maps, campaign missions and ranked/melee maps itself (`docs/wc3-map-design.md`, `docs/wc3-campaign-design.md`, `docs/wc3-ranked-maps.md`).
 - ✅ **Triggers, JASS, cinematics and quests:** the agent writes the triggers, JASS, cinematics and quests of its missions (`tools/wc3/mission/`, `docs/wc3-storytelling-cinematics.md`).
 - ✅ **Own units, heroes, abilities and races:** the agent creates new units, heroes and abilities and whole custom races with their tech tree (`docs/wc3-new-units.md`, `docs/wc3-custom-races.md`, `docs/custom-race-techtree.md`).
-- ✅ **Tech-Tree-Maker (optional):** bundled in `tools/techtree-maker/` with the four stock Warcraft III race examples; offered and installed only when you ask for a custom race, and exports the race's tech tree as a zoomable vector PDF.
+- ✅ **Tech-Tree-Maker (optional):** bundled in `tools/techtree-maker/` with the five stock Warcraft III race examples (Human, Orc, Undead, Night Elf, Naga); offered and installed only when you ask for a custom race, and exports the race's tech tree as a zoomable vector PDF.
 - ✅ **Story and storytelling:** the agent writes the campaign plot, quests and cinematics, using the gameplay and story pattern catalogue (`docs/campaign-design-catalog.md`, `docs/wc3-storytelling-cinematics.md`).
 - ✅ **TTS voice:** the agent writes and voices the dialogue of its missions (`tools/wc3/voice_tts.py`, `docs/voice-delivery-markup.md`).
 - 🟡 **AI:** the agent scripts enemy AI for its missions with triggers and JASS (`tools/lib/wc3/campaign_ai.py`).
