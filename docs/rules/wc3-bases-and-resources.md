@@ -37,7 +37,7 @@ table is `docs/rules/traceability.md`; `python3 tools/check_rule_traceability.py
 
 ### WC3-PLENTY-OF-TREES-NEAR-BASE: Plenty of choppable trees near every base
 
-- **Rule:** In base missions plenty of choppable trees stand within good harvesting range of the player base (and of enemy bases, so they look alive), unless the design says otherwise. The tree-share cap is not proof: count trees a worker can reach from the base.
+- **Rule:** In base missions plenty of choppable trees stand within good harvesting range of the player base and directly beside every enemy base whose workers are shown harvesting (reachable by those workers, not decorative trees behind cliffs or terrain barriers), unless the design explicitly gives those workers another visible job or real economy. The tree-share cap is not proof: count trees a worker can actually reach from the base.
 - **Why:** The nearest tree stood about 2000 wu from the player hall; another map had only 13 choppable trees within 1200 wu although the note said "wood all around".
 - **Verify:** Count reachable trees near the hall; manual.
 - **Enforcement:** manual

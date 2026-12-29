@@ -65,7 +65,7 @@ table is `docs/rules/traceability.md`; `python3 tools/check_rule_traceability.py
 
 ### WC3-ITEMS-HAVE-A-REASON: Every item has a reason to be there
 
-- **Rule:** Items come from creep drops, crates, guarded camps, quest rewards or declared secrets; never loose at random spots. Only creeps and bosses drop items; attack waves drop nothing by default.
+- **Rule:** Items come from creep drops, crates, guarded camps, quest rewards or declared secrets; never loose at random spots. Only creeps and bosses drop items; attack waves drop nothing by default. Budget item drops across the whole map/chapter (total drops, drop level, consumable vs permanent split planned against chapter length, hero count, and shops — never assigned camp by camp in isolation): weak low-level camps drop nothing or at most a low-chance minor consumable, never guaranteed items; guaranteed/permanent items belong only to camps whose strength, position, or quest role justifies them.
 - **Why:** Items lay around unguarded; every wave unit dropped potions.
 - **Verify:** Checks: `check_item_unguarded_loose`, `drop_economy`. Unguarded item and drop checks.
 - **Enforcement:** automated
@@ -86,7 +86,7 @@ table is `docs/rules/traceability.md`; `python3 tools/check_rule_traceability.py
 
 ### WC3-REWARD-ITEMS-UNIQUE: Special reward items are distinctive
 
-- **Rule:** Quest and boss rewards have a fitting, distinctive icon and a unique effect, never a renamed stat duplicate. Items do not boost hero abilities unless a campaign rule allows it.
+- **Rule:** Quest and boss rewards have a fitting, distinctive icon and a unique effect, never a renamed stat duplicate. Items do not boost hero abilities unless a campaign rule allows it. Sidequest target camps must be balanced against the player's realistic force at quest availability and attempt timing (hero level, starting army, tech state) so strength, reward, and timing fit together — a trivial camp cleared with negligible loss must not grant a meaningful reward (document expected player force vs camp strength in the Design Note).
 - **Why:** A boss "fang" was +12 damage, identical to Claws of Attack +12.
 - **Verify:** Manual.
 - **Enforcement:** manual

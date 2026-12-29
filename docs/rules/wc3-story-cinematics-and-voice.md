@@ -30,14 +30,14 @@ table is `docs/rules/traceability.md`; `python3 tools/check_rule_traceability.py
 
 ### WC3-CINEMATIC-PRESENTATION: Dynamic, readable cutscenes
 
-- **Rule:** Dialogue in the bottom cinematic bar; characters move and gesture and face each other; camera orbits, pans, zooms and cuts while everything important stays visible (clear sightlines). Long pans that would reveal routes use fades instead. Cutscenes are Esc-skippable.
+- **Rule:** Dialogue in the bottom cinematic bar; characters move and gesture and face each other and briefly flash the stock speech indicator (`UnitAddIndicator` / `TransmissionFromUnitWithNameBJ`) on the speaking unit; camera orbits, pans, zooms and cuts while everything important stays visible (clear sightlines). Long pans that would reveal routes use fades instead. Cutscenes are Esc-skippable. Dialogue requires a character-voice review: characters speak naturally and never recite exact military unit counts or inventory-style tutorial lists (put counts and guidance in quest text, hints, or natural phrasing).
 - **Why:** Static characters; cameras behind trees; a pan revealed the path to the enemy.
 - **Verify:** Checks: `check_cutscene_dynamics`, `check_camera_pans`, `cam_sightline`. Cutscene dynamics, camera pan and sightline checks.
 - **Enforcement:** automated
 
 ### WC3-CUTSCENE-ISOLATION: Cutscenes are isolated from gameplay
 
-- **Rule:** At every cutscene start: no selection circles, user control off, units invulnerable, players temporarily passive, attacks stopped, AI, waves and timers paused, non-scene units out of camera; restore exactly afterwards, including on skip. Workers keep gathering. No leftover invulnerability after the intro.
+- **Rule:** At every cutscene start: no selection circles, hide gameplay UI extras such as shop patron arrows (`Aneu`/`Aall`), user control off, units invulnerable, players temporarily passive, attacks stopped, AI, waves and timers paused, non-scene units out of camera; restore exactly afterwards, including on skip. Workers keep gathering. No leftover invulnerability after the intro.
 - **Why:** Units fought during dialogue; critters stayed invulnerable after the intro.
 - **Verify:** Checks: `check_cutscene_combat`, `check_cutscene_isolation`, `check_cutscene_selection`, `check_invulnerable_units`. Cutscene checks.
 - **Enforcement:** automated

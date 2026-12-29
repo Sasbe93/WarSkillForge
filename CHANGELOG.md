@@ -5,6 +5,10 @@ All notable changes to WarSkillForge. Versions follow `VERSION`; older history i
 ## Unreleased
 
 ### Changed
+- Campaign/mission rules strengthened in `docs/rules/`:
+  - `WC3-PLENTY-OF-TREES-NEAR-BASE`: enemy bases with workers shown harvesting need a reachable tree line directly beside the base (issue #100).
+  - `WC3-CINEMATIC-PRESENTATION` & `WC3-CUTSCENE-ISOLATION`: hide gameplay UI extras like shop patron arrows (`Aneu`/`Aall`), flash the stock speech indicator (`UnitAddIndicator`) on the speaker, and review dialogue for natural character voice without reciting exact military unit counts (issues #101, #117).
+  - `WC3-REWARD-ITEMS-UNIQUE` & `WC3-ITEMS-HAVE-A-REASON`: balance sidequest target camps against realistic player force/timing/reward, and budget item drops across the map so weak low-level camps never have guaranteed drops (issues #114, #115).
 - `tools/wc3/check_attack_type.py`: fail when custom `ua1g`/`ua2g` overrides drop stock `debris`/`structure` target classes (unless documented with `ATTACK_TARGETS_OK`); added `tools/wc3/selftest_attack_targets.py` to PR gate (issue #108).
 - `tools/wc3/check_custom_race_inheritance.py`: audit effective building `ufma` (supply) and `uaen` (attack enable) against declared roles so a tower derived from a supply base cannot silently provide food or fail to attack, with regression tests in `selftest_custom_race_inheritance.py` (issue #109).
 - `WC3-CUSTOM-RACE-PACKAGE` & `docs/custom-race-techtree.md`: require a full pre-delivery Race Audit Table comparing every custom unit/building/hero's effective inherited fields, role uniqueness, tooltip truth, and in-game-scale model readability against stock races (issue #110).
