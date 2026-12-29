@@ -246,7 +246,7 @@ J=dict(source="WC3 TFT current melee data (patch 1.36 / Reforged 2.0), rawcodes 
   "level_requires[i] = extra buildings needed for level i+1 of an upgrade",
   "how: build|train|upgrade (building morph)|research:<Rxxx> (unit transforms after research)|ability",
   "families: weapon/armor upgrade families per race that should share max level",
-  "heroes also need: 1 hero free per altar tier (2nd hero at tier2, 3rd at tier3) - checker treats hero count as info only"],
+  "heroes: all heroes are trained at the Tier 1 altar and available from Tier 1; each altar/hall tier adds one hero slot (2 slots at tier 2, 3 slots at tier 3), no hero is tied to a later tier - checker treats hero count as info only"],
  equivalents={"htow":["hkee","hcas"],"hkee":["hcas"],"ogre":["ostr","ofrt"],"ostr":["ofrt"],"unpl":["unp1","unp2"],"unp1":["unp2"],"etol":["etoa","etoe"],"etoa":["etoe"],"hwtw":["hgtw","hctw","hatw"],"uzig":["uzg1","uzg2"]},
  tiers={"Human":["htow","hkee","hcas"],"Orc":["ogre","ostr","ofrt"],"Undead":["unpl","unp1","unp2"],"NightElf":["etol","etoa","etoe"]},
  families={"Human":[["Rhme","Rhra"],["Rhar","Rhla"]],"Orc":[["Rome","Rora"],["Roar"]],"Undead":[["Rume","Rura"],["Ruar","Rucr"]],"NightElf":[["Resm","Resw"],["Rema","Rerh"]]},

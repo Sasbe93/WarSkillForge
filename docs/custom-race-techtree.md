@@ -45,10 +45,10 @@ The Naga column shows why the campaign Naga is not a full race: one hall tier, n
 
 ## 4. Tier gating
 Mirror the stock pacing:
-- **T1 (hall only):** worker, T1 melee, T1 ranged, first hero, towers, food, shop with basic items, level 1 of weapon/armor upgrades.
-- **T2 (needs hall T2):** casters (adept training), cavalry/mobile unit, first air unit, siege, second hero, level 2 upgrades. Typical extra requirement: a T1 building (Human Knight needs Blacksmith + Lumber Mill).
-- **T3 (needs hall T3):** heavy/late unit, caster master training, ultimate-tier air, third hero, level 3 upgrades.
-- Heroes: one per altar tier (2nd hero at T2, 3rd at T3); hero ultimates need hero level 6.
+- **T1 (hall only):** worker, T1 melee, T1 ranged, heroes (all heroes are trained at the Tier 1 altar), towers, food, shop with basic items, level 1 of weapon/armor upgrades.
+- **T2 (needs hall T2):** casters (adept training), cavalry/mobile unit, first air unit, siege, a second hero slot, level 2 upgrades. Typical extra requirement: a T1 building (Human Knight needs Blacksmith + Lumber Mill).
+- **T3 (needs hall T3):** heavy/late unit, caster master training, ultimate-tier air, a third hero slot, level 3 upgrades.
+- Heroes: every hero of a classic race is trained at the Tier 1 altar and can be chosen from Tier 1 on. The hall tier only limits how many heroes the player may have at once (hero slots: 1 at T1, 2 at T2, 3 at T3); no specific hero is assigned to Tier 2 or Tier 3. In the tech-tree chart all heroes sit at the Tier 1 altar, stacked under it (or side by side in the row directly under it), each with a drawn line from the altar. Hero ultimates need hero level 6.
 - Upgrade levels: `level_requires[i]` = the hall tier needed for level i+1 (stock: level 2 needs T2, level 3 needs T3).
 - Requirements are buildings that must exist (completed, owned). A higher hall satisfies a lower hall requirement.
 - Keep requirement chains short: no stock unit needs more than two extra buildings besides its producer.
@@ -105,6 +105,7 @@ The race doc (`custom_race_<name>.md`) needs the sections Concept, Tech tree, Ab
 - **Format:** always deliver the tech tree as **PDF** (zoomable, sharp text, searchable, printable). Do not offer PNG/image as an alternative — large tech trees quickly become unreadable as raster images.
 - **If declined or unavailable:** never fall back silently to a markdown table only. State plainly that Tech-Tree-Maker CLI PDF export is not installed; the user can still open `tools/techtree-maker/index.html` directly in a browser (no install needed) or use `data/wc3/tech/draw.py`.
 - **Examples:** `tools/techtree-maker/examples/` ships only the five stock Warcraft III races (Human, Orc, Undead, Night Elf, Naga) with text and built-in vector shapes (no Blizzard art).
+- **Lines:** the chart draws every producer -> trained unit/hero line and every research building -> upgrade line, even where the placement (unit under its producer, upgrade under its building) already suggests it; a chart of disconnected cards is wrong. Bundling only joins lines from the same origin, so a research never appears to come from the wrong building. The strict edge-budget rule does not count these explicit producer/research lines. Tech-Tree-Maker rule `hero-altar-tier1` flags heroes that are not placed at the Tier 1 altar or have no line from it.
 - The visual chart complements, and does not replace, the effective-field/role audit.
 
 ## 7c. Mandatory pre-delivery Full Race Audit Table (#110)

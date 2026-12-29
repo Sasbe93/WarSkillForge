@@ -22,6 +22,7 @@ The optional companion app Tech-Tree-Maker (installed only if chosen at setup, s
 - Keep the layout compact: no dead gaps, no empty columns or rows between connected items.
 
 ## 2. Node placement
+- **All heroes sit at the Tier 1 altar**, stacked under it (stock Human, Undead and Night Elf charts) or side by side in the row directly under it (stock Orc chart), each with a drawn line from the altar. Later hall tiers only add hero slots; they never move a hero into a Tier 2 or Tier 3 row.
 - **A building's units sit side by side in one row** below that building. Vertically stacked units are acceptable where space is tight (Warcraft III races have no larva production).
 - **Morph units sit directly next to their source units** (e.g. a building upgraded in place, such as Town Hall to Keep, or a unit that transforms).
 - **Building-wide / general researches sit directly under their building**, never off to the right in the building row and never under an unrelated unit. If more space is needed, they may move one row further down, but must stay under their building.
@@ -43,10 +44,10 @@ The optional companion app Tech-Tree-Maker (installed only if chosen at setup, s
 - **Buildings or upgrades shown as badges** (for example a repeated structure type) must still appear **once as their own building node**, set apart from the other buildings in the tier where they become available.
 - **Every badge type used has a clearly readable legend entry** (icon swatch plus short meaning).
 - **Group frames** enclose sibling nodes that share one requirement, so a single line goes to the frame instead of many parallel lines. Check that no unrelated node falls inside a frame.
-- Too many lines make a tree unreadable: **omit edges that placement already implies** (tier row, under building, beside unit), and use group frames and icon badges wherever they fit. Never leave a loose node: a node that is not directly adjacent to its parent needs a visible incoming edge, frame line or chip.
+- Too many lines make a tree unreadable: edges that only the tier row or a requirement chip implies may be omitted, and group frames and icon badges are used wherever they fit. **Producer -> trained unit/hero lines and research building -> upgrade lines are always drawn**, even when the unit sits directly under its producer or the upgrade directly under its research building; without them the chart reads as disconnected cards. Never leave a loose node: a node that is not directly adjacent to its parent needs a visible incoming edge, frame line or chip.
 
 ## 5. Edges
-- **Bundle edges from the same origin with the same relation type** into one shared orthogonal trunk that branches off only near the targets (T/bus junctions with small junction dots). Never draw parallel overlapping lines or crossing tangles. Edges from different origins never share a lane.
+- **Bundle edges from the same origin with the same relation type** into one shared orthogonal trunk that branches off only near the targets (T/bus junctions with small junction dots). Never draw parallel overlapping lines or crossing tangles. Edges from different origins never share a lane or a trunk, so a line can always be traced back to its own producer or research building.
 - Lines run through gutters, never behind or under nodes; nodes never overlap; arrowheads are clear.
 - **Every line must be traceable from source to target.** Trace each major hub by eye on the exported image.
 - Replace long cross-tree edges with adjacent placement, tier-row implication, a group frame or a requirement chip.
@@ -72,7 +73,8 @@ Answer every line in writing before delivery, and say which points were checked 
 9. General weapon/armour upgrades: badge on the upgrade node, small badges on units, no repeated badge row.
 10. Add-on/badge buildings appear once as their own node, set apart; every badge type has a legend entry.
 11. Prerequisites close to what they unlock; no long cross-tree edges; edges bundled into shared trunks; no overlaps, tangles or lines under nodes; every line traceable.
-12. Implied edges omitted, group frames and badges used, no loose nodes.
+12. Only tier-row/chip-implied prerequisite edges omitted; every producer -> trained unit/hero and research -> upgrade line drawn; group frames and badges used, no loose nodes.
+16. All heroes placed at the Tier 1 altar (stacked under it or side by side directly under it) with lines from the altar; no hero placed in a Tier 2/Tier 3 row.
 13. Larva-style production shown as described in section 6.
 14. Compact layout, fitting title icon, English text.
 15. Visual review of the full export and close-ups done; if automatic checks were run, their result is reported as structural only.

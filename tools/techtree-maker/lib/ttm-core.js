@@ -1316,7 +1316,7 @@
     Object.keys(usedR).forEach(function (k) { items.push({ group: 'res', key: k, label: k.charAt(0).toUpperCase() + k.slice(1) + (k === 'time' ? ' (seconds)' : '') }); });
     if (visDoc.edges.some(function (e) { return e.orGroup; })) items.push({ group: 'or', label: 'OR: alternative requirement (one of these is enough)' });
     if (doc.showImpliedEdges !== true && (doc.edges || []).some(function (e) { return impliedReason(doc, e, impliedContext(doc).byId, impliedContext(doc).groupsById, impliedContext(doc).TI); }))
-      items.push({ group: 'note', label: 'Tier rule: every building in a tier row requires that row\'s leftmost building (no extra line); items directly under/beside their parent omit redundant lines' });
+      items.push({ group: 'note', label: 'Tier rule: every building in a tier row requires that row\'s leftmost building (no extra line); prerequisite lines implied by the tier row or a chip may be omitted; producer -> trained unit/hero and research -> upgrade lines are always drawn' });
     if ((doc.nodes || []).some(function (n) { return n.badge; }))
       items.push({ group: 'note', label: 'Top-right chip: extra prerequisite building (e.g. Lair, Hive, Armory, Bar, EB, FC) without drawing cross-tree lines' });
     var BADGE_LEGEND = {
@@ -2820,10 +2820,19 @@
       var mem = (g.members || []).map(function (m) { return byId[m]; }).filter(Boolean);
       if (!mem.length) return '';
       var all = mem.every(function (m) { return impliedPair(doc, a, m, kind, byId, TI) !== ''; });
+      if (all && mem.every(function (m) { return producerLink(impliedPair(doc, a, m, kind, byId, TI), kind); })) return '';
       return all ? 'group' : '';
     }
     if (!a || !b) return '';
-    return impliedPair(doc, a, b, kind, byId, TI);
+    var r = impliedPair(doc, a, b, kind, byId, TI);
+    return producerLink(r, kind) ? '' : r;
+  }
+  /** #128: producer -> trained unit/hero and research building/unit -> upgrade lines are always drawn,
+   *  even when the placement (unit under its producer, upgrade under its building or unit) or a requirement chip also implies them.
+   *  Tier-row, chip, badge and prerequisite (unlocks) implications stay hidden as before. */
+  function producerLink(r, kind) {
+    if (kind !== 'trains' && kind !== 'researches' && kind !== 'morphs') return false;
+    return r === 'under-producer' || r === 'under-research' || r === 'under-unit' || r === 'beside' || r === 'chip' || r === 'tier';
   }
   function tierOf(TI, row) {
     var t = -1;
@@ -3276,10 +3285,36 @@
       }
     });
     // (2) r8-edge-budget: flag trees whose visible non-affects line tangle exceeds clarity budget
-    var avgLen = visCount ? totalLen / visCount : 0;
+    // #128: explicit producer -> trained unit/hero and research -> upgrade lines never count against the budget,
+    // so the budget can never be met by removing them. Budget edges = visible non-affects edges minus those lines.
+    var budgetE = visE.filter(function (e) {
+      var k = e.kind || 'unlocks';
+      if (k !== 'trains' && k !== 'researches' && k !== 'morphs') return true;
+      var ba = byId[e.from], bb = byId[e.to] || ic.groupsById[e.to];
+      if (!ba || !bb) return true;
+      if (k === 'trains' && ba.type === 'building') return false;
+      if (k === 'researches' && (bb.type === 'ability' || ba.type === 'ability')) return false;
+      if (k === 'morphs' && ba.type === 'unit' && bb.type === 'unit') return false;
+      return true;
+    });
+    var bCount = 0, bLen = 0;
+    budgetE.forEach(function (e) {
+      if (e.kind === 'affects') return;
+      var a = byId[e.from], b = byId[e.to] || ic.groupsById[e.to];
+      if (!a || !b) return;
+      var bcol = b.col, brow = b.row;
+      if (b.members && b.members.length) {
+        var ms = b.members.map(function (m) { return byId[m]; }).filter(Boolean);
+        if (!ms.length) return;
+        bcol = ms.reduce(function (s, m) { return s + (m.col || 0); }, 0) / ms.length;
+        brow = ms.reduce(function (s, m) { return s + (m.row || 0); }, 0) / ms.length;
+      }
+      bLen += Math.abs((a.col || 0) - bcol) + Math.abs((a.row || 0) - brow); bCount++;
+    });
+    var avgLen = bCount ? bLen / bCount : 0;
     var nodeCnt = nodes.filter(function (n) { return !isLegend(n); }).length;
-    if (visCount > 0 && (avgLen > 2.6 || totalLen > Math.max(28, nodeCnt * 1.9))) {
-      probs.push('rule r8-edge-budget: visible edges=' + visCount + ', total Manhattan len=' + Math.round(totalLen) + ', avg=' + avgLen.toFixed(2) + ' (limit: avg<=2.6, total<=' + Math.round(Math.max(24, nodeCnt * 1.8)) + ')');
+    if (bCount > 0 && (avgLen > 2.6 || bLen > Math.max(28, nodeCnt * 1.9))) {
+      probs.push('rule r8-edge-budget: budget edges=' + bCount + ' (visible non-affects edges=' + visCount + ', explicit producer/research lines excluded), total Manhattan len=' + Math.round(bLen) + ', avg=' + avgLen.toFixed(2) + ' (limit: avg<=2.6, total<=' + Math.round(Math.max(24, nodeCnt * 1.8)) + ')');
     }
     // r8-addon-badge-node (Sasbe 13:24): any badge representing a building/add-on (techlab, reactor)
     // must correspond to THAT building appearing ONCE as a real node carrying the same badgeSymbol.
@@ -3328,6 +3363,39 @@
         }
       });
     }
+    // #128 hero placement: every hero of a classic race is trained at the Tier 1 altar and sits at that altar
+    // (stacked under it, or side by side in the row directly under it), with a drawn trains line from the altar.
+    // Tier 2 / Tier 3 unlock additional hero SLOTS; they do not assign specific heroes to later tiers.
+    (function () {
+      var heroes = nodes.filter(function (n) { return n.hero === true && !isLegend(n); });
+      if (!heroes.length) return;
+      var TIh = tierInfo(doc);
+      var altars = nodes.filter(function (n) { return n.type === 'building' && (/altar/i.test(String(n.tag || '')) || /\baltar\b/i.test(String(n.name || ''))); });
+      var t1Altars = altars.filter(function (n) { return !TIh.starts.length || tierOf(TIh, n.row) === 0; });
+      if (!altars.length) { probs.push('rule hero-altar-tier1: the tree has heroes but no altar node'); return; }
+      if (!t1Altars.length) probs.push('rule hero-altar-tier1: altar "' + nm(altars[0]) + '" is not in Tier 1');
+      var altarIds = {}; t1Altars.forEach(function (a) { altarIds[a.id] = a; });
+      var drawn = {};
+      visE.forEach(function (e) {
+        drawn[e.from + '>' + e.to] = 1;
+        var g = ic.groupsById[e.to];
+        if (g) (g.members || []).forEach(function (m) { drawn[e.from + '>' + m] = 1; });
+      });
+      heroes.forEach(function (h) {
+        if (TIh.starts.length && tierOf(TIh, h.row) > 0) {
+          var ti = tierOf(TIh, h.row);
+          var tn = (tl && tl.levels && tl.levels[ti]) ? tl.levels[ti].name : ('tier ' + (ti + 1));
+          probs.push('rule hero-altar-tier1: hero "' + nm(h) + '" (' + h.id + ') sits in ' + tn + '; all heroes belong at the Tier 1 altar (later tiers only add hero slots)');
+        }
+        var src = edges.filter(function (e) { return e.to === h.id && altarIds[e.from] && (e.kind || 'unlocks') !== 'affects'; });
+        if (!src.length) { probs.push('rule hero-altar-tier1: hero "' + nm(h) + '" (' + h.id + ') has no trains line from the Tier 1 altar'); return; }
+        var a = altarIds[src[0].from];
+        if (!drawn[a.id + '>' + h.id]) probs.push('rule hero-altar-tier1: the line ' + nm(a) + ' -> ' + nm(h) + ' is not drawn');
+        var stacked = h.col === a.col && h.row > a.row;
+        var beside = h.row === a.row + 1 && h.col > a.col;
+        if (!stacked && !beside) probs.push('rule hero-altar-tier1: hero "' + nm(h) + '" (' + h.id + ') is not placed at its altar "' + nm(a) + '" (stack heroes under the altar or place them side by side in the row directly under it)');
+      });
+    })();
     return probs;
   }
 

@@ -42,7 +42,7 @@
       "id": "ms",
       "type": "unit",
       "name": "Mur'gul Slave",
-      "col": 0,
+      "col": 1,
       "row": 1,
       "tag": "Worker",
       "upgradeBadges": [
@@ -55,14 +55,14 @@
       "type": "unit",
       "name": "Mur'gul Reaver",
       "col": 1,
-      "row": 1,
+      "row": 2,
       "tag": "Melee"
     },
     {
       "id": "cb",
       "type": "ability",
       "name": "Coral Blades",
-      "col": 2,
+      "col": 0,
       "row": 1,
       "tag": "Upgrade",
       "levels": 3,
@@ -72,7 +72,7 @@
       "id": "cs",
       "type": "ability",
       "name": "Coral Scales",
-      "col": 2,
+      "col": 0,
       "row": 2,
       "tag": "Upgrade",
       "levels": 3,
@@ -82,7 +82,7 @@
       "id": "sub",
       "type": "ability",
       "name": "Submerge",
-      "col": 9,
+      "col": 3,
       "row": 2,
       "badge": "ToT"
     },
@@ -90,7 +90,7 @@
       "id": "bed",
       "type": "building",
       "name": "Coral Bed",
-      "col": 7,
+      "col": 10,
       "row": 0,
       "tag": "Food"
     },
@@ -98,7 +98,7 @@
       "id": "tg",
       "type": "building",
       "name": "Tidal Guardian",
-      "col": 8,
+      "col": 11,
       "row": 0,
       "tag": "Tower"
     },
@@ -106,14 +106,14 @@
       "id": "sg",
       "type": "building",
       "name": "Spawning Grounds",
-      "col": 9,
+      "col": 2,
       "row": 0
     },
     {
       "id": "myr",
       "type": "unit",
       "name": "Naga Myrmidon",
-      "col": 9,
+      "col": 2,
       "row": 1,
       "tag": "Melee",
       "upgradeBadges": [
@@ -125,22 +125,22 @@
       "id": "myr2",
       "type": "unit",
       "name": "Submerged Naga Myrmidon",
-      "col": 10,
-      "row": 1,
+      "col": 2,
+      "row": 2,
       "tag": "Submerged"
     },
     {
       "id": "ens",
       "type": "ability",
       "name": "Ensnare",
-      "col": 14,
+      "col": 4,
       "row": 1
     },
     {
       "id": "snp",
       "type": "unit",
       "name": "Snap Dragon",
-      "col": 11,
+      "col": 3,
       "row": 1,
       "tag": "Ranged · Siege",
       "upgradeBadges": [
@@ -152,15 +152,15 @@
       "id": "snp2",
       "type": "unit",
       "name": "Submerged Snap Dragon",
-      "col": 12,
-      "row": 1,
+      "col": 4,
+      "row": 2,
       "tag": "Submerged"
     },
     {
       "id": "dt",
       "type": "unit",
       "name": "Dragon Turtle",
-      "col": 13,
+      "col": 5,
       "row": 1,
       "tag": "Siege",
       "upgradeBadges": [
@@ -172,14 +172,14 @@
       "id": "sa",
       "type": "building",
       "name": "Shrine of Azshara",
-      "col": 3,
+      "col": 6,
       "row": 0
     },
     {
       "id": "sir",
       "type": "unit",
       "name": "Naga Siren",
-      "col": 3,
+      "col": 6,
       "row": 1,
       "tag": "Caster",
       "upgradeBadges": [
@@ -191,7 +191,7 @@
       "id": "sirt",
       "type": "ability",
       "name": "Naga Siren Adept Training",
-      "col": 5,
+      "col": 8,
       "row": 1,
       "levels": 2
     },
@@ -199,7 +199,7 @@
       "id": "cou",
       "type": "unit",
       "name": "Couatl",
-      "col": 4,
+      "col": 7,
       "row": 1,
       "tag": "Air · Caster",
       "upgradeBadges": [
@@ -211,14 +211,14 @@
       "id": "abm",
       "type": "ability",
       "name": "Abolish Magic",
-      "col": 5,
+      "col": 8,
       "row": 2
     },
     {
       "id": "alt",
       "type": "building",
       "name": "Altar of the Depths",
-      "col": 6,
+      "col": 9,
       "row": 0,
       "tag": "Altar"
     },
@@ -226,7 +226,7 @@
       "id": "sw",
       "type": "unit",
       "name": "Sea Witch",
-      "col": 6,
+      "col": 9,
       "row": 1,
       "tag": "Hero",
       "hero": true
@@ -235,7 +235,7 @@
       "id": "rg",
       "type": "unit",
       "name": "Naga Royal Guard",
-      "col": 15,
+      "col": 10,
       "row": 1,
       "tag": "Melee · Campaign",
       "upgradeBadges": [
@@ -247,7 +247,7 @@
       "id": "rg2",
       "type": "unit",
       "name": "Submerged Naga Royal Guard",
-      "col": 16,
+      "col": 11,
       "row": 1,
       "tag": "Submerged"
     },
@@ -255,7 +255,7 @@
       "id": "su",
       "type": "unit",
       "name": "Summoner",
-      "col": 17,
+      "col": 12,
       "row": 1,
       "tag": "Caster · Campaign"
     }
