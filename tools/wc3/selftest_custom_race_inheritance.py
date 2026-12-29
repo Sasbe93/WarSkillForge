@@ -100,6 +100,23 @@ def main():
         ub = dict(ALL_EMPTY)
         rc, out = run(td, "blight_undead", [("uaco", "h001", uw), ("uzig", "h000", ub)], units)
         need("needs blight" not in out, "undead race building on Crypt base must keep blight without FAIL:\n" + out)
+        # 6) #113 blight creation: race declares blight_rule=none, building on uzig inherits Abgs -> FAIL
+        b_bad = dict(ALL_EMPTY); b_bad.pop("uabi"); b_bad["urac"] = "human"; b_bad["upar"] = ""
+        d_b = os.path.join(td, "blight_create_bad"); os.makedirs(d_b)
+        mp_b = os.path.join(d_b, "M.w3x")
+        write_mpq(mp_b, {"war3map.w3u": w3u([("hpea", "h001", good), ("uzig", "h000", b_bad)]), "war3map.j": b"function main takes nothing returns nothing\nendfunction\n"})
+        open(os.path.join(d_b, "race_test.json"), "w").write(json.dumps({"units": units, "upgrades": [], "allowed": ["Abgs", "Abgl", "Abgm"], "blight_rule": "none"}))
+        r_b = subprocess.run([sys.executable, CHECK, mp_b], capture_output=True, text=True, cwd=ROOT)
+        need(r_b.returncode != 0 and "violating race blight_rule=none" in (r_b.stdout + r_b.stderr),
+             "#113 blight_rule=none with inherited Abgs must FAIL: rc=%s\n%s" % (r_b.returncode, r_b.stdout + r_b.stderr))
+        # 7) #113 blight creation: same race with uabi cleared -> PASS
+        b_ok = dict(ALL_EMPTY); b_ok["urac"] = "human"; b_ok["upar"] = ""
+        d_ok = os.path.join(td, "blight_create_ok"); os.makedirs(d_ok)
+        mp_ok = os.path.join(d_ok, "M.w3x")
+        write_mpq(mp_ok, {"war3map.w3u": w3u([("hpea", "h001", good), ("uzig", "h000", b_ok)]), "war3map.j": b"function main takes nothing returns nothing\nendfunction\n"})
+        open(os.path.join(d_ok, "race_test.json"), "w").write(json.dumps({"units": units, "upgrades": [], "allowed": ["Abgs", "Abgl", "Abgm"], "blight_rule": "none"}))
+        r_ok = subprocess.run([sys.executable, CHECK, mp_ok], capture_output=True, text=True, cwd=ROOT)
+        need(r_ok.returncode == 0, "#113 blight_rule=none with cleared uabi should PASS: rc=%s\n%s" % (r_ok.returncode, r_ok.stdout + r_ok.stderr))
     for e in ERRORS:
         print("FAIL", e)
     print("RESULT selftest_custom_race_inheritance: %s (%d FAIL)" % ("FAIL" if ERRORS else "PASS", len(ERRORS)))

@@ -47,6 +47,14 @@ def main():
         rc, out = run(td, "good", [("htow", 0.0, 0.0, 0)], F.line(300, 600, 25),
                       "# Design Note\nBASE_READABILITY: player base: cobbled built ground, road to the ford, ford across the river, double tree line behind.\n")
         need(rc == 0 and "base_ground_audit" not in out, "base with trees and audit should pass without warning: rc=%s\n%s" % (rc, out))
+        # #104 known-bad: otrb (Orc Burrow silhouette) placed near main hall without MINE_LOOKALIKE_OK -> FAIL
+        rc, out = run(td, "mine_look_bad", [("htow", 0.0, 0.0, 0), ("otrb", 400.0, 0.0, 0)], F.line(300, 600, 25),
+                      "# Design Note\nBASE_READABILITY: player base: cobbled ground, road, ford, tree line.\n")
+        need(rc != 0 and "base_mine_lookalike" in out, "#104 otrb near hall must fail base_mine_lookalike: rc=%s\n%s" % (rc, out))
+        # #104 known-good: normal farm (hhou) near main hall -> PASS
+        rc, out = run(td, "mine_look_ok", [("htow", 0.0, 0.0, 0), ("hhou", 400.0, 0.0, 0)], F.line(300, 600, 25),
+                      "# Design Note\nBASE_READABILITY: player base: cobbled ground, road, ford, tree line.\n")
+        need(rc == 0 and "base_mine_lookalike" not in out, "#104 normal farm near hall should pass: rc=%s\n%s" % (rc, out))
     for e in ERRORS:
         print("FAIL", e)
     print("RESULT selftest_base_readability: %s (%d FAIL)" % ("FAIL" if ERRORS else "PASS", len(ERRORS)))

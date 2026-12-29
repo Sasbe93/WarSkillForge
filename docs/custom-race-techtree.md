@@ -110,5 +110,5 @@ The race doc (`custom_race_<name>.md`) needs the sections Concept, Tech tree, Ab
 ## 8. Checks
 - `tools/wc3/check_custom_race_design.py races/<name>/race_<name>_full.json`: concept, skeleton, reachability, roster size, casters, hero kits, no transports.
 - `data/wc3/tech/check_tech_wc3.py <map.w3x> --race <json>`: requirements and tiers against the stock rules, per map.
-- `tools/wc3/check_custom_race_inheritance.py`, `check_hero_kit.py`, `check_autocast.py`, `check_model_voice.py`, `check_unique_visuals.py`.
+- `tools/wc3/check_custom_race_inheritance.py` (including declaring one `blight_rule`: `"none"`, `"all"`, or `"exceptions"` with `blight_exceptions` in the race JSON so effective `Abgs`/`Abgl`/`Abgm` blight creation is audited on every building), `check_hero_kit.py`, `check_autocast.py`, `check_model_voice.py`, `check_unique_visuals.py`.
 - Draw the tree with `data/wc3/tech/draw.py` (adapt the input path) and compare it side by side with the stock PNGs.

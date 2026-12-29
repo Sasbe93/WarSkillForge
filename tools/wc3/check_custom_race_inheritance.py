@@ -87,6 +87,7 @@ def load_stock():
     STOCK_SOURCE='committed fallback table tools/wc3/stock_unit_lists.json (stock data not installed at %s)'%os.path.normpath(U)
     return json.load(open(fb))
 STOCK=load_stock()
+BLIGHT_CREATE={'Abgs','Abgl','Abgm'}
 def ids(v): return [x.strip() for x in str(v or '').split(',') if x.strip()]
 def check(f,races):
     m,names=open_map(f)
@@ -99,6 +100,9 @@ def check(f,races):
     for rp in races:
         R=json.load(open(rp)); own={u['id'] for u in R.get('units',[])}|{u if isinstance(u,str) else u.get('id') for u in R.get('upgrades',[])}
         ok=own|set(w3a)|set(R.get('allowed',[]))
+        blight_rule=str(R.get('blight_rule') or '').strip().lower()
+        blight_exc=set(R.get('blight_exceptions') or [])
+        bldg_blight=[]
         for u in R.get('units',[]):
             uid=u['id']
             if uid not in w3u and not re.search(rb"(CreateUnit\w*|ReplaceUnitBJ|CreateNUnitsAtLoc)\([^\n]*'"+uid.encode()+rb"'",used) and uid.encode() not in doo:
@@ -120,6 +124,10 @@ def check(f,races):
                     print('%s %s (%s): gender %s but sound set %s is %s'%(tag,uid,u['name'],g,snd,vg or 'unknown')); fail+=tag=='FAIL'
             # blight_construction: a custom building on an undead base inherits requirePlace=blighted and cannot be built without blight
             if u.get('kind')=='building' or (st or {}).get('isbldg'):
+                eff_uabi=md['uabi'] if 'uabi' in md else (st or {}).get('uabi','')
+                uabi_src='override' if 'uabi' in md else ('inherited from '+base)
+                bl_ab=[a for a in ids(eff_uabi) if a in BLIGHT_CREATE]
+                bldg_blight.append((uid,u['name'],base,bl_ab,uabi_src))
                 if 'upar' in md: pv,psrc=md['upar'],'override'
                 elif st is None: pv,psrc=None,None
                 else: pv,psrc=st.get('upar',''),'inherited from '+base
@@ -139,6 +147,24 @@ def check(f,races):
                 if fld=='urev' and isinstance(val,(int,float)): continue  # w3u urev = 'revives heroes' flag (0/1), not an id list
                 bad=[i for i in ids(val) if i not in ok]
                 if bad: print('FAIL %s (%s) %s %s: foreign ids %s'%(uid,u['name'],fld,src,','.join(bad))); fail+=1
+        # blight_creation (#113): audit effective Abgs/Abgl/Abgm against declared blight_rule (or consistency)
+        if blight_rule=='none':
+            for uid,uname,base,bl_ab,usrc in bldg_blight:
+                if bl_ab and uid not in blight_exc:
+                    print('FAIL %s (%s) base %s: creates blight (%s, %s), violating race blight_rule=none'%(uid,uname,base,','.join(bl_ab),usrc)); fail+=1
+        elif blight_rule=='all':
+            for uid,uname,base,bl_ab,usrc in bldg_blight:
+                if not bl_ab and uid not in blight_exc:
+                    print('FAIL %s (%s) base %s: does not create blight (missing Abgs/Abgl/Abgm, %s), violating race blight_rule=all'%(uid,uname,base,usrc)); fail+=1
+        elif blight_rule=='exceptions':
+            for uid,uname,base,bl_ab,usrc in bldg_blight:
+                if bl_ab and uid not in blight_exc:
+                    print('FAIL %s (%s) base %s: creates blight (%s, %s) without being listed in blight_exceptions'%(uid,uname,base,','.join(bl_ab),usrc)); fail+=1
+        elif len(bldg_blight)>=2:
+            with_b=[x[0] for x in bldg_blight if x[3] and x[0] not in blight_exc]
+            without_b=[x[0] for x in bldg_blight if not x[3] and x[0] not in blight_exc]
+            if with_b and without_b:
+                print('FAIL blight_consistency: mixed blight creation across buildings (creates blight: %s; no blight: %s); declare blight_rule ("none"|"all"|"exceptions") in race JSON and align uabi (Abgs/Abgl/Abgm)'%(','.join(with_b),','.join(without_b))); fail+=1
     print('RESULT %s: %s'%('FAIL' if fail else 'PASS',f)); return fail
 if __name__=='__main__':
     a=sys.argv[1:]; races=[a[i+1] for i,x in enumerate(a) if x=='--race']; maps=[x for i,x in enumerate(a) if x!='--race' and (i==0 or a[i-1]!='--race')]

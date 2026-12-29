@@ -121,7 +121,7 @@ table is `docs/rules/traceability.md`; `python3 tools/check_rule_traceability.py
 
 ### WC3-PROPS-FIT-SCENE: Props fit their scene, faction and lore
 
-- **Rule:** Farm props only inside a farm scene; gruesome props only at brutal factions; every prop answers "who made it, who is the victim" in the story world. Camps and scenes look arranged, not pasted in. Explosive barrels damage nearby ground units when they explode.
+- **Rule:** Farm props only inside a farm scene; gruesome props only at brutal factions; every prop answers "who made it, who is the victim" in the story world. Camps and scenes look arranged, not pasted in. Explosive barrels damage nearby buildings as well as ground units when they explode, unless a documented design exception says otherwise (never silently exclude structures in barrel explosion triggers).
 - **Why:** Hay and troughs stood in an open field by a market; heads on pikes decorated a good-aligned base.
 - **Verify:** Checks: `scene_purpose`, `camp_props_fit`. Scene purpose and camp prop checks.
 - **Enforcement:** partial
