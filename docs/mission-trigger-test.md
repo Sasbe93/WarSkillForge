@@ -27,7 +27,7 @@ python3 tools/wc3/mission_testmap/gen_trigger_test.py MAP.w3x --check     # anal
 | Victory / defeat | `CustomVictoryBJ`, `CustomDefeatBJ`, `EndGame` and `RemovePlayer` are intercepted: they are logged and the game goes on. The defeat path has its own variant because a defeat ends the mission state. |
 | Scenes | `CinematicModeBJ` starts and ends are counted, and a scene left open is a FAIL. `TriggerSleepAction` is scaled (`--scale`, default 0.1), so scenes run fast. |
 | Voiced lines | Transmissions are hooked. A null sound counts as unvoiced (FAIL), and a sound with no length counts as a missing file (FAIL). |
-| Timers | Every `TimerStart` callback is wrapped and reported if it never fires. `TriggerSleepAction` inside a timer callback is a runtime FAIL (it is skipped, so the run continues). |
+| Timers | Every `TimerStart` callback is wrapped and reported if it never fires. Conditional cleanup callbacks instead report the state of every started cleanup (see Conditional cleanup timers below). `TriggerSleepAction` inside a timer callback is a runtime FAIL (it is skipped, so the run continues). |
 | Waves | Units created for players hostile to the probe owner are counted, along with the number of bursts. |
 | Quests | Titles are registered and discovered/completed/failed changes are logged. A required quest that is not completed by the end is a FAIL; an optional or failed quest is a WATCH. |
 
@@ -276,6 +276,29 @@ otherwise the generic proximity pass probes it out of order and the guard never 
 ## Ability timers covered by the unit test
 `--unit-covered PREFIX` (e.g. `FF_`): timer callbacks with that prefix belong to hero abilities the unit test casts; when they
 did not fire in the chapter test they are logged as "covered by the unit test", not WATCH.
+
+## Conditional cleanup timers
+Rule WC3-CONDITIONAL-CLEANUP-TIMERS. The generator recognizes a one-shot timer when its callback removes or destroys
+game objects (or clears their stored handles) and every start of that timer depends on a gameplay event or a runtime
+condition. DF_Expire of the death-fallback library is one example: it starts only after a registered unit or building dies.
+
+The final report lists, for each such callback, how many cleanups started, expired, are pending, were restarted or were
+cancelled before expiry. For DF_Expire it also lists gDFCount, the number of death fallbacks played.
+
+| State at the final report | Result |
+|---|---|
+| Never started (no cleanup was needed) | info |
+| Every started cleanup expired | OK |
+| Started but not yet expired | WATCH |
+| Cancelled before expiry | WATCH |
+| Overdue (more than 0.5 s past its deadline), paused, or untracked | FAIL |
+| More death fallbacks played than DF_Expire cleanups started | FAIL |
+
+Each timer is tracked separately, so one completed cleanup does not hide another stuck one. When the test harness
+fast-forwards a timer, the same cleanup remains pending until its callback runs; the deadline stays the original scaled
+deadline. Callbacks with any unconditional start, periodic callbacks and callbacks that create new objects keep the
+ordinary timer callback never fired WATCH. These are results of the generated test; a static build or compile check does
+not prove runtime behavior in the game.
 
 ## One delivery zip (with `Tests/`)
 All test maps of a mission (unit test, chapter test main run, chapter test defeat run) belong inside `Tests/` inside the

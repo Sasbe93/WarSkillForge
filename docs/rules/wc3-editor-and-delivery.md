@@ -267,3 +267,10 @@ Maps with zero placed doodads can render as a flat fog-coloured screen in Warcra
 - **Why:** A level-based task-chain map shipped without a `.ttdrive.j` drive file; MainRun ended with `OK 8 FAIL 2` with the required quest incomplete and victory unreached.
 - **Verify:** Checks: `check_quest_stage_drive`. Fails (`quest_missing_stage_drive`) when a required wave-, phase-, stage- or level-chain quest lacks a valid sibling `.ttdrive.j` (bare "level" such as "Reach hero level 5" does not trigger FAIL). Exemption: `STAGE_DRIVE_OK <quest title or var> :: <reason>`.
 - **Enforcement:** automated
+
+### WC3-CONDITIONAL-CLEANUP-TIMERS: Conditional cleanup timers must expire every started cleanup
+
+- **Rule:** A one-shot cleanup timer that starts only after a gameplay event or under a runtime condition (for example the death-fallback callback DF_Expire) must run for every cleanup it starts. Trigger tests track each such timer and report started, expired and pending counts, including the death-fallback counter gDFCount. Never started means no cleanup was needed and is reported as info. Started but not yet expired, or cancelled before expiry, is WATCH. Overdue or paused cleanup, or a registered death fallback without a cleanup start, is FAIL and blocks the trigger test. Fast-forwarding in the test keeps tracking the same cleanup. Unconditional timers and periodic timers keep the ordinary never-fired WATCH.
+- **Why:** A generic never-fired WATCH for cleanup that was never needed hid genuinely stuck cleanups, and checking only whether a callback fired at least once hid a later stuck timer after an earlier cleanup had finished.
+- **Verify:** Checks: `gen_trigger_test`. `tools/wc3/selftest_conditional_cleanup.py` executes generated JASS from good and bad fixtures and compiles the generated scripts with pjass; it runs in the PR gate.
+- **Enforcement:** automated

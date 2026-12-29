@@ -1177,9 +1177,274 @@ def analyse(J, w3a=None):
     for _fn in _reach:
         _live_timers |= set(re.findall(r'TimerStart\([^\n;]*?function\s+(\w+)\s*\)', FB[_fn]))
     A['dead_timers'] = sorted(t for t in A['timers'] if t not in _live_timers)
+    A['cleanup_timers'] = conditional_cleanup_timers(J)
     A['campaign_ai'] = bool(re.search(r'\bStartCampaignAI\s*\(', J))
     A['spawn_code'] = bool(re.search(r'CreateUnit\(\s*Player\(PLAYER_NEUTRAL_AGGRESSIVE\)', ''.join(b for n, _, b, *_ in F if n not in ('CreateAll', 'CreateAllUnits'))))
     return A
+
+# ---- conditional cleanup timers (#126): distinguish never started, pending, overdue and expired ----
+_CL_REMOVE = re.compile(
+    r'\b(?:RemoveUnit|RemoveUnitBJ|DestroyEffect|DestroyEffectBJ|DestroyFogModifier|FogModifierStop|'
+    r'RemoveItem|RemoveItemBJ|DestroyLightning|DestroyTextTag|RemoveDestructable|DestroyImage|DestroyUbersplat|'
+    r'DestroyTimerDialog|DestroyMultiboard|DestroyLeaderboard|RemoveSaved\w+|FlushChildHashtable)\s*\(')
+_CL_CREATE = re.compile(
+    r'\b(?:CreateUnit\w*|CreateNUnits\w*|ReplaceUnit\w*|CreateItem\w*|AddSpecialEffect\w*|'
+    r'CustomVictoryBJ|CustomDefeatBJ|EndGame|RemovePlayer)\s*\(')
+_CL_ROOTS = {'main', 'config', 'InitGlobals', 'InitCustomTriggers', 'RunInitializationTriggers', 'CreateAllUnits', 'CreateAllDestructables', 'CreateAllItems'}
+
+
+def _cl_guards(lines):
+    """For every line: True when an enclosing branch or an earlier conditional return can skip it."""
+    out, stack = [], []
+    escaped = False
+    for s in lines:
+        if re.match(r'^if\b', s):
+            out.append(escaped or any(f == 'if' for f in stack))
+            cond = re.sub(r'^if\s+|\s+then$', '', s).strip()
+            stack.append('none' if cond == 'true' else 'if')
+        elif re.match(r'^elseif\b', s) or s == 'else':
+            if stack and stack[-1] != 'loop':
+                stack[-1] = 'if'
+            out.append(True)
+        elif s == 'endif':
+            if stack and stack[-1] != 'loop':
+                stack.pop()
+            out.append(escaped or 'if' in stack)
+        elif s == 'loop':
+            out.append(escaped or 'if' in stack)
+            stack.append('loop')
+        elif s == 'endloop':
+            if stack and stack[-1] == 'loop':
+                stack.pop()
+            out.append(escaped or 'if' in stack)
+        else:
+            branch = 'if' in stack
+            out.append(escaped or branch)
+            if re.match(r'^return\b', s) and branch:
+                escaped = True
+    return out
+
+
+def conditional_cleanup_timers(J):
+    """One-shot cleanup callbacks that are started only under a gameplay event or a runtime condition.
+
+    Every start site and every incoming path must be conditional. A callback with any unconditional or unknown
+    start keeps the ordinary never-fired WATCH."""
+    from collections import defaultdict
+    F = funcs(J.replace('\r\n', '\n'))
+    L = {f[0]: [_pz_code(l) for l in f[2].split('\n')] for f in F}
+    B = {n: '\n'.join(ls) for n, ls in L.items()}
+    guard_cache = {}
+
+    def guarded(n, idx):
+        if n not in guard_cache:
+            guard_cache[n] = _cl_guards(L[n])
+        return guard_cache[n][idx]
+
+    calls = defaultdict(list)
+    starts = defaultdict(list)
+    refs = defaultdict(list)
+    events = defaultdict(list)
+    bound = defaultdict(list)
+    manual = defaultdict(list)
+
+    trigger_calls = re.compile(r'\b(\w*TriggerRegister\w*|Register\w*|TriggerAddAction|TriggerAddCondition|TriggerExecute|TriggerExecuteWait|ConditionalTriggerExecute|TriggerEvaluate)\s*\(')
+    for n, ls in L.items():
+        for idx, s in enumerate(ls):
+            if not s:
+                continue
+            no_str = re.sub(r'"(?:\\.|[^"\\])*"', '""', s)
+            for c in re.findall(r'\b([A-Za-z_]\w*)\s*\(', no_str):
+                if c in L:
+                    calls[c].append((n, idx))
+            for c in re.findall(r'\bExecuteFunc\s*\(\s*"(\w+)"', s):
+                if c in L:
+                    calls[c].append((n, idx))
+            for m in re.finditer(r'\bTimerStart\s*\(', no_str):
+                inner, _e = call_args(s, m.end() - 1)
+                a = args(inner) if inner is not None else []
+                if len(a) == 4:
+                    cb = re.fullmatch(r'function\s+(\w+)', a[3])
+                    if cb:
+                        supported = bool(re.search(r'TimerStart\([^\n]*?function\s+%s\)' % re.escape(cb.group(1)), s))
+                        starts[cb.group(1)].append((n, idx, a[2], supported))
+            for ref in re.findall(r'\bfunction\s+(\w+)', no_str):
+                refs[ref].append((n, idx))
+            for m in trigger_calls.finditer(no_str):
+                name = m.group(1)
+                inner, _e = call_args(s, m.end() - 1)
+                a = args(inner) if inner is not None else []
+                if not a:
+                    continue
+                tv = a[0]
+                if name in ('TriggerAddAction', 'TriggerAddCondition'):
+                    h = re.search(r'\bfunction\s+(\w+)', inner)
+                    if h:
+                        bound[h.group(1)].append((tv, n, idx))
+                elif name in ('TriggerExecute', 'TriggerExecuteWait', 'ConditionalTriggerExecute', 'TriggerEvaluate'):
+                    manual[tv].append((n, idx))
+                else:
+                    events[tv].append(s)
+
+    def is_cleanup(n):
+        b = B[n]
+        if _CL_REMOVE.search(b):
+            return True
+        for c in set(re.findall(r'\bcall\s+(\w+)\s*\(', b)):
+            if c in B and _CL_REMOVE.search(B[c]) and not _CL_CREATE.search(B[c]):
+                return True
+        return False
+
+    memo = {}
+
+    def entry_conditional(n, active):
+        """True only when every way of invoking n is conditional."""
+        if n in _CL_ROOTS or n.startswith('InitTrig_') or n in active:
+            return False
+        if n in memo:
+            return memo[n]
+        act = active | {n}
+        results = [site_conditional(c, i, act) for c, i in calls.get(n, [])]
+        for tv, _reg, _idx in bound.get(n, []):
+            ev = events.get(tv, [])
+            man = manual.get(tv, [])
+            if not ev and not man:
+                results.append(False)
+            for e in ev:
+                # Map initialization, plain startup timers and cinematic-end events are not optional gameplay events.
+                results.append(not re.search(r'EVENT_GAME_|MAP_INITIAL|EVENT_PLAYER_END_CINEMATIC|TriggerRegisterTimer', e))
+            results += [site_conditional(c, i, act) for c, i in man]
+        results += [site_conditional(c, i, act) for c, i, _p, _s in starts.get(n, [])]
+        known_refs = {(c, i) for c, i, _p, _s in starts.get(n, [])} | {(c, i) for _tv, c, i in bound.get(n, [])}
+        if any(ref not in known_refs for ref in refs.get(n, [])):
+            results.append(False)
+        res = bool(results) and all(results)
+        memo[n] = res
+        return res
+
+    def site_conditional(n, idx, active):
+        return guarded(n, idx) or entry_conditional(n, active)
+
+    result = []
+    for cb, sites in starts.items():
+        if cb not in L or cb.startswith('TT_') or not is_cleanup(cb) or _CL_CREATE.search(B[cb]):
+            continue
+        if any(p != 'false' or not supported or n == cb for n, _i, p, supported in sites):
+            continue
+        if any(_CL_CREATE.search(B[c]) for c in re.findall(r'\bcall\s+(\w+)\s*\(', B[cb]) if c in B):
+            continue
+        site_refs = {(n, i) for n, i, _p, _s in sites}
+        # The callback must only be used as this timer's callback, otherwise its starts cannot all be counted.
+        if any(r not in site_refs for r in refs.get(cb, [])):
+            continue
+        if all(site_conditional(n, i, frozenset()) for n, i, _p, _s in sites):
+            result.append(cb)
+    return sorted(result)
+
+
+CLEANUP_JASS = r'''// ---- conditional_cleanup_timers (WC3-CONDITIONAL-CLEANUP-TIMERS) ----
+function TT_CleanFinish takes timer t returns nothing
+    local integer h
+    local integer i
+    local integer slot
+    if gTTCleanH == null or t == null then
+        return
+    endif
+    set h = GetHandleId(t)
+    set i = LoadInteger(gTTCleanH, h, 0)
+    if i > 0 then
+        set slot = LoadInteger(gTTCleanH, h, 1)
+        set gTTCleanPending[i - 1] = gTTCleanPending[i - 1] - 1
+        call FlushChildHashtable(gTTCleanH, h)
+        set gTTCleanT[slot] = null
+        set gTTCleanFree[gTTCleanFreeN] = slot
+        set gTTCleanFreeN = gTTCleanFreeN + 1
+    endif
+endfunction
+function TT_CleanCancel takes timer t returns nothing
+    local integer i = 0
+    if gTTCleanH != null and t != null then
+        set i = LoadInteger(gTTCleanH, GetHandleId(t), 0)
+        if i > 0 then
+            set gTTCleanCancelled[i - 1] = gTTCleanCancelled[i - 1] + 1
+            call TT_CleanFinish(t)
+        endif
+    endif
+endfunction
+function TT_DestroyTimer takes timer t returns nothing
+    call TT_CleanCancel(t)
+    call DestroyTimer(t)
+endfunction
+function TT_DestroyTimerBJ takes timer t returns nothing
+    call TT_CleanCancel(t)
+    call DestroyTimer(t)
+endfunction
+function TT_CleanStart takes integer i, timer t, real d, boolean p returns nothing
+    local integer slot
+    if not gTTCleanup[i] or p then
+        return
+    endif
+    if gTTCleanH == null then
+        set gTTCleanH = InitHashtable()
+    endif
+    set gTTCleanStarted[i] = gTTCleanStarted[i] + 1
+    set gTTCleanPending[i] = gTTCleanPending[i] + 1
+    if t == null then
+        set gTTCleanLost = gTTCleanLost + 1
+        return
+    endif
+    if gTTCleanFreeN > 0 then
+        set gTTCleanFreeN = gTTCleanFreeN - 1
+        set slot = gTTCleanFree[gTTCleanFreeN]
+    elseif gTTCleanN < 8190 then
+        set slot = gTTCleanN
+        set gTTCleanN = gTTCleanN + 1
+    else
+        set gTTCleanLost = gTTCleanLost + 1
+        return
+    endif
+    set gTTCleanT[slot] = t
+    call SaveInteger(gTTCleanH, GetHandleId(t), 0, i + 1)
+    call SaveInteger(gTTCleanH, GetHandleId(t), 1, slot)
+    call SaveReal(gTTCleanH, GetHandleId(t), 2, TimerGetElapsed(gTTClock) + RMaxBJ(0.0, d * TT_TSCALE))
+    call SaveReal(gTTCleanH, GetHandleId(t), 3, -1.0)
+endfunction
+function TT_CleanPause takes timer t, boolean pause returns nothing
+    local integer h
+    local real now
+    local real since
+    if gTTCleanH == null or t == null then
+        return
+    endif
+    set h = GetHandleId(t)
+    if LoadInteger(gTTCleanH, h, 0) == 0 then
+        return
+    endif
+    set now = TimerGetElapsed(gTTClock)
+    set since = LoadReal(gTTCleanH, h, 3)
+    if pause then
+        if since < 0.0 then
+            call SaveReal(gTTCleanH, h, 3, now)
+        endif
+    elseif since >= 0.0 then
+        call SaveReal(gTTCleanH, h, 2, LoadReal(gTTCleanH, h, 2) + now - since)
+        call SaveReal(gTTCleanH, h, 3, -1.0)
+    endif
+endfunction
+function TT_CleanFired takes integer i returns nothing
+    local timer t
+    if gTTCleanup[i] and gTTCleanH != null then
+        set t = GetExpiredTimer()
+        if t != null then
+            if LoadInteger(gTTCleanH, GetHandleId(t), 0) == i + 1 then
+                set gTTCleanExpired[i] = gTTCleanExpired[i] + 1
+                call TT_CleanFinish(t)
+            endif
+        endif
+        set t = null
+    endif
+endfunction
+'''
 
 WR_LIB = r"""
 // worker_return: a worker of the player harvests the nearest gold mine and must bring gold home (real return trip,
@@ -1797,8 +2062,12 @@ function TT_Sleep takes real d returns nothing
         call TriggerSleepAction(RMaxBJ(0.0, d * TT_SCALEVIS))
     endif
 endfunction
+''' + CLEANUP_JASS + r'''
 // mission timers run on the test clock (TT_TSCALE); periodic timers keep >= 0.05 s
 function TT_TimerStart takes timer t, real d, boolean p, code f returns nothing
+    if not gTTCleanInternal then
+        call TT_CleanCancel(t)
+    endif
     if p then
         // periodic timers are gameplay ticks (oil drain, damage, spawns, progress) - never scaled
         call TimerStart(t, d, p, f)
@@ -2067,11 +2336,19 @@ function TT_TransTypeW takes force f, player p, integer uid, string n, location 
 endfunction
 // periodic timers remember their callback id, so a ResumeTimer on them can be detected and repaired
 function TT_TimerStartI takes integer i, timer t, real d, boolean p, code f returns nothing
+    if gTTCleanH != null and t != null then
+        if gTTCleanup[i] and not p and LoadInteger(gTTCleanH, GetHandleId(t), 0) == i + 1 then
+            // restarting the same cleanup timer reschedules its pending cleanup
+            set gTTCleanRestarted[i] = gTTCleanRestarted[i] + 1
+            call TT_CleanFinish(t)
+        endif
+    endif
     call SaveInteger(gTTH, GetHandleId(t), 901, i + 1)
     call SaveBoolean(gTTH, GetHandleId(t), 902, p)
     call SaveReal(gTTH, GetHandleId(t), 903, d)
     call SaveBoolean(gTTH, GetHandleId(t), 905, false)
     call TT_TimerStart(t, d, p, f)
+    call TT_CleanStart(i, t, d, p)
     if not p and not LoadBoolean(gTTH, GetHandleId(t), 904) and gTTFTN < 8000 then
         call SaveBoolean(gTTH, GetHandleId(t), 904, true)
         set gTTFT[gTTFTN] = t
@@ -2081,6 +2358,7 @@ endfunction
 // fast_forward (no test step waits longer than TT_STEPMAX): every running one-shot mission timer with more than 0.2 s left
 // is expired now (restarted with 0.01 s and its own wrapped callback, so GetExpiredTimer() still works in the callback)
 function TT_PauseTimer takes timer t returns nothing
+    call TT_CleanPause(t, true)
     call SaveBoolean(gTTH, GetHandleId(t), 905, true)
     call PauseTimer(t)
 endfunction
@@ -2105,7 +2383,10 @@ function TT_FastForward takes nothing returns nothing
                 // forget the slot: a later TimerStart of the same timer registers it again (no stale handle is expired)
                 call SaveBoolean(gTTH, GetHandleId(t), 904, false)
                 set gTTFT[k] = null
+                // the test harness only advances the same timer: keep tracking its pending cleanup
+                set gTTCleanInternal = true
                 call ExecuteFunc("TT_Expire_" + I2S(i - 1))
+                set gTTCleanInternal = false
             endif
         endif
         set k = k + 1
@@ -2118,6 +2399,7 @@ endfunction
 function TT_ResumeTimer takes timer t returns nothing
     local integer h = GetHandleId(t)
     local integer i = LoadInteger(gTTH, h, 901)
+    call TT_CleanPause(t, false)
     call SaveBoolean(gTTH, h, 905, false)
     if i > 0 and LoadBoolean(gTTH, h, 902) then
         if not LoadBoolean(gTTH, h, 904) then
@@ -2133,9 +2415,58 @@ function TT_ResumeTimer takes timer t returns nothing
     endif
 endfunction
 function TT_TimerFired takes integer i, string n returns nothing
+    call TT_CleanFired(i)
     if not gTTFired[i] then
         set gTTFired[i] = true
         call TT_Log("event: timer callback " + n + " fired")
+    endif
+endfunction
+function TT_CleanReport takes integer i, string extra, boolean missing returns nothing
+    local integer k = 0
+    local integer waiting = 0
+    local integer overdue = 0
+    local integer paused = 0
+    local timer t
+    local integer h
+    local real now = TimerGetElapsed(gTTClock)
+    local string msg
+    if gTTCleanH != null then
+        loop
+            exitwhen k >= gTTCleanN
+            set t = gTTCleanT[k]
+            if t != null then
+                set h = GetHandleId(t)
+                if LoadInteger(gTTCleanH, h, 0) == i + 1 then
+                    if LoadReal(gTTCleanH, h, 3) >= 0.0 then
+                        set paused = paused + 1
+                    elseif now > LoadReal(gTTCleanH, h, 2) + 0.5 then
+                        set overdue = overdue + 1
+                    else
+                        set waiting = waiting + 1
+                    endif
+                endif
+            endif
+            set k = k + 1
+        endloop
+    endif
+    set t = null
+    set msg = "conditional cleanup " + gTTTName[i] + ": " + I2S(gTTCleanStarted[i]) + " started, " + I2S(gTTCleanExpired[i]) + " expired, " + I2S(gTTCleanPending[i]) + " pending, " + I2S(gTTCleanRestarted[i]) + " restarted, " + I2S(gTTCleanCancelled[i]) + " cancelled before expiry" + extra
+    if missing then
+        call TT_Res(3, msg + " - registered deaths occurred without a matching cleanup start")
+    elseif gTTCleanLost > 0 then
+        call TT_Res(3, msg + " - cleanup timer tracking lost " + I2S(gTTCleanLost) + " timer(s)")
+    elseif overdue + paused > 0 then
+        call TT_Res(3, msg + " - started cleanup never expired: " + I2S(overdue) + " overdue, " + I2S(paused) + " paused")
+    elseif gTTCleanPending[i] > waiting then
+        call TT_Res(3, msg + " - started cleanup cannot be accounted for")
+    elseif waiting > 0 then
+        call TT_Res(2, msg + " - started but not yet expired")
+    elseif gTTCleanCancelled[i] > 0 then
+        call TT_Res(2, msg + " - a started cleanup was stopped before it expired")
+    elseif gTTCleanStarted[i] == 0 then
+        call TT_Log("info: " + msg + " - never started, no cleanup was needed in this run")
+    else
+        call TT_Res(1, msg + " - all started cleanups expired")
     endif
 endfunction
 '''
@@ -2534,7 +2865,9 @@ function TT_Report takes nothing returns nothing
     set i = 0
     loop
         exitwhen i >= TT_NTIMERS
-        if not gTTFired[i] and gTTUnitCov[i] then
+        if gTTCleanup[i] then
+            call TT_CleanupDispatch(i)
+        elseif not gTTFired[i] and gTTUnitCov[i] then
             call TT_Log("info: timer callback " + gTTTName[i] + " not fired in this run - ability effect, covered by the unit test")
         elseif not gTTFired[i] and gTTDeadTimer[i] then
             call TT_Log("info: timer callback " + gTTTName[i] + " not fired - starter appears unreachable (dead library callback)")
@@ -3314,6 +3647,7 @@ def execfunc_threads(J):
 
 def build_script(J, A, variant, title, logdir, scale, holdmax=30, tscale=0.25, w1=0.5, w2=1.5, diff=1, fullvis=False, drivesteps=0):
     J = J.replace('\r\n', '\n')
+    J_original = J
     assert 'TT_Start' not in J, 'map is already a trigger test variant'
     # Give mission ExecuteFunc calls their own trigger thread (TriggerExecute). Community tests confirm that
     # ExecuteFunc itself starts a new thread in which TriggerSleepAction works; the trigger action keeps calling
@@ -3359,13 +3693,30 @@ def build_script(J, A, variant, title, logdir, scale, holdmax=30, tscale=0.25, w
             if not mm: break
             inner, e = call_args(J, mm.end() - 1); last = args(inner)[-1]
             J = J[:mm.start()] + (v + 'W' if last != 'false' else v) + '(' + inner + ')' + J[e + 1:]
-    for k, v in HOOKS.items():
+    hooks = dict(HOOKS)
+    cleanup = set(conditional_cleanup_timers(J_original))
+    if cleanup:
+        defined = {f[0] for f in funcs(J)}
+        if 'DestroyTimer' not in defined:
+            hooks['DestroyTimer'] = 'TT_DestroyTimer'
+        if 'DestroyTimerBJ' not in defined:
+            hooks['DestroyTimerBJ'] = 'TT_DestroyTimerBJ'
+    for k, v in hooks.items():
         J = re.sub(r'(?<![\w.])%s\s*\(' % k, v + '(', J)
     # 3) globals + lib after endglobals
     _ds = drivesteps if drivesteps > 0 else estimate_drive_steps(A.get('drive', ''))
     T = A['targets']; D = A['deaths']
     # true upper bound including stage drive budget and final report checks (issues #55, #58)
     steps = len([t for t in T]) + len([d for d in D if (d['kind'] == 'defeat') == (variant == 'defeat')]) + 12 + len(timers) + (_ds if A.get('drive') else 0) + (2 * len(A.get('guardobj', [])) + 1 if variant == 'main' else 0)
+    cleanup_globals = [
+        '    hashtable gTTCleanH = null',
+        '    boolean array gTTCleanup',
+        '    integer array gTTCleanStarted', '    integer array gTTCleanExpired',
+        '    integer array gTTCleanPending', '    integer array gTTCleanRestarted',
+        '    integer array gTTCleanCancelled',
+        '    timer array gTTCleanT', '    integer array gTTCleanFree',
+        '    boolean gTTCleanInternal = false', '    integer gTTCleanN = 0', '    integer gTTCleanFreeN = 0', '    integer gTTCleanLost = 0',
+    ]
     G = ['    // ---- trigger test', '    constant string TT_FILE = "%s\\\\%s"' % (logdir, results_file(variant)), '    constant string TT_TITLE = "%s"' % jstr(title),
          '    constant real TT_SCALE = %s' % scale, '    constant real TT_TSCALE = %s' % tscale, '    constant real TT_W1 = %s' % w1, '    constant real TT_W2 = %s' % w2, '    constant real TT_MUXMAX = 3.0', '    constant real TT_FAILFAST = 2.5', '    constant real TT_GATEMAX = 10.0', '    constant real TT_TESTCAP = 10.0', '    constant real TT_STEPMAX = 10.0', '    constant integer TT_DRIVESTEPS = %d' % _ds, '    constant real TT_SCALEVIS = 0.35', '    constant integer TT_HOLDBOOST = 12', '    integer gTTBoost = 0', '    integer gTTEscN = 0', '    real gTTDT = 0.0', '    string gTTDur = ""', '    real gTTTestT0 = 0.0', '    real gTTTransEnd = 0.0', '    boolean gTTWaitSaid = false', '    string array gTTDesc',
          '    constant string TT_EST = "%s"' % ('best %.0f s, worst %.0f s (game time)' % estimate(J, A, float(scale), tscale, w1, w2, holdmax, variant)), '    constant integer TT_STEPS = %d' % steps, '    constant real TT_HOLDMAX = %.1f' % min(holdmax, 10.0),
@@ -3377,6 +3728,7 @@ def build_script(J, A, variant, title, logdir, scale, holdmax=30, tscale=0.25, w
          '    string array gTTOrder', '    integer array gTTOType', '    string array gTTName', '    string array gTTPre', '    integer array gTTState', '    boolean array gTTHasGuard',
          '    boolean array gTTHold', '    integer gTTN = 0', '    real gTTLastSpawn = -10.0'] + ['    integer %s = 0' % v for v in
          'gTTOk gTTFail gTTWatch gTTStep gTTEvents gTTVictory gTTDefeat gTTEnd gTTQItems gTTSceneBegin gTTSceneEnd gTTLines gTTUnvoiced gTTSilent gTTVoiced gTTSleepInTimer gTTSpawns gTTBursts gTTSpam gTTQContra'.split()] + ['    string gTTSpamMsg = ""', '    string gTTQContraMsg = ""', '    boolean gTTFrOn = false', '    integer gTTFrN = 0', '    string gTTFrMsg = ""', '    trigger gTTFrT = null', '    unit gTTFrObj = null']
+    G += cleanup_globals
     J = re.sub(r'^endglobals', lambda _m: '\n'.join(G) + '\nendglobals', J, count=1, flags=re.M)   # lambda, a string replacement would eat the \\ in TT_FILE
     assert ('TT_FILE = "%s\\\\%s"' % (logdir, results_file(variant))) in J, 'TT_FILE escaping broken'
     # generated parts (need mission globals only)
@@ -3576,7 +3928,20 @@ def build_script(J, A, variant, title, logdir, scale, holdmax=30, tscale=0.25, w
     gen += ['    set gTTTName[%d] = "%s"' % (i, cb) for i, cb in enumerate(timers)]
     _dead_set = set(A.get('dead_timers', []))
     gen += ['    set gTTUnitCov[%d] = true' % i for i, cb in enumerate(timers) if any(cb.startswith(px) for px in A.get('unit_cov', []))]
+    gen += ['    set gTTCleanup[%d] = true' % i for i, cb in enumerate(timers) if cb in cleanup]
     gen += ['    set gTTDeadTimer[%d] = true' % i for i, cb in enumerate(timers) if cb in _dead_set] + ['endfunction']
+    gen += ['function TT_CleanupDispatch takes integer i returns nothing']
+    _cg = globals_of(J)
+    if 'DF_Expire' in timers and 'DF_Expire' in cleanup and _cg.get('gDFCount') == ('integer', False):
+        _di = timers.index('DF_Expire')
+        gen += [
+            '    if i == %d then' % _di,
+            '        call TT_CleanReport(i, "; death fallbacks played: " + I2S(gDFCount), gDFCount > gTTCleanStarted[i])',
+            '        return',
+            '    endif',
+        ]
+    gen += ['    call TT_CleanReport(i, "", false)', 'endfunction']
+
     # natives used: UnitAlive must be declared
     decl = ''   # avoid top-level native declarations: WE emits InitGlobals before the header custom script
     m = re.search(r'^endglobals\n', J, re.M)
