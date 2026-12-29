@@ -185,11 +185,25 @@ def check(f,races):
             if with_b and without_b:
                 print('FAIL blight_consistency: mixed blight creation across buildings (creates blight: %s; no blight: %s); declare blight_rule ("none"|"all"|"exceptions") in race JSON and align uabi (Abgs/Abgl/Abgm)'%(','.join(with_b),','.join(without_b))); fail+=1
     print('RESULT %s: %s'%('FAIL' if fail else 'PASS',f)); return fail
+def missing_race(path, what):
+    """Never report PASS when the custom-race check could not run."""
+    import glob as _glob, os as _os
+    d = _os.path.abspath(path)
+    if not _os.path.isdir(d):
+        d = _os.path.dirname(d)
+    declared = _glob.glob(_os.path.join(_glob.escape(d), 'custom_race*.md'))
+    level = 'FAIL' if declared else 'WARN'
+    reason = 'custom race documentation exists beside the map' if declared else 'the check was skipped'
+    print('%s %s: no race_*.json; %s not checked (%s). Add race_*.json or pass --race if the map contains a custom race.' % (level, path, what, reason))
+    print('RESULT %s: %s (no race_*.json)' % (level, path))
+    return 1 if declared else 0
+
+
 if __name__=='__main__':
     a=sys.argv[1:]; races=[a[i+1] for i,x in enumerate(a) if x=='--race']; maps=[x for i,x in enumerate(a) if x!='--race' and (i==0 or a[i-1]!='--race')]
     rc=0
     for f in maps:
         r=races or glob.glob(os.path.join(os.path.dirname(os.path.abspath(f)),'race_*.json'))
-        if not r: print('RESULT PASS: %s (no race_*.json, not a custom-race map)'%f); continue
+        if not r: rc|=missing_race(f,'custom-race inheritance'); continue
         rc|=bool(check(f,r))
     sys.exit(1 if rc else 0)

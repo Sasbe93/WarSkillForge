@@ -117,5 +117,7 @@ Before delivering a custom race, add a complete audit table to `custom_race_<nam
 ## 8. Checks
 - `tools/wc3/check_custom_race_design.py races/<name>/race_<name>_full.json`: concept, skeleton, reachability, roster size, casters, hero kits, no transports.
 - `data/wc3/tech/check_tech_wc3.py <map.w3x> --race <json>`: requirements and tiers against the stock rules, per map.
+  - Custom-race inheritance and icon checks: without race_*.json, both report WARN instead of PASS, or FAIL if custom_race*.md beside the map declares a custom race.
+  - A custom clone can satisfy a requirement for its base object, but it only produces and researches what it inherits or defines itself. Inherited production is checked on the clone. Special forms are dropped only when the clone explicitly removes the ability or upgrade that enables them. If a custom unit replaces its upgrade list, stock research without a reachable research building is reported when the custom unit still lists that upgrade; stock units keep their existing checks.
 - `tools/wc3/check_custom_race_inheritance.py` (including declaring one `blight_rule`: `"none"`, `"all"`, or `"exceptions"` with `blight_exceptions` in the race JSON so effective `Abgs`/`Abgl`/`Abgm` blight creation is audited on every building), `check_hero_kit.py`, `check_autocast.py`, `check_model_voice.py`, `check_unique_visuals.py`.
 - Draw the tree with `data/wc3/tech/draw.py` (adapt the input path) and compare it side by side with the stock PNGs.

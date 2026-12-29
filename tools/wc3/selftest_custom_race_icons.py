@@ -153,6 +153,8 @@ def main():
             rc, out = run(mp, *extra)
             if c["expect"] == "PASS":
                 ok = rc == 0 and "RESULT PASS" in out
+            elif c["expect"] == "WARN":
+                ok = rc == 0 and "RESULT WARN" in out and "RESULT PASS" not in out and any(l.startswith("WARN") for l in out.splitlines())
             else:
                 ok = rc == 1 and any(l.startswith("FAIL") and c["expect"] in l for l in out.splitlines())
             if not ok or "Traceback" in out:

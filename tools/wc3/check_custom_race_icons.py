@@ -208,14 +208,27 @@ def split(v):
     return [x.strip() for x in str(v or "").split(",") if x.strip()]
 
 
+def missing_race(path, what):
+    """Never report PASS when the custom-race check could not run."""
+    import glob as _glob, os as _os
+    d = _os.path.abspath(path)
+    if not _os.path.isdir(d):
+        d = _os.path.dirname(d)
+    declared = _glob.glob(_os.path.join(_glob.escape(d), 'custom_race*.md'))
+    level = 'FAIL' if declared else 'WARN'
+    reason = 'custom race documentation exists beside the map' if declared else 'the check was skipped'
+    print('%s %s: no race_*.json; %s not checked (%s). Add race_*.json or pass --race if the map contains a custom race.' % (level, path, what, reason))
+    print('RESULT %s: %s (no race_*.json)' % (level, path))
+    return 1 if declared else 0
+
+
 def audit(path, races=None):
     fails, warnings, rows, images = [], [], [], []
     folder = os.path.abspath(path) if os.path.isdir(path) else os.path.dirname(os.path.abspath(path))
     if not races:
         races = sorted(glob.glob(os.path.join(folder, "race_*.json")))
     if not races:
-        print("RESULT PASS: %s (no race_*.json, not a custom-race map)" % path)
-        return 0, images
+        return missing_race(path, "custom-race icons"), images
 
     pack = Pack(path)
     units = parse_units(pack.read("war3map.w3u"))

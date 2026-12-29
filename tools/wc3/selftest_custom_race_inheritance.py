@@ -127,6 +127,26 @@ def main():
         t_ok = dict(ALL_EMPTY); t_ok["urac"] = "human"; t_ok["ufma"] = 0; t_ok["uaen"] = 1
         rc, out = run(td, "role_tower_ok", [("hpea", "h001", good), ("hhou", "h002", t_ok)], [worker, tower])
         need(rc == 0, "#109 tower resetting ufma=0 and uaen=1 should PASS: rc=%s\n%s" % (rc, out))
+        # Missing race JSON is never a silent PASS, for either custom-race check.
+        dm = os.path.join(td, "missing_race")
+        os.makedirs(dm)
+        mp_m = os.path.join(dm, "M.w3x")
+        write_mpq(mp_m, {"war3map.w3u": w3u([("hpea", "h001", good)]), "war3map.j": b"function main takes nothing returns nothing\nendfunction\n"})
+        for checker in (CHECK, os.path.join(HERE, "check_custom_race_icons.py")):
+            note = os.path.join(dm, "custom_race_test.md")
+            if os.path.exists(note):
+                os.remove(note)
+            for declared in (False, True):
+                if declared:
+                    with open(note, "w") as fh:
+                        fh.write("Custom race design.\n")
+                r_m = subprocess.run([sys.executable, checker, mp_m], capture_output=True, text=True, cwd=ROOT)
+                out_m = r_m.stdout + r_m.stderr
+                want = "FAIL" if declared else "WARN"
+                need(r_m.returncode == (1 if declared else 0) and want + " " in out_m
+                     and "RESULT " + want in out_m and "RESULT PASS" not in out_m,
+                     "%s missing race JSON (declared=%s) must %s: rc=%s\n%s"
+                     % (os.path.basename(checker), declared, want, r_m.returncode, out_m))
     for e in ERRORS:
         print("FAIL", e)
     print("RESULT selftest_custom_race_inheritance: %s (%d FAIL)" % ("FAIL" if ERRORS else "PASS", len(ERRORS)))

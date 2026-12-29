@@ -57,6 +57,13 @@ table is `docs/rules/traceability.md`; `python3 tools/check_rule_traceability.py
 - **Verify:** Manual / race test harness.
 - **Enforcement:** manual
 
+### WC3-BUFF-DISPLAY: Hide internal buffs and complete every visible buff
+
+- **Rule:** Internal helper or marker buffs, such as timers and state flags, are hidden from the buff bar: use a buff without an icon or tooltip, or otherwise hide it, and verify in game that it does not appear. This applies only to internal markers; gameplay buffs and debuffs that matter to the player remain visible under WC3-BUFFS-VISIBLE. Every visible buff or debuff needs a name, a tooltip (Bufftip ftip and Buffubertip fube) and an icon (Buffart fart); clear overridden fields when hiding a buff. An "Unknown (<id>)" entry is a blocking fault: fix it before delivery.
+- **Why:** A visible internal buff without a name appears to the player as an unknown entry.
+- **Verify:** Manual review of the buff objects in the final map and of the buff bar in game.
+- **Enforcement:** manual
+
 ### WC3-ICONS-CORRECT: Icons exist and use the right variant
 
 - **Rule:** Every icon path exists in all states (BTN, DISBTN, PASBTN, ATC, DISATC); passives use PASBTN; the gold-cornered autocast frame only for autocast abilities; learn icons match the ability icon. Icons fit their ability.
@@ -68,7 +75,7 @@ table is `docs/rules/traceability.md`; `python3 tools/check_rule_traceability.py
 
 - **Rule:** Every custom unit, hero and building of a custom race gets an individually generated icon whose subject and silhouette stay similar to its stock base model, adapted to the race's materials, colours and motifs. It needs a BTN icon and a matching disabled DISBTN twin with the anatomy in docs/wc3-icon-anatomy.md. Review the whole race on large, 64 px and 40 px montages. A stock icon is allowed only for an individual entry with a documented exception and a specific reason.
 - **Why:** A custom race gave custom icons only to one hero, its abilities and its upgrades, while normal units, other heroes and buildings kept the icons of their stock base models; the race looked unfinished and inconsistent (issue #131).
-- **Verify:** Checks: `check_custom_race_icons`. The audit lists the effective uico of every race entry in the map. Visual similarity and race fit are judged on the montages.
+- **Verify:** Checks: `check_custom_race_icons`. The audit lists the effective uico of every race entry in the map. Visual similarity and race fit are judged on the montages. Every custom race needs its race_*.json beside the map or passed with --race. Without it, the check reports WARN because it could not check the race, and FAIL when custom_race*.md documentation beside the map declares a custom race; it never reports PASS.
 - **Enforcement:** automated
 
 ### WC3-BUTTONS-AND-HOTKEYS: Own command-card slot and hotkey
@@ -109,6 +116,13 @@ table is `docs/rules/traceability.md`; `python3 tools/check_rule_traceability.py
 - **Verify:** Checks: `check_model_scale`. Model scale check; provenance credits.
 - **Enforcement:** partial
 
+### WC3-RESTORE-ALL-SIZE-FIELDS: Restore every size field together
+
+- **Rule:** When a unit or building is restored to stock or "normal" size, restore every size-related field together and verify each effective value in the final map against the stock values of its base unit: the model scale (usca), the pathing map (upat), the collision size (ucol) and the selection scale (ussc). Also remove leftover script changes such as SetUnitScale and check the scale of placed instances. Restoring only the model scale can leave a custom larger pathing map in place. In-game unit tests asserting a size change must check the pathing map and the resulting placement size as well, not only the model scale. Use a manual in-game placement test for values that the test script cannot read.
+- **Why:** A building whose model scale was restored kept its custom larger footprint.
+- **Verify:** Manual review: compare every size field of each restored unit or building in the final map with the stock data, and inspect the in-game tests.
+- **Enforcement:** manual
+
 ### WC3-VOICE-SETS-AND-GLOW: Sound sets, hero glow, death animations
 
 - **Rule:** Every playable unit has a fitting sound set (gender and personality), custom heroes without glow get a glow attachment, and custom units have a death animation (or a fallback effect plus corpse).
@@ -148,7 +162,7 @@ table is `docs/rules/traceability.md`; `python3 tools/check_rule_traceability.py
 
 - **Rule:** A custom race (only when the user wants an own people) delivers the full tech tree first (built with Tech-Tree-Maker as a PDF): about 12 non-hero units, three distinct casters, no flying transports, a deliberate regeneration model, one declared blight/ground rule (`blight_rule`), reusable as a package, tested on the race test harness. Before delivery, complete a **Full Race Audit Table** comparing every custom unit, building, and hero against its stock base and equivalent stock-race role: effective inherited fields (supply `ufma`, attack `uaen`, targets `ua1g`/`ua2g`, abilities, upgrades, requirements, food, costs), role uniqueness (one supply building, attacking towers actually attack, shops sell, altars revive), tooltip claims verified against effective data, and in-game-scale model readability.
 - **Why:** Missions started before the race was complete.
-- **Verify:** Checks: `check_custom_race_inheritance`. Custom race inheritance check; run tools/wc3/check_custom_race_design.py on the race JSON and the race test harness.
+- **Verify:** Checks: `check_custom_race_inheritance`. Custom race inheritance check; run tools/wc3/check_custom_race_design.py on the race JSON and the race test harness. Every custom race needs its race_*.json beside the map or passed with --race. Without it, the check reports WARN because it could not check the race, and FAIL when custom_race*.md documentation beside the map declares a custom race; it never reports PASS. Self-test for the missing JSON: python3 tools/wc3/selftest_custom_race_inheritance.py.
 - **Enforcement:** partial
 
 ### WC3-SHOWCASE-NEW-CONTENT: New units get a showcase
@@ -283,3 +297,10 @@ table is `docs/rules/traceability.md`; `python3 tools/check_rule_traceability.py
 - **Stock calibration:** Unchanged stock pairings of unit, model and ability pass.
 - **Verify:** Checks: `check_attachment_dressing`. Self-test: `python3 tools/wc3/selftest_attachment_dressing.py`. Unknown model points produce a WARN; verify those in the showcase. Whether the decorations match the icons and look right in portraits and after death or revival remains a manual review.
 - **Enforcement:** automated
+
+### WC3-FORCE-ATTACK-FRIENDLY: Custom units can force-attack friendly units and structures
+
+- **Rule:** Custom attacking units must be able to force-attack their own and allied units and structures like their stock base units. The allowed attack targets (Targets Allowed 1 and 2, ua1g and ua2g) must include friend and own targets wherever the stock base unit allows them. Many stock units list only ground, air, structure and similar categories, which does not restrict attacks to enemies: do not add restrictive filters such as enemy only or notself in that case. This concerns an explicit attack order by the player; automatic targeting and scripted orders still must not attack own or allied units or structures (WC3-OBJECTIVE-GUARD-RESPONSE). The in-game unit tests include a force-attack-on-own-unit check.
+- **Why:** Restrictive attack target filters prevent the player from attacking own or allied units when stock units would allow it.
+- **Verify:** Manual review: compare the allowed attack targets of every custom attacking unit with its stock base unit and run the force-attack test.
+- **Enforcement:** manual

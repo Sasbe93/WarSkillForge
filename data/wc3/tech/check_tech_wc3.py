@@ -133,6 +133,9 @@ def main():
             while len(out)<=idx: out.append([])
             out[idx]=[x.strip() for x in str(v).split(',') if x.strip()]
         return out
+    # Explicit tier/race equivalents remain producer equivalents. A custom clone only satisfies requirements
+    # for its base object; it does not make the base building itself, with its own production, exist.
+    PEQ={k:list(v) for k,v in EQ.items()}
     for new,(ext,orig,Fd) in custom.items():
         if ext=='w3u':
             base=dict(UN.get(orig,dict(kind='unit',race='?',produced_by=[],how='train',requires=[],note='')))
@@ -158,6 +161,45 @@ def main():
     for u in UN.values():
         for p in u['produced_by']: builds.setdefault(p,set()).add(u['id'])
     for g in UP.values(): researches.setdefault(g['researched_at'],set()).add(g['id'])
+    # Custom units inherit the production and research of their base unless the field is overridden.
+    initial_builds={k:set(v) for k,v in builds.items()}
+    initial_research={k:set(v) for k,v in researches.items()}
+    for new,(ext,orig,Fd) in custom.items():
+        if ext!='w3u': continue
+        fields={'ubui':{'build'},'utra':{'train'},'uupt':{'upgrade'}}
+        overridden=set().union(*(v for k,v in fields.items() if k in Fd))
+        inherited={c for c in initial_builds.get(orig,()) if UN.get(c,{}).get('how','') not in overridden}
+        def split_ids(k): return {x.strip() for x in str(val(Fd,k,'')).split(',') if x.strip()}
+        # Special forms and summons disappear only when the clone explicitly removes the ability or upgrade enabling them.
+        enabling={
+            'hmil':('uabi',{'Amil','Amic'}),
+            'egol':('uabi',{'Aent','Aegm'}),
+            'edcm':('uabi',{'Abrf'}),
+            'nmys':('uabi',{'Asb1','Asb2','Asb3'}),
+            'uske':('uabi',{'Arai'}),
+            'ushd':('uabi',{'Asac'}),
+            'edtm':('uabi',{'Arav','Amrf'}),
+            'hrtt':('upgr',{'Rhrt'}),
+            'otbk':('upgr',{'Robk'}),
+            'ugrm':('upgr',{'Rusf','Rura'}),
+            'ubsp':('upgr',{'Rusp'}),
+            'ehpr':('upgr',{'Reht'}),
+        }
+        for c in list(inherited):
+            if c not in enabling: continue
+            field,need=enabling[c]
+            if not need or field not in Fd: continue
+            kept=split_ids(field)|(split_ids('uhab') if field=='uabi' else set())
+            if field=='uabi':
+                # A custom ability derived from the enabling ability may still provide the same form.
+                kept|={custom[a][1] for a in kept if a in custom and custom[a][0]=='w3a'}
+            # Dynamic script grants are uncertain; retain the inherited form in that case.
+            dynamic=any(("'%s'"%a) in j or ('"%s"'%a) in j for a in need)
+            if not (kept & need) and not dynamic:
+                inherited.discard(c)
+        if inherited: builds.setdefault(new,set()).update(inherited)
+        if 'ures' not in Fd and orig in initial_research:
+            researches[new]=set(initial_research[orig])
     for ext,L in objs.items():
         if ext!='w3u': continue
         for orig,new,Fd,table in L:
@@ -194,6 +236,9 @@ def main():
     for p in players:
         own={u['id'] for u in placed if u['owner']==p}
         races=sorted({UN[i]['race'] for i in own if i in UN and UN[i]['race']!='?'})
+        # Custom clones that replace their upgrade list do not by themselves make every stock research of the base race relevant.
+        missing_research_races={UN[i]['race'] for i in own if i in UN and UN[i]['race']!='?'
+                                and not (i in custom and custom[i][0]=='w3u' and 'upgr' in custom[i][2])}
         maxa={};resd={};abil={}
         for fn,pl,c,v in tech:
             if pl!=p and pl!='?' : 
@@ -207,23 +252,26 @@ def main():
             if c not in UN and c not in UP and c not in known and c not in custom and c not in shop_item_ids: add('unknown',f'P{p}: tech call on unknown rawcode {c}')
         av=lambda c: maxa.get(c,-1)!=0
         memo={}
-        def have(b,stack=()):
-            if b in own or any(e in own for e in EQ.get(b,[])): return True
-            if b in memo: return memo[b]
+        def have(b,stack=(),producer=False):
+            equivalents=(PEQ if producer else EQ).get(b,[])
+            if b in own or any(e in own for e in equivalents): return True
+            key=(b,producer)
+            if key in memo: return memo[key]
             if b in stack: return False
             ok=False
             if b not in UN and any(b in rs for rs in researches.values()):
                 # a requirement on a research (custom ures, e.g. a lore unlocked by the script): obtainable when it is not
                 # disabled and a building the player can get researches it
-                ok=av(b) and any(have(x,stack+(b,)) for x,rs in researches.items() if b in rs)
-                memo[b]=ok; return ok
-            for c in [b]+EQ.get(b,[]):
+                ok=av(b) and any(have(x,stack+(b,),True) for x,rs in researches.items() if b in rs)
+                memo[key]=ok;return ok
+            for c in [b]+equivalents:
                 u=UN.get(c)
                 if not u or not av(c): continue
                 if not all(have(r,stack+(b,)) for r in u['requires']): continue
                 prods=[x for x,s in builds.items() if c in s]
-                if any(have(x,stack+(b,)) for x in prods): ok=True;break
-            memo[b]=ok;return ok
+                if any(have(x,stack+(b,),True) for x in prods): ok=True;break
+            memo[key]=ok;return ok
+        producer=lambda b:have(b,producer=True)
         def upmax(g): 
             mx=UP[g]['max_level'] if g in UP else 0
             return min(mx,maxa[g]) if g in maxa and maxa[g]>=0 else mx
@@ -234,10 +282,10 @@ def main():
             if not av(c): continue
             prods=[x for x,s in builds.items() if c in s]
             if c in own: obtainable.add(c)
-            if not prods or not any(have(x) for x in prods): continue
+            if not prods or not any(producer(x) for x in prods): continue
             if u['race'] not in races and u['race']!='?' and not u.get('custom_of'): continue
             miss=[r for r in u['requires'] if not have(r)]
-            if miss: add('unbuildable',f"P{p}: {u['name']} [{c}] producible at {','.join(x for x in prods if have(x))} but requires unobtainable {','.join(miss)}")
+            if miss: add('unbuildable',f"P{p}: {u['name']} [{c}] producible at {','.join(x for x in prods if producer(x))} but requires unobtainable {','.join(miss)}")
             else: obtainable.add(c)
         for c in own:
             for p2 in UN.get(c,{}).get('produced_by',[]): pass
@@ -249,8 +297,10 @@ def main():
                 except Exception: r0=mx   # expression (e.g. difficulty-dependent) -> treat as fully researched by script
             if mx<=0: continue
             at=[x for x,s in researches.items() if g in s]
-            if not any(have(x) for x in at):
-                if gd['race'] in races and r0<mx and any(b in obtainable for b in gd['benefits']): add('research',f"P{p}: {gd.get('name',g)} [{g}] allowed (max {mx}) but research building {gd['researched_at']} not obtainable")
+            if not any(producer(x) for x in at):
+                custom_benefits=[i for i in obtainable if i in custom and custom[i][0]=='w3u'
+                                 and 'upgr' in custom[i][2] and g in {x.strip() for x in str(val(custom[i][2],'upgr')).split(',')}]
+                if r0<mx and ((gd['race'] in missing_research_races and any(b in obtainable for b in gd['benefits'])) or custom_benefits): add('research',f"P{p}: {gd.get('name',g)} [{g}] allowed (max {mx}) but research building {gd['researched_at']} not obtainable")
                 continue
             if r0>=mx: continue
             for lv in range(r0,mx):
@@ -260,13 +310,13 @@ def main():
             if not ben and gd['kind']!='building': add('useless',f"P{p}: {gd.get('name',g)} [{g}] researchable but benefits no obtainable unit")
         # shop items: every item a reachable shop sells must have reachable requirements (TFT shops)
         for shop,its in J.get('shop_items',{}).items():
-            if not have(shop) or shop in custom: continue
+            if not producer(shop) or shop in custom: continue
             for it in its:
                 if maxa.get(it['id'],-1)==0: continue
                 miss=[r for r in it['requires'] if not have(r)]
                 if miss: add('item',f"P{p}: shop {UN.get(shop,{}).get('name',shop)} [{shop}] sells {it['name']} [{it['id']}] but it needs unavailable {','.join(miss)} (disable item via SetPlayerTechMaxAllowed(p,'{it['id']}',0) or remove it from the shop's sell list)")
         # command-card audit: everything a reachable building offers, with status
-        for b in sorted(x for x in builds if have(x) and x in UN and UN[x]['kind'] in('building','townhall')):
+        for b in sorted(x for x in builds if producer(x) and x in UN and UN[x]['kind'] in('building','townhall')):
             offers=[]
             for c in sorted(builds.get(b,())):
                 if c not in UN: continue

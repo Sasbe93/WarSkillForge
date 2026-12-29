@@ -4,7 +4,7 @@
 - custom unit derived from a stock base is registered in EQ[orig]
 - known-bad custom greq pointing to an unavailable unit still fails.
 """
-import os, struct, subprocess, sys, tempfile
+import json, os, struct, subprocess, sys, tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -53,7 +53,7 @@ def _pack_units_doo(units):
     return b"W3do" + struct.pack("<iii", 8, 11, len(rows)) + b"".join(rows)
 
 
-def _run_checker(w3u_entries, w3q_entries, placed_units, jass="function main takes nothing returns nothing\nendfunction\n"):
+def _run_checker(w3u_entries, w3q_entries, placed_units, jass="function main takes nothing returns nothing\nendfunction\n", race=None):
     with tempfile.TemporaryDirectory() as td:
         mp = Path(td) / "test_tech.w3x"
         files = {
@@ -65,8 +65,13 @@ def _run_checker(w3u_entries, w3q_entries, placed_units, jass="function main tak
         if w3q_entries:
             files["war3map.w3q"] = _pack_obj(w3q_entries, levels=True)
         write_mpq(str(mp), files)
+        extra = []
+        if race is not None:
+            rp = Path(td) / "race_probe.json"
+            rp.write_text(json.dumps(race))
+            extra = ["--race", str(rp)]
         r = subprocess.run(
-            [sys.executable, str(ROOT / "data" / "wc3" / "tech" / "check_tech_wc3.py"), str(mp)],
+            [sys.executable, str(ROOT / "data" / "wc3" / "tech" / "check_tech_wc3.py"), str(mp)] + extra,
             capture_output=True,
             text=True,
         )
@@ -124,6 +129,98 @@ def main():
     r001_bad2 = [l for l in out2.splitlines() if "[research]" in l and "R001" in l and "hcas" in l]
     assert r001_bad2, f"known-bad custom greq did not fail as expected:\n{out2}"
     print("  ok   known-bad: custom greq requiring unavailable hcas fails with [research]")
+
+    # 3) Custom clones replace the production of their base; the base is not present through them.
+    def unit(base, new, **fields):
+        mods = [("unam", 0, 3, "Custom " + new), ("uico", 0, 3, "CustomIcon" + new + ".blp")]
+        mods += [(k, 0, 3, v) for k, v in fields.items()]
+        return (base, new, mods)
+
+    def run(label, units, placed, present=(), absent=(), jass=None):
+        spots = [(x, 0, float(i * 300), 0.0) for i, x in enumerate(placed)]
+        if jass is None:
+            rc, out = _run_checker(units, [], spots)
+        else:
+            rc, out = _run_checker(units, [], spots, jass)
+        assert "Traceback" not in out, out
+        for text in present:
+            assert text in out, str(label) + ": expected " + repr(text) + chr(10) + out
+        for text in absent:
+            assert text not in out, str(label) + ": unexpected " + repr(text) + chr(10) + out
+        print("  ok   " + label)
+
+    replaced = [unit("obea", "o001", utra="", ures="", upgr="")]
+    run("custom building replacing its base production hides nothing of its own",
+        replaced, ["o001"], absent=["[okod]", "[Rovs]", "[obea]"])
+    run("actual stock building beside a custom one still fails",
+        replaced, ["o001", "obea"], present=["[okod]", "[Rovs]", "[obea]"])
+    run("custom building inheriting production still fails",
+        [unit("obea", "o001")], ["o001"], present=["[okod] producible at o001", "[Rovs]"])
+    run("custom building explicitly offering stock units still fails",
+        [unit("obea", "o001", utra="okod", ures="Rovs", upgr="")], ["o001"],
+        present=["[okod] producible at o001", "[Rovs]"])
+
+    # 4) Inherited special forms.
+    worker = dict(ubui="", upgr="")
+    for label, extra, kept, jass in [
+        ("inherited", {}, True, None),
+        ("retained", {"uabi": "Amil"}, True, None),
+        ("removed", {"uabi": "Ahar"}, False, None),
+        ("granted by script", {"uabi": "Ahar"}, True,
+         "function main takes nothing returns nothing\ncall UnitAddAbility(null,'Amil')\nendfunction\n"),
+    ]:
+        run("militia form " + label, [unit("hpea", "h010", **worker, **extra)], ["h010"],
+            present=["[hmil] producible at h010"] if kept else (),
+            absent=() if kept else ["[hmil]"], jass=jass)
+
+    # Probe whether a form without requirements is obtainable: another unit requires that form.
+    def probe(label, base, form, fields, kept):
+        race = {"units": [{
+            "id": "h090", "name": "Form Probe", "kind": "unit", "race": "?",
+            "produced_by": ["o011"], "how": "train", "requires": [form],
+        }]}
+        units = [
+            unit(base, "o010", **fields),
+            unit("hbla", "o011", utra="h090", ubui="", uupt="", ures="", upgr=""),
+        ]
+        spots = [("o010", 0, 0.0, 0.0), ("o011", 0, 300.0, 0.0)]
+        rc, out = _run_checker(units, [], spots, race=race)
+        assert "Traceback" not in out and "h090:" in out, label + chr(10) + out
+        available = "h090:ok" in out
+        assert available == kept, label + ": expected form " + form + " kept=" + str(kept) + chr(10) + out
+        print("  ok   " + label)
+
+    for label, base, form, fields, kept in [
+        ("skeleton inherited", "unec", "uske", {}, True),
+        ("skeleton retained", "unec", "uske", {"uabi": "Arai"}, True),
+        ("skeleton removed", "unec", "uske", {"uabi": ""}, False),
+        ("berserker inherited", "ohun", "otbk", {}, True),
+        ("berserker retained", "ohun", "otbk", {"upgr": "Robk"}, True),
+        ("berserker removed", "ohun", "otbk", {"upgr": ""}, False),
+    ]:
+        f = dict(ubui="", utra="", ures="", uupt="")
+        f.update(fields)
+        probe(label, base, form, f, kept)
+
+    run("sacrifice retained", [unit("usap", "o010", uabi="Asac", upgr="")], ["o010"],
+        present=["[ushd] producible at o010"])
+    run("sacrifice removed", [unit("usap", "o010", uabi="", upgr="")], ["o010"],
+        absent=["[ushd]"])
+    run("explicitly offered form remains checked",
+        [unit("hpea", "h010", ubui="hmil", uabi="", upgr="")], ["h010"],
+        present=["[hmil] producible at h010"])
+
+    # 5) Upgrade lists: only upgrades the custom unit still uses are relevant.
+    run("inherited upgrades still report missing research", [unit("ohun", "o010")], ["o010"],
+        present=["[Rome]", "[Rora]", "[Roar]"])
+    run("replaced upgrade list does not report unrelated stock research",
+        [unit("ohun", "o010", upgr="")], ["o010"], absent=["[research]"])
+    run("retained stock upgrade still reports missing research",
+        [unit("ohun", "o010", upgr="Rome")], ["o010"],
+        present=["[Rome]"], absent=["[Rora]", "[Roar]"])
+    run("stock unit beside custom unit still reports missing research",
+        [unit("ohun", "o010", upgr="")], ["o010", "ohun"],
+        present=["[Rome]", "[Rora]", "[Roar]"])
 
     print("SELFTEST PASS")
 
