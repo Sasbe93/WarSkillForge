@@ -72,4 +72,5 @@ jobs:
           python3 tools/wc3/selftest_timer_execfunc.py
           python3 tools/wc3/selftest_campaign_ai_waves.py
           python3 tools/wc3/selftest_check_tech_wc3.py
+          python3 tools/wc3/selftest_dropped_props.py
           python3 tools/gen_tools_overview.py --check

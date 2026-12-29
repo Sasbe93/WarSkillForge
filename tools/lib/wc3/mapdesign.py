@@ -141,13 +141,15 @@ def fit_doodad(did, tileset):
     r = TF.substitute(d, ts)
     return None if r is None else (r.encode() if b else r)
 
-def wrap_doo_fit(doo, tileset, dropped=None):
+def wrap_doo_fit(doo, tileset, dropped=None, reasons=None):
     """Make doo.add() tileset-safe (same rule as the checker)."""
     add0 = doo.add
     def add(did, *a, **k):
         r = fit_doodad(did, tileset)
         if r is None:
             if dropped is not None: dropped.append(did)
+            if reasons is not None:
+                reasons.append((did.decode() if isinstance(did, bytes) else str(did), 'tileset'))
             return None
         return add0(r, *a, **k)
     doo.add = add; return doo

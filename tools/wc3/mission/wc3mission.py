@@ -44,7 +44,7 @@ class Mission(wc3water.MeleeW):
     FLAGS=MISSION_FLAGS; CONTROL={1:2}; HILL_AMP=70.0; EDGE_GLADES=False; MARGIN_ROUGH=100.0; BORDER_TEETH=None; BORDER_DEPTH=(4.0,17.0); ROCK=b'LRrk'
     WALLS=None; WALL_DOODADS=None; ROCK_SIGHT=True; EDGE_GEN=True; SCORE_ICONS=None; SCORE_ART=None; NAME_TABLE=None; CAMP_FAMILY=None; STRUCTURE_IDS=None; OWNER_FIX='guards'; ALLIED_SIDES=None; EDGE_MIX=None; WALL_RISE=(150.0,260.0); WALL_TEX=1; EDGE_ROCK_MAX=None; PAL=None; FOG_RANGE=(3000.0,9000.0); FOG_DENS=0.2; ROCK_SC_MAX=None
     def __init__(s,N,title,desc,seed=1,players=2,M=8):
-        super().__init__(N,'none',seed,title,players,desc,M=M); s.seed=seed; s.bridges=[]; s.props=[]; s.scenes=[]; s.dropped=[]; s.edges=[]; s.paints=[]
+        super().__init__(N,'none',seed,title,players,desc,M=M); s.seed=seed; s.bridges=[]; s.props=[]; s.scenes=[]; s.dropped=[]; s.dropped_reasons=[]; s.edges=[]; s.paints=[]
         # terrain_variety: the ranked terrain helpers on missions too - cliff layers (2 = ground), ramp flags, hills
         s.layer=np.full((N+1,N+1),2,int); s.ramp=np.zeros((N+1,N+1),bool); s.hills=[]; s.hill_mid=0.0
     def paint(s,c,r,idx,reason=None):
@@ -256,7 +256,20 @@ class Mission(wc3water.MeleeW):
            "    set gDSTrg = CreateTrigger()\n    call TriggerRegisterDialogEvent(gDSTrg, gDSDlg)\n    call TriggerAddAction(gDSTrg, function DS_Click)\n"
            "    call DialogDisplay(Player(0), gDSDlg, true)\nendfunction\n")%dict(v=var,cb=on_chosen,t=title)
         return g,f
-    def finish(s,out,J,extra=None,camp_range=True,story=True,announce_ok=None,tech_check=True,voices=None,voice_opt_out=None,voice_wrappers=None,voice_prefix=None,design_note=None,campaign=False,hp_scaling=None,hero_voice_fix=True):
+    def report_dropped_props(s, strict=False):
+        """Report any props dropped by tileset/terrain/camp fit so density failures are never silent (#102)."""
+        if not s.dropped:
+            return ''
+        from collections import Counter
+        pairs = s.dropped_reasons if s.dropped_reasons else [((d.decode() if isinstance(d, bytes) else str(d)), 'fit') for d in s.dropped]
+        cnt = Counter(pairs)
+        summary = ', '.join(f'{did} x{n} ({why})' for (did, why), n in sorted(cnt.items()))
+        msg = f'WARN dropped_props: {len(s.dropped)} prop(s) dropped (tileset/terrain/camp fit): {summary}'
+        print(msg)
+        if strict:
+            raise ValueError('FAIL ' + msg)
+        return msg
+    def finish(s,out,J,extra=None,camp_range=True,story=True,announce_ok=None,tech_check=True,voices=None,voice_opt_out=None,voice_wrappers=None,voice_prefix=None,design_note=None,campaign=False,hp_scaling=None,hero_voice_fix=True,allow_dropped_props=True):
         """write the map: J = full war3map.j; extra = {'war3map.w3u': bytes, ...}. camp_range adds
         SetUnitAcquireRange(u,200) after every Neutral Hostile CreateUnit (creeps on Camp, general rule).
         announce_ok: enemy attacks are NOT announced by default (no warning text, no minimap ping when a wave is sent).
@@ -470,6 +483,7 @@ class Mission(wc3water.MeleeW):
             G=HG.check(out)
             if G: raise ValueError('custom hero without hero glow:\n'+'\n'.join('  '+g for g in G)+
                                    '\nUse a glowing model or objdata.hero_glow_ability()/hero_glow_jass() (rule hero_glow).')
+        s.report_dropped_props(strict=not allow_dropped_props)
         return F
     def preview(s,path,title=None,**kw):
         """oblique preview of the WHOLE map incl. the margin outside the camera bound (margin trees, water, hills),
@@ -659,7 +673,7 @@ class Mission(wc3water.MeleeW):
                 v=rr.randint(1,15) if rr.random()<0.12 else 0
                 b+=struct.pack('<hhBBB',int(gh[j,i]),ST.WL|bnd,fl|int(tex[j,i]),v,int(layer[j,i]))
         w3e=bytes(b)
-        doo=MD.wrap_doo_fit(ST.Doo(),s.TILESET,s.dropped); tr=0
+        doo=MD.wrap_doo_fit(ST.Doo(),s.TILESET,s.dropped,reasons=s.dropped_reasons); tr=0
         import doodad_terrain_fit as DTF   # doodad_terrain_fit: floating/water props only on water, icy props only on white tiles
         import camp_props_fit as CPF
         _hostile=[dict(_u,fam=_u.get('fam') or s._family(_u['id'])) for _u in s.units if _u.get('o') not in (None,0,15,27,90) and _u['id']!='sloc']
@@ -667,11 +681,11 @@ class Mission(wc3water.MeleeW):
         def _add_fit(did,x,y,*a,**k):
             _i=min(VW-1,max(0,int(round((x-s.OX)/128)))); _j=min(VW-1,max(0,int(round((y-s.OY)/128))))
             _sub=DTF.substitute(did,bool(water[_j,_i]),int(tex[_j,_i]) in _wt,int(tex[_j,_i]) in _rt)
-            if _sub is None: s.dropped.append(did); return None
+            if _sub is None: s.dropped.append(did); s.dropped_reasons.append((did.decode() if isinstance(did,bytes) else str(did),'terrain')); return None
             for _u in _hostile:   # camp_props_fit: no fire/tent/crate beside a camp whose inhabitants do not use them
                 if _u.get('fam') and math.hypot(_u['x']-x,_u['y']-y)<=500 and CPF.forbidden(_sub,_u['fam']):
                     _sub=CPF.stand_in(_sub,_u['fam'])
-                    if _sub is None: s.dropped.append(did); return None
+                    if _sub is None: s.dropped.append(did); s.dropped_reasons.append((did.decode() if isinstance(did,bytes) else str(did),'camp')); return None
             _sd=_sub.decode() if isinstance(_sub,bytes) else _sub
             if s.ROCK_SC_MAX and 'sc' in k and len(_sd)==4 and (_sd[1]=='R' or _sd[2:]=='rk'): k['sc']=min(k['sc'],s.ROCK_SC_MAX)   # solid_doodad_pathing: big rocks outgrow their 4x4 pathing texture
             s._placed.append((_sub,x,y,k.get('ang',a[1] if len(a)>1 else 0.0) or 0.0,k.get('sc',1.0)))
@@ -768,7 +782,8 @@ class Mission(wc3water.MeleeW):
         s.files,s.hdr=files,hdr
         if write: write_mpq(out,files,prefix=hdr); open(base+'.j','w').write(J)
         inside=int((grove&inner).sum())
-        return dict(trees=tr,trees_inside=inside,per_cell=round(inside/((N-2*M)**2),3),units=len(s.units),wet=int(cwet[inner].mean()*100),deep=int(cdeep[inner].mean()*100))
+        s.report_dropped_props(strict=False)
+        return dict(trees=tr,trees_inside=inside,per_cell=round(inside/((N-2*M)**2),3),units=len(s.units),wet=int(cwet[inner].mean()*100),deep=int(cdeep[inner].mean()*100),dropped=len(s.dropped))
 
 class CaveMission(Mission):
     """Underground mission preset (Dungeon tileset): rock walls instead of forest, dark short fog, cave palette.

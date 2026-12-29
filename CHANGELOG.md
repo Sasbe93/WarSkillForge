@@ -5,6 +5,7 @@ All notable changes to WarSkillForge. Versions follow `VERSION`; older history i
 ## Unreleased
 
 ### Changed
+- `tools/wc3/mission/wc3mission.py` & `tools/lib/wc3/mapdesign.py`: report dropped props (`s.dropped` from tileset/terrain/camp fit and `wrap_doo_fit`) at `build()`/`finish()` as `WARN dropped_props:` (and `FAIL` when `allow_dropped_props=False`), returning `dropped` count; added `tools/wc3/selftest_dropped_props.py` to PR gate (issue #102).
 - `data/wc3/tech/check_tech_wc3.py`: apply custom upgrade `greq` overrides per level (1-based level to `level_requires[lv-1]`, including modified stock upgrades) and register custom units in `EQ[orig]` so they count as equivalents of their stock base; added `tools/wc3/selftest_check_tech_wc3.py` and wired it into PR gate (issue #103).
 - Bundled Tech-Tree-Maker v3.1 as an optional component in `tools/techtree-maker/` (browser UI, CLI validator/PDF exporter, and stock Warcraft III examples for Human, Orc, Undead, Night Elf only; no private races or Blizzard art). Offered and installed only when a user asks for a custom race, and delivers custom-race tech trees as vector PDF (`docs/install-options.md`, `START_PROMPT.md`, `docs/custom-race-techtree.md`, `skills/wc3-classic-races/SKILL.md`, `skills/wc3-tech-tree-layout/SKILL.md`; issues #111, #112).
 - docs/wc3-custom-models.md: animation test map rules (play by sequence index, corpse decay test, pjass stubs, stock data env, terrain-only minimap).
