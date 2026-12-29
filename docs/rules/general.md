@@ -467,6 +467,7 @@ table is `docs/rules/traceability.md`; `python3 tools/check_rule_traceability.py
 Check these before briefing an idea that touches them, and link the doc instead of quoting numbers from memory:
 
 - **Map file size depends on the game version** (4 MB before 1.24b, 8 MB from 1.24b, 128 MB from 1.27b; Reforged limits are listed with their sources): `docs/wc3-custom-model-size-budget.md`, rule `WC3-MODEL-SIZE-BUDGET`. Tell users of their own models about this before the models are used.
+- **Custom model formats and budgets** (SD MDX 800 works in classic and HD graphics, HD MDX 1000 only in HD graphics; classic skinning gives all bones in a group equal influence): `docs/wc3-custom-models.md`, rule `WC3-CUSTOM-MODEL-BRIEFING`.
 - **Imported video files are not a reliable way to show scenes**: custom movie files stayed black in a current Reforged build. Build intros and scenes as in-engine cinematics: `WC3-NO-IMPORTED-VIDEO-INTROS` (`docs/rules/wc3-editor-and-delivery.md`), "Campaign movies" in `docs/wc3-campaign-design.md`.
 - **Unit and hero portraits are 3D models** (`_portrait.mdx` imported with the model), not images or videos: `docs/wc3-new-units.md` (model import).
 - **Player slots are limited**: map format v25 has 12 player slots, which limits how many lanes or teams a multiplayer map can have: `docs/wc3-world-editor-technical.md`.

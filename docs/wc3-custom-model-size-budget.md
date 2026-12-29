@@ -67,3 +67,5 @@ target is known to allow 256 MB; current Reforged maps about 500 MB. When the ta
 4. Warn the user when the running size passes the warning threshold (default 50 % of the target version's limit) or the
    planned models no longer fit, and propose savings instead of silently exceeding the budget.
 5. State the final map size and target version in the delivery notes. Static size checks do not prove hosting or downloading works.
+
+For the full conversion workflow, see [docs/wc3-custom-models.md](wc3-custom-models.md).

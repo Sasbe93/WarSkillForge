@@ -91,6 +91,34 @@ table is `docs/rules/traceability.md`; `python3 tools/check_rule_traceability.py
 - **Verify:** Manual: the design note or delivery notes show that the user was informed and state the final map size; `tools/wc3/check_size_budget.py` reports the size and warns (standalone, not in the delivery gate).
 - **Enforcement:** manual
 
+### WC3-CUSTOM-MODEL-BRIEFING: Users hear the modelling limits before a custom model is built
+
+- **Rule:** Before converting or building a custom unit model, tell the user the format differences (SD MDX 800 works in classic and HD graphics; HD MDX 1000 only in HD graphics), the triangle and texture budgets, the map size limit of the target version and what detail will be lost. Guide: `docs/wc3-custom-models.md`, sections 1-2.
+- **Why:** A detailed modern model can be many times heavier than a stock unit, and SD conversion loses normal maps and PBR detail; the user must know this before the work starts.
+- **Verify:** Manual: the design note or report shows that the user was informed; compare the exported triangle count and texture sizes with the agreed budget.
+- **Enforcement:** manual
+
+### WC3-CUSTOM-MODEL-RIG: Audit a custom model's rig before animating it
+
+- **Rule:** Before animating, check every joint against the mesh cross-section in front and side X-ray renders, check left/right symmetry, align hinge rolls and run bend tests (knees 60 degrees, elbows 90 degrees, ankles 30 degrees). Add secondary bones for long hair, braids and skirts. After conversion to classic equal-weight matrix groups, repeat the bend tests on the re-imported MDX. Guide: `docs/wc3-custom-models.md`, sections 3-4.
+- **Why:** Auto-rigs can place feet and toes outside the boots or give limbs inconsistent hinge axes, which bends limbs the wrong way or twists the mesh; classic skinning changes the deformation again.
+- **Verify:** Manual: joint audit table and X-ray and bend-test renders of the final exported model.
+- **Enforcement:** manual
+
+### WC3-CUSTOM-MODEL-ANIMATION: Custom unit models contain every part and animation the game uses
+
+- **Rule:** Custom unit models use the standard sequence names (Stand, Walk, Attack, Spell, Death, Decay Flesh, Decay Bone, Portrait), make one-shots `NonLooping`, tie Walk `MoveSpeed` to the unit speed and pin the feet to the ground, keep quaternions continuous and write keys at every sequence boundary. Include attachments, sound, footprint and blood events, a collision shape, extents, a small team-colour mask and a `_Portrait.mdx` with a portrait camera. Import all files under `war3mapImported\`, list them in `war3map.imp` and set `umdl`. Guide: `docs/wc3-custom-models.md`, sections 5-7 and 9.
+- **Why:** Missing or misnamed sequences and model parts leave the unit without actions, effects, selection or a portrait; mismatched walk timing makes the feet slide.
+- **Verify:** Manual: inspect the exported MDX files and the final map archive against the guide.
+- **Enforcement:** manual
+
+### WC3-CUSTOM-MODEL-VALIDATION: Validate the exported custom model itself
+
+- **Rule:** Parse the final unit and portrait MDX with two independent parsers (mdx-m3-viewer and war3-model), render the re-imported MDX instead of the authoring scene, check several player colours and the exported portrait camera, and compare against a real stock unit. Report static checks as such; they are not in-game proof. Guide: `docs/wc3-custom-models.md`, section 8.
+- **Why:** The authoring scene can hide errors introduced by skinning conversion, texture encoding or export, and one parser may silently accept a damaged file.
+- **Verify:** Manual: both parser results and renders of the exact delivered files.
+- **Enforcement:** manual
+
 ### WC3-3D-PORTRAITS: Portraits are real 3D portrait models
 
 - **Rule:** Unit portraits use 3D portrait models derived from the unit's own model (same geometry and textures, portrait and talk animations). A 2D image only on explicit request, in addition.

@@ -62,6 +62,8 @@ A "new model" is a model that did not exist in the game before. Retinted, rescal
 
 Use only own-made or clearly licensed models; never ripped assets from other games. Keep imports within the size budget of the target version and tell the user the limits before adding custom models (`WC3-MODEL-SIZE-BUDGET`, `docs/wc3-custom-model-size-budget.md`). Imports are allowed and wanted in delivered missions AND in their test maps: test maps carry the same imports as the map they test (default). `--no-imports` / `noimport.py` is an optional profile for special cases, never the default; run `check_map_loadable.py` without `--no-imports`.
 
+To build or convert an animated custom unit model, follow `docs/wc3-custom-models.md` (WC3-CUSTOM-MODEL-BRIEFING, WC3-CUSTOM-MODEL-RIG, WC3-CUSTOM-MODEL-ANIMATION, WC3-CUSTOM-MODEL-VALIDATION).
+
 ## Tech tree for new units of an existing race
 - New units or spells for an existing race in a mission or campaign come with a matching **extended tech tree**: every requirement (research or building) must be reachable for that race in that mission. Never reference another race's research.
 - Watch inheritance: a spell based on another race's caster spell inherits its requirement (e.g. Cripple `Acri` -> `Rune` level 2, the Undead Necromancer Master Training). Always set `areq`/`arqa` explicitly; `objdata.write` warns about inherited requirements.
