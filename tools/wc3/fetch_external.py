@@ -8,9 +8,10 @@ Installs:
   - $VWF_KOKORO_DIR (default ~/tts/kokoro)/{kokoro-v1.0.onnx,voices-v1.0.bin}  (Kokoro-82M TTS model, Apache-2.0)
 
 Nothing downloaded into external/ is ever committed (external/ is git-ignored).
-Usage: python3 tools/wc3/fetch_external.py [--no-voice] [--skip-pjass] [--external-dir DIR] [--kokoro-dir DIR]
+Usage: python3 tools/wc3/fetch_external.py [--only stock,jass,pjass,kokoro] [--no-voice] [--skip-pjass] [--external-dir DIR] [--kokoro-dir DIR]
 """
 import argparse
+import json
 import os
 import shutil
 import subprocess
@@ -115,23 +116,82 @@ def fetch_kokoro(kokoro_dir):
         print('OK  installed:', dest)
 
 
+ITEMS = ('stock', 'jass', 'pjass', 'kokoro')
+
+
+def read_settings(path=None):
+    path = path or os.path.join(ROOT, 'feedback', 'forge-install.json')
+    if not os.path.exists(path):
+        return None
+    try:
+        with open(path, encoding='utf8') as f:
+            data = json.load(f)
+    except (OSError, ValueError) as e:
+        raise RuntimeError(f'cannot read installation settings {path}: {e}')
+    if not isinstance(data, dict):
+        raise RuntimeError(f'installation settings {path} must be a JSON object')
+    return data
+
+
+def select_items(args, settings):
+    """Return the items to fetch, respecting the recorded installation choice."""
+    only = getattr(args, 'only', None)
+    if only is not None:
+        selected = [x.strip() for x in only.split(',')]
+        bad = [x for x in selected if x not in ITEMS]
+        if bad or not selected:
+            raise RuntimeError('--only needs a comma-separated list of: ' + ', '.join(ITEMS))
+    else:
+        selected = list(ITEMS)
+
+    if settings is not None:
+        choice = settings.get('external_dependencies')
+        if choice not in ('all', 'on-demand'):
+            raise RuntimeError(
+                'no installation timing recorded: show DEPENDENCIES.md to the user, ask whether to install everything '
+                'now or each dependency when first needed, and run python3 tools/check_dependencies.py --record all|on-demand')
+        if choice == 'on-demand' and only is None:
+            raise RuntimeError(
+                'installation timing is on-demand: tell the user the purpose and sizes from DEPENDENCIES.md, '
+                'and fetch only what is needed with --only ID (available: ' + ', '.join(ITEMS) + ')')
+
+    if args.skip_pjass:
+        selected = [x for x in selected if x != 'pjass']
+    if args.no_voice:
+        selected = [x for x in selected if x != 'kokoro']
+    if settings is not None and settings.get('tts') is False and 'kokoro' in selected:
+        if only is not None:
+            raise RuntimeError('Kokoro is disabled because tts is false in feedback/forge-install.json; change that choice first')
+        selected.remove('kokoro')
+        print('SKIP Kokoro: tts is false in feedback/forge-install.json')
+    return selected
+
+
 def main():
     ap = argparse.ArgumentParser(description='Fetch public external dependencies for WarSkillForge.')
     ap.add_argument('--external-dir', default=os.path.join(ROOT, 'external'), help='Target external/ directory')
     ap.add_argument('--kokoro-dir', default=os.path.expanduser(os.environ.get('VWF_KOKORO_DIR', '~/tts/kokoro')),
                     help='Target directory for Kokoro TTS model files')
+    ap.add_argument('--only', help='Comma-separated items to fetch: stock, jass, pjass, kokoro (for on-demand installation)')
     ap.add_argument('--no-voice', action='store_true', help='Skip downloading the ~350 MB Kokoro TTS model files')
     ap.add_argument('--skip-pjass', action='store_true', help='Skip building/downloading pjass')
     args = ap.parse_args()
+    try:
+        selected = select_items(args, read_settings())
+    except RuntimeError as e:
+        ap.exit(1, 'ERROR: ' + str(e) + '\n')
 
     os.makedirs(args.external_dir, exist_ok=True)
-    fetch_stock_data(args.external_dir)
-    fetch_jass_headers(args.external_dir)
-    if not args.skip_pjass:
+    if 'stock' in selected:
+        fetch_stock_data(args.external_dir)
+    if 'jass' in selected:
+        fetch_jass_headers(args.external_dir)
+    if 'pjass' in selected:
         fetch_pjass(args.external_dir)
-    if not args.no_voice:
+    if 'kokoro' in selected:
         fetch_kokoro(args.kokoro_dir)
-    print('Done. External dependencies ready in', args.external_dir)
+    print('Done. Selected external dependencies ready:', ', '.join(selected) if selected else '(none)')
+    return 0
 
 
 if __name__ == '__main__':

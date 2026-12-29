@@ -37,6 +37,7 @@ root as your workspace so your agent loads it, read [`docs/lessons.md`](docs/les
 | `output/` | Generated files (git-ignored). |
 
 ## Quick start
+The commands below install the core dependencies and the voice model. Check `DEPENDENCIES.md` for sizes first; to defer dependencies until needed, follow `docs/install-options.md`.
 ```
 git clone https://github.com/Sasbe93/WarSkillForge.git && cd WarSkillForge
 python3 -m pip install -r requirements.txt
@@ -53,7 +54,7 @@ The tools are developed on Linux. On Windows use WSL2, or Python 3.10+ from pyth
 `python3`, UTF-8 mode on (`setx PYTHONUTF8 1`, then a new terminal) and Git Bash for `tools/wc3/run_all_checks.sh`.
 
 ## Dependencies
-See `DEPENDENCIES.md`. Most checkers run with Python packages only; some need files you provide yourself (pjass, JASS
+See `DEPENDENCIES.md` for every external dependency, its purpose, download and installed sizes, and whether it is required or optional. Setup records whether to install everything now or each dependency when first needed (`docs/install-options.md`). Most checkers run with Python packages only; some need files you provide yourself (pjass, JASS
 headers, stock SLKs). Reference maps are not needed: their measurements are bundled in `data/reference_metrics/`.
 
 ## Legal

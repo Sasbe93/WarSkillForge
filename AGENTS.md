@@ -74,7 +74,7 @@ Before working in an area the agent has not done before (for example portrait ca
   heroes, buildings or abilities, ask how it gets tested (README "Ask the user how new content gets tested").
 - Never deliver with a FAIL, and never hide one: say what failed, what was not tested in-game, and why.
 - Never silently downgrade: if a required tool or data set is missing (stock SLK data, JASS headers, pjass, ffmpeg,
-  the Kokoro voice model), install it yourself (`DEPENDENCIES.md`, `external/README.md`, `python3 tools/wc3/fetch_external.py`), and ask the user only if something is truly impossible without them (for example a login or a file with no public source). A fresh
+  the Kokoro voice model), install it yourself (`DEPENDENCIES.md`, `external/README.md`, `python3 tools/wc3/fetch_external.py`, selecting individual items with `--only` when the recorded choice is on-demand), following the recorded installation timing and consent rules in `docs/install-options.md` (with no recorded timing, show the dependency sizes and ask for the timing first), and ask the user only if something is truly impossible without them (for example a login or a file with no public source). A fresh
   clone has none of them; without the stock data about a third of the checks crash, and `tools/deliver.py` stops
   first. No flat placeholder terrain, no text-only missions as a fallback.
 - Never deliver an existing map as your result: not an old test map, not an example, not a map someone else made.

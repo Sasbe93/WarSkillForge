@@ -4,8 +4,11 @@ Third-party or Blizzard files the tools can use. Nothing here is committed. Crea
 public dependencies automatically with:
 
 ```
-python3 tools/wc3/fetch_external.py
+python3 tools/wc3/fetch_external.py --only stock,jass,pjass
 ```
+
+See `DEPENDENCIES.md` for download and installed sizes, and follow the recorded choice in `docs/install-options.md`.
+Without `--only`, the script fetches all four public items (stock data, JASS headers, pjass and the Kokoro model).
 
 | Path | What | Public source / how to get it |
 |---|---|---|

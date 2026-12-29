@@ -11,6 +11,8 @@ unfamiliar format or feature first and compare against a real stock reference.
 
 ## 1. Choosing and starting Blender
 
+Before installing Blender, an add-on, FFmpeg or a virtual display, show the user the purpose and the download and installed sizes in `DEPENDENCIES.md` and follow `docs/install-options.md`. Use an existing compatible installation when there is one.
+
 - Locate Blender explicitly. It may not be on the shell's PATH; it can be an unpacked download:
   ```sh
   BLENDER="$(command -v blender || true)"
