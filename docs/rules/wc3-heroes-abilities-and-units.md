@@ -72,7 +72,10 @@ table is `docs/rules/traceability.md`; `python3 tools/check_rule_traceability.py
 
 ### WC3-TOOLTIPS-BLIZZARD-STYLE: Concise Blizzard-style tooltips
 
-- **Rule:** Tooltips are concise, never state the obvious, contain no meta notes ("unlocked in a later chapter"), and custom research has its own name, text and requirements.
+- **Rule:** Tooltips are concise, never state the obvious, and describe only in-world gameplay effects in stock WC3 style:
+  - No meta notes ("unlocked in a later chapter"), no UI-presentation narration ("shows a negative Slow debuff", buff/debuff icon display, selection circles), and no provenance/production words ("imported", "custom model", "stock model", "own-made", "placeholder", "AI-generated" — provenance belongs in credits/provenance files).
+  - Multi-level weapon/armor upgrade tooltips follow stock WC3 style: name the affected unit types, say "Increases ..." at level 1 and "Further increases ..." at later levels, and omit exact per-level damage/armor increments unless a special nonstandard value requires it.
+  - Custom research has its own name, text and requirements.
 - **Why:** Leftover base-upgrade text appeared on custom research.
 - **Verify:** Checks: `check_unit_tooltips`, `check_tooltip_mission_terms`, `check_ability_tooltip_truth`. Tooltip checks.
 - **Enforcement:** automated
@@ -93,7 +96,7 @@ table is `docs/rules/traceability.md`; `python3 tools/check_rule_traceability.py
 
 ### WC3-MODEL-QUALITY-AND-SCALE: Imported models: rated, credited, scaled
 
-- **Rule:** Imported models come from Hive Workshop with a 4-5 star rating and several votes, credited with URL; compare size with role and other units; check projectile origin and selection circle. Proactively use imports where they improve quality.
+- **Rule:** Imported models come from Hive Workshop with a 4-5 star rating and several votes, credited with URL; compare size with role and other units; check projectile origin and selection circle. Proactively use imports where they improve quality. Every imported/custom model must pass an in-game-scale visual readability gate before delivery: inspect a screenshot or faithful in-game-scale render, compare silhouette/accessories/scale against the intended role and setting, and record a plain-language verdict that a player will read it as the intended unit or building.
 - **Why:** An imported model was far too big, with projectiles launching from its feet.
 - **Verify:** Checks: `check_model_scale`. Model scale check; provenance credits.
 - **Enforcement:** partial
