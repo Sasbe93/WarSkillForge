@@ -397,9 +397,15 @@ def imp_bytes(paths):
     for p in paths: b+=bytes([13])+p.encode()+b'\0'
     return b
 def add_imports(files,imp):
-    """imp: {archive path: bytes}; writes them plus war3map.imp"""
+    """imp: {archive path: bytes}; writes them and registers every import, keeping existing entries"""
+    import os, sys
+    here=os.path.dirname(os.path.abspath(__file__))
+    if here not in sys.path: sys.path.insert(0,here)
+    import import_registry
+    iname=import_registry.find(files,import_registry.imp_name(files))
+    if iname is not None: import_registry.parse(files[iname])
     for k,v in imp.items(): files[k]=v
-    if imp: files['war3map.imp']=imp_bytes(list(imp.keys()))
+    import_registry.register(files)
 
 # ---------------- official-map style backstops (official-map conventions) ----------------
 HALL_IDS={'htow','hkee','hcas','ogre','ostr','ofrt','etol','etoa','etoe','unpl','unp1','unp2','nntt','h700','o700','n610','n611','n612','h000','h002','n800','o800','h800'}

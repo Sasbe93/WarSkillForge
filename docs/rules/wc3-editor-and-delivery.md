@@ -80,6 +80,20 @@ Maps with zero placed doodads can render as a flat fog-coloured screen in Warcra
 - **Verify:** Checks: `check_preplaced_units`. Matches placement records to reachable startup creations by type, position and owner, including creation wrappers. Fails when a used named pre-placed unit is not bound at startup or when a reachable function copies a never-assigned global. Unreachable library functions are ignored, as are reads inside library loops that cannot run because their queue remains empty. For a map without forge provenance, copying a never-assigned global is reported as a warning; delivery and generated maps fail. Each map has a 60-second limit; exceeding it fails. `Mission.finish()` runs the check with the builder's tags before writing the map. Give death reactions that depend on a speaking character a fallback speaker, so the reaction still occurs if that character is already dead.
 - **Enforcement:** automated
 
+### WC3-IMPORTS-REGISTERED: Every imported file is registered and every imported reference exists
+
+- **Rule:** Every non-standard file in a map archive is listed in war3map.imp (campaigns: war3campaign.imp) with the correct path flag: 13 or 10 for a full custom path, 8 or 5 for a path relative to the default import directory. Imported models, icons, textures and sounds referenced by art fields, attachment abilities, models or scripts must exist and be registered. Use the repository builders, which register imports automatically. Guide: docs/wc3-imports-and-attachments.md.
+- **Why:** A race-pack injector copied imported files into the archive while war3map.imp listed only the provenance record; custom hero and training icons rendered as green placeholders.
+- **Verify:** Checks: `check_imports_registered`. Runs in run_all_checks.sh and tools/deliver.py for missions, ranked maps and bundled test maps. Self-test: python3 tools/wc3/selftest_imports_registered.py.
+- **Enforcement:** automated
+
+### WC3-ATTACHMENT-PLACEMENT: Decorative attachments fit the base model and look physical
+
+- **Rule:** Every attachment point used by a persistent attachment, modified caster art or a resolvable script attachment exists on the base model. Permanent decorative attachments use physical models, not spell or buff effects such as curse, aura, frost, plague or spirit effects. Do not place ground roots at the origin or feet of flying units or workers. Inspect models, icons and attachments in a viewer or on an inspection sheet before delivery.
+- **Why:** A chest attachment on a building was misplaced because buildings have origin, overhead and sprite points but no chest point; spell effects used as grafts read as buffs; ground roots floated under flying units and made workers look rooted.
+- **Verify:** Checks: `check_imports_registered`. Compares attachment points with imported models, cached stock models or the stock attachment index. If no data exists for a stock model, it warns; inspect that attachment manually. Temporary effects that are destroyed or timed are exempt from the decorative restrictions.
+- **Enforcement:** partial
+
 ### WC3-ONE-STRUCTURAL-CHECK: Repack maps only with the repository MPQ writer
 
 - **Rule:** Write maps with the repository MPQ writer (raw repack keeps the 512-byte header) and re-run the structural check after every repack.

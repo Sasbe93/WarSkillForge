@@ -325,6 +325,11 @@ def provenance(mp, rep):
     rep['checks']['provenance'] = {'status': 'FAIL' if rc else 'OK', 'fails': [l for l in lines if l.startswith('FAIL')]}
     if rc: rep['problems'].append('provenance: ' + '; '.join(l for l in lines if l.startswith('FAIL'))[:400]
                                   or 'provenance verify failed: ' + out[-300:])
+    rc_i, out_i = run([sys.executable, 'tools/wc3/check_imports_registered.py', os.path.abspath(mp)])   # gate:imports_registered
+    fails_i = [l for l in out_i.splitlines() if l.startswith('FAIL')]
+    rep['checks']['check_imports_registered'] = {'status': 'FAIL' if rc_i else 'OK', 'fails': fails_i}
+    if rc_i:
+        rep['problems'].append('check_imports_registered: ' + ('; '.join(fails_i)[:800] or out_i.strip()[-800:]))
     rc_a, out_a = run([sys.executable, 'tools/wc3/check_map_author.py', os.path.abspath(mp)])   # gate:map_author
     fails_a = [l for l in out_a.splitlines() if l.startswith('FAIL')]
     rep['checks']['check_map_author'] = {'status': 'FAIL' if rc_a else 'OK', 'fails': fails_a}
@@ -426,6 +431,11 @@ def check_test_map_bindings(mp, rep, require_tests=None, no_tests=None):
         if author_rc != 0:
             details = ' '.join(l for l in author_out.splitlines() if l.startswith('FAIL')) or author_out.strip()
             rep['problems'].append(f'test map {os.path.basename(tm)}: check_map_author: {details}')
+    for tm in tmaps:
+        imports_rc, imports_out = run([sys.executable, 'tools/wc3/check_imports_registered.py', os.path.abspath(tm)])
+        if imports_rc != 0:
+            details = ' '.join(l for l in imports_out.splitlines() if l.startswith('FAIL')) or imports_out.strip()
+            rep['problems'].append(f'test map {os.path.basename(tm)}: check_imports_registered: {details}')
     src_hash = sha256_file(mp)
     rep['mission_sha256'] = src_hash
     try:

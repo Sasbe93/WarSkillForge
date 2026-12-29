@@ -2,6 +2,8 @@
 """Race-pack injector template for gen_testmap.py.
 
 Contract: python3 inject_<race>.py BASE.w3x OUT.w3x --player N
+Optional assets under imports/ next to this script are copied into the archive with the same
+relative paths and registered in war3map.imp (imports/war3mapImported/Icon.blp -> war3mapImported\\Icon.blp).
 - Reads BASE, merges the pack's war3map.w3a / war3map.w3u (next to this script) into it,
   appends the pack's JASS (pack.j, functions only) to war3map.j and calls the pack's
   register function for player N from main, then writes OUT. Pack files stay unchanged.
@@ -18,7 +20,20 @@ def main():
     a = ap.parse_args()
     import mpq, mpqread   # tools/lib/wc3: archive writer / reader
     raw = open(a.base, 'rb').read(); m = mpqread.MPQ(raw)
-    files = {n: m.read(n) for n in m.read('(listfile)').decode().split() if m.find(n) is not None}
+    files = {n: m.read(n) for n in m.read('(listfile)').decode('utf8').splitlines() if n and m.find(n) is not None}
+    assets = os.path.join(HERE, 'imports')
+    if os.path.isdir(assets):
+        for folder, dirs, names in os.walk(assets):
+            dirs.sort()
+            for name in sorted(names):
+                p = os.path.join(folder, name)
+                rel = os.path.relpath(p, assets).replace(os.sep, '\\')
+                for old in [n for n in files if n.replace('/', '\\').lower() == rel.lower()]:
+                    del files[old]
+                with open(p, 'rb') as f:
+                    files[rel] = f.read()
+        import import_registry
+        import_registry.register(files)
     for f in ('war3map.w3a', 'war3map.w3u'):
         p = os.path.join(HERE, f)
         if os.path.exists(p):

@@ -15,7 +15,10 @@ Only own-made or clearly licensed models; every import needs a manifest entry
 
 CLI check:  python3 model_import.py MODEL.mdx   -> lists texture paths the model needs.
 """
-import struct, sys
+import os, struct, sys
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'lib', 'wc3'))
+import import_registry
 
 def mdx_textures(data):
     """Return texture paths referenced by an MDX (TEXS chunk); replaceable ids as '#<id>'."""
@@ -62,11 +65,14 @@ def import_model(imp, path, mdx, textures=None, portrait=None, meta=None, stock=
     return miss
 
 def merge_imp(files, imp):
+    """Add files and register every import, preserving existing registry entries and flags."""
+    iname = import_registry.find(files, import_registry.imp_name(files))
+    if iname is not None:
+        # Refuse a broken registry before changing the map dictionary.
+        import_registry.parse(files[iname])
     meta = imp.pop('__meta__', {})
-    old = parse_imp(files.get('war3map.imp', b''))
     for k, v in imp.items(): files[k] = v
-    allp = old + [k for k in imp if k not in old]
-    if allp: files['war3map.imp'] = imp_bytes(allp)
+    import_registry.register(files)
     return meta
 
 def credits_text(meta):

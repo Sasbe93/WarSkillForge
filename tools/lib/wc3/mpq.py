@@ -60,6 +60,11 @@ def write_mpq(path,files,prefix=b'',store=('.w3x','.w3m'),raw=False):
         if _lib not in _sys.path: _sys.path.insert(0,_lib)
         import forge_provenance; forge_provenance.hook_wc3(path,files)
     except Exception as _e: print('WARNING provenance record not written: %r'%(_e,))
+    import os as _os2, sys as _sys2
+    _here=_os2.path.dirname(_os2.path.abspath(__file__))
+    if _here not in _sys2.path: _sys2.path.insert(0,_here)
+    import import_registry
+    import_registry.register_on_write(path,files)   # every imported asset must be listed in war3map.imp
     return _pack(path,files,prefix,store)
 def _pack(path,files,prefix,store):
     files['(listfile)']=('\r\n'.join(files.keys())+'\r\n').encode()
