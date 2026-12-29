@@ -52,6 +52,7 @@ in the design note or as a `//` comment in war3map.j.
 | `CUTSCENE_OK` | check_cutscene_isolation.py |
 | `CUTSCENE_STATIC_OK` | check_cutscene_dynamics.py |
 | `DEATH_SOUND_OK` | check_staged_death_sound.py |
+| `DEATH_REACTION_OK` | check_death_reaction_fallback.py |
 | `DETECT_OK` | check_ability_novelty.py |
 | `DIALOG_FADE_OK` | check_dialog_fade.py |
 | `DIFFICULTY_OK` | check_difficulty.py |

@@ -112,6 +112,13 @@ table is `docs/rules/traceability.md`; `python3 tools/check_rule_traceability.py
 - **Verify:** Checks: `check_dead_speaker`. Speaker checks.
 - **Enforcement:** partial
 
+### WC3-DEATH-REACTION-FALLBACK: Death reactions remain observable when their speakers are dead
+
+- **Rule:** Every scripted death reaction for a major unit or building must still give the player an observable signal when its speaker is dead or unavailable. Use a narrator or unit-type transmission, plain text, a quest change or a minimap ping as the fallback. The fallback must describe the current situation. Death tests order reactions before the deaths of their speakers and fail when a reaction shows nothing because its speaker is unavailable.
+- **Why:** A main hall was destroyed after its only commenting companion had died. The death handler ran, but the player saw no line, quest change or text.
+- **Verify:** Checks: `check_death_reaction_fallback`. The check matches each reaction to the dying unit or death trigger it belongs to. Minor deaths without a dialogue reaction are not affected. Static check; confirm important reactions in game.
+- **Enforcement:** automated
+
 ### WC3-EASTER-EGGS: A few easter eggs
 
 - **Rule:** Missions sometimes get 0-2 varied easter eggs (creative-use reactions, ambient life details), listed in the design note's spoiler section.

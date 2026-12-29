@@ -32,3 +32,7 @@ Entry point and mandatory order: `AGENTS.md` ("Mandatory" and "Campaign mission"
 
 ## Proof level
 Static checks and simulations are predictions. Say what was not tested in the game.
+
+## Death reactions when speakers are dead
+
+Every scripted death reaction for a major unit or building needs an observable fallback if its speaker is dead or unavailable (narrator or unit-type line, plain text, quest change or minimap ping). Check: `tools/wc3/check_death_reaction_fallback.py` (rule `WC3-DEATH-REACTION-FALLBACK` in `docs/rules/wc3-story-cinematics-and-voice.md`).

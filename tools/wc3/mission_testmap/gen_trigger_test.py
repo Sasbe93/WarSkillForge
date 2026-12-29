@@ -85,6 +85,12 @@ def auto_dialogs(TJ):
 
 HOOKS = {'TriggerSleepAction': 'TT_Sleep', 'PolledWait': 'TT_Sleep', 'TimerStart': 'TT_TimerStart', 'ResumeTimer': 'TT_ResumeTimer', 'PauseTimer': 'TT_PauseTimer', 'CustomVictoryBJ': 'TT_Victory', 'CustomDefeatBJ': 'TT_Defeat', 'EndGame': 'TT_EndGame',
          'RemovePlayer': 'TT_RemovePlayer', 'QuestSetTitle': 'TT_QuestSetTitle', 'CreateQuestBJ': 'TT_CreateQuestBJ',
+         'QuestSetDescription': 'TT_QuestSetDescription', 'QuestSetDescriptionBJ': 'TT_QuestSetDescription',
+         'QuestItemSetDescription': 'TT_QuestItemSetDescription',
+         'PingMinimap': 'TT_PingMinimap', 'PingMinimapEx': 'TT_PingMinimapEx',
+         'PingMinimapForForce': 'TT_PingMinimapForForce', 'PingMinimapLocForForce': 'TT_PingMinimapLocForForce',
+         'PingMinimapForPlayer': 'TT_PingMinimapForPlayer', 'PingMinimapLocForPlayer': 'TT_PingMinimapLocForPlayer',
+         'PingMinimapForForceEx': 'TT_PingMinimapForForceEx', 'PingMinimapLocForForceEx': 'TT_PingMinimapLocForForceEx',
          'QuestSetDiscovered': 'TT_QuestSetDiscovered', 'QuestSetCompleted': 'TT_QuestSetCompleted', 'QuestSetFailed': 'TT_QuestSetFailed',
          'QuestItemSetCompleted': 'TT_QuestItemSetCompleted', 'CinematicModeBJ': 'TT_CineMode', 'CreateUnit': 'TT_CreateUnit',
          'DisplayTimedTextToPlayer': 'TT_DisplayTimedTextToPlayer', 'DisplayTextToPlayer': 'TT_DisplayTextToPlayer',
@@ -2205,6 +2211,50 @@ function TT_CreateUnit takes player p, integer id, real x, real y, real f return
     endif
     return bj_lastCreatedUnit
 endfunction
+function TT_QuestSetDescription takes quest q, string d returns nothing
+    call QuestSetDescription(q, d)
+    set gTTEvents = gTTEvents + 1
+endfunction
+function TT_QuestItemSetDescription takes questitem q, string d returns nothing
+    call QuestItemSetDescription(q, d)
+    set gTTEvents = gTTEvents + 1
+endfunction
+function TT_PingMinimap takes real x, real y, real d returns nothing
+    set gTTEvents = gTTEvents + 1
+    call PingMinimap(x, y, d)
+endfunction
+function TT_PingMinimapEx takes real x, real y, real d, integer r, integer g, integer b, boolean e returns nothing
+    set gTTEvents = gTTEvents + 1
+    call PingMinimapEx(x, y, d, r, g, b, e)
+endfunction
+function TT_PingMinimapForForce takes force f, real x, real y, real d returns nothing
+    set gTTEvents = gTTEvents + 1
+    call PingMinimapForForce(f, x, y, d)
+endfunction
+function TT_PingMinimapLocForForce takes force f, location l, real d returns nothing
+    set gTTEvents = gTTEvents + 1
+    call PingMinimapLocForForce(f, l, d)
+endfunction
+function TT_PingMinimapForPlayer takes player p, real x, real y, real d returns nothing
+    set gTTEvents = gTTEvents + 1
+    call PingMinimapForPlayer(p, x, y, d)
+endfunction
+function TT_PingMinimapLocForPlayer takes player p, location l, real d returns nothing
+    set gTTEvents = gTTEvents + 1
+    call PingMinimapLocForPlayer(p, l, d)
+endfunction
+function TT_PingMinimapForForceEx takes force f, real x, real y, real d, integer style, real r, real g, real b returns nothing
+    set gTTEvents = gTTEvents + 1
+    call PingMinimapForForceEx(f, x, y, d, style, r, g, b)
+endfunction
+function TT_PingMinimapLocForForceEx takes force f, location l, real d, integer style, real r, real g, real b returns nothing
+    set gTTEvents = gTTEvents + 1
+    call PingMinimapLocForForceEx(f, l, d, style, r, g, b)
+endfunction
+function TT_NoteDeadSpeaker takes string n returns nothing
+    set gTTDeadSpeakers = gTTDeadSpeakers + " " + n
+    call TT_Log("death test: speaker unavailable: " + n + "; expecting an observable fallback")
+endfunction
 function TT_DisplayTimedTextToPlayer takes player p, real x, real y, real d, string s returns nothing
     set gTTEvents = gTTEvents + 1
     if not gTTSpoiler then
@@ -3658,7 +3708,54 @@ def execfunc_threads(J):
         J2 = J2.replace('call TT_EF_%s()' % n, lazy)
     return J2
 
+def death_reaction_speakers(J):
+    """Named target -> speakers of its death reaction (#125)."""
+    import check_death_reaction_fallback as DR
+    an = DR.Analyzer(J.replace('\r\n', '\n'))
+    out = {}
+    for r in an.analyse():
+        if r['kind'] == 'unit':
+            targets = [r['target']]
+        elif r['kind'] == 'type':
+            # A named unit of this type also triggers the type-based reaction.
+            targets = [u for u, types in an.unit_types.items()
+                       if types == {r['target']} and u in an.units]
+        else:
+            continue
+        for target in targets:
+            for sp in r['speakers']:
+                if sp == DR.DYING:
+                    sp = target
+                if sp not in an.units:
+                    continue
+                out.setdefault(target, [])
+                if sp not in out[target]:
+                    out[target].append(sp)
+    return out
+
+
+def order_death_tests(items, speakers):
+    """Stable order: test the reactions that need a speaker before killing that speaker (#125)."""
+    pending = list(items)
+    out = []
+    while pending:
+        chosen = None
+        for d in pending:
+            u = d.get('unit')
+            blocks = any(o is not d and u and u != o.get('unit') and u in speakers.get(o.get('unit'), [])
+                         for o in pending)
+            if not blocks:
+                chosen = d
+                break
+        if chosen is None:   # cycle: the runtime check asserts the fallback
+            chosen = pending[0]
+        out.append(chosen)
+        pending = [d for d in pending if d is not chosen]
+    return out
+
+
 def build_script(J, A, variant, title, logdir, scale, holdmax=30, tscale=0.25, w1=0.5, w2=1.5, diff=1, fullvis=False, drivesteps=0):
+    _original_for_deaths = J
     J = J.replace('\r\n', '\n')
     J_original = J
     assert 'TT_Start' not in J, 'map is already a trigger test variant'
@@ -3721,6 +3818,7 @@ def build_script(J, A, variant, title, logdir, scale, holdmax=30, tscale=0.25, w
     # 3) globals + lib after endglobals
     _ds = drivesteps if drivesteps > 0 else estimate_drive_steps(A.get('drive', ''))
     T = A['targets']; D = A['deaths']
+    speakers = death_reaction_speakers(_original_for_deaths) if D else {}
     # true upper bound including stage drive budget and final report checks (issues #55, #58)
     steps = len([t for t in T]) + len([d for d in D if (d['kind'] == 'defeat') == (variant == 'defeat')]) + 12 + len(timers) + (_ds if A.get('drive') else 0) + (2 * len(A.get('guardobj', [])) + 1 if variant == 'main' else 0)
     cleanup_globals = [
@@ -3732,7 +3830,7 @@ def build_script(J, A, variant, title, logdir, scale, holdmax=30, tscale=0.25, w
         '    timer array gTTCleanT', '    integer array gTTCleanFree',
         '    boolean gTTCleanInternal = false', '    integer gTTCleanN = 0', '    integer gTTCleanFreeN = 0', '    integer gTTCleanLost = 0',
     ]
-    G = ['    // ---- trigger test', '    constant string TT_FILE = "%s\\\\%s"' % (logdir, results_file(variant)), '    constant string TT_TITLE = "%s"' % jstr(title),
+    G = ['    // ---- trigger test', '    string gTTDeadSpeakers = ""', '    constant string TT_FILE = "%s\\\\%s"' % (logdir, results_file(variant)), '    constant string TT_TITLE = "%s"' % jstr(title),
          '    constant real TT_SCALE = %s' % scale, '    constant real TT_TSCALE = %s' % tscale, '    constant real TT_W1 = %s' % w1, '    constant real TT_W2 = %s' % w2, '    constant real TT_MUXMAX = 3.0', '    constant real TT_FAILFAST = 2.5', '    constant real TT_GATEMAX = 10.0', '    constant real TT_TESTCAP = 10.0', '    constant real TT_STEPMAX = 10.0', '    constant integer TT_DRIVESTEPS = %d' % _ds, '    constant real TT_SCALEVIS = 0.35', '    constant integer TT_HOLDBOOST = 12', '    integer gTTBoost = 0', '    integer gTTEscN = 0', '    real gTTDT = 0.0', '    string gTTDur = ""', '    real gTTTestT0 = 0.0', '    real gTTTransEnd = 0.0', '    boolean gTTWaitSaid = false', '    string array gTTDesc',
          '    constant string TT_EST = "%s"' % ('best %.0f s, worst %.0f s (game time)' % estimate(J, A, float(scale), tscale, w1, w2, holdmax, variant)), '    constant integer TT_STEPS = %d' % steps, '    constant real TT_HOLDMAX = %.1f' % min(holdmax, 10.0),
          '    constant integer TT_NTIMERS = %d' % len(timers), '    constant boolean TT_SPAWNCODE = %s' % ('true' if A['spawn_code'] else 'false'), '    constant boolean TT_CAMPAIGNAI = %s' % ('true' if A.get('campaign_ai') else 'false'),
@@ -3786,8 +3884,10 @@ def build_script(J, A, variant, title, logdir, scale, holdmax=30, tscale=0.25, w
         gen += ['function %s takes nothing returns nothing' % fn, '    local integer ev']
         if kind == 'mechanic':   # a stage drive may call it early (e.g. burrows that gate the boss); the second call does nothing
             gen += ['    if gTTMechDone then', '        return', '    endif', '    set gTTMechDone = true']
-        for d in D:
-            if d['kind'] != kind: continue
+        ordered = [d for d in D if d['kind'] == kind]
+        if kind != 'defeat' and speakers:
+            ordered = order_death_tests(ordered, speakers)
+        for d in ordered:
             if kind == 'defeat' and d.get('utype') == 'STRUCT':
                 gen += ["    call TT_KillStructures(%s)" % d['owner']]
             elif kind == 'defeat' and d.get('utype'):
@@ -3796,10 +3896,36 @@ def build_script(J, A, variant, title, logdir, scale, holdmax=30, tscale=0.25, w
                 gen += ['    if %s != null and TT_UnitAlive(%s) then' % (d['unit'], d['unit']), '        call SetUnitInvulnerable(%s, false)' % d['unit'], '        call KillUnit(%s)' % d['unit'], '    endif']
             else:
                 gen += ['    if %s != null and TT_UnitAlive(%s) then' % (d['unit'], d['unit']), '        set ev = gTTEvents', '        call TT_Stage("%s", TT_FAILFAST + TT_SCENEMAX)' % jstr(d['name']), '        if not gTTSpoiler then', '            call DisplayTimedTextToPlayer(Player(0), 0.0, 0.0, 5.0, "|cff99ccffTesting:|r kill %s, expect the mission to react (max " + R2SW(TT_FAILFAST, 1, 1) + " s)")' % d['unit'], '            call PanCameraToTimedForPlayer(Player(0), GetUnitX(%s), GetUnitY(%s), 0.0)' % (d['unit'], d['unit']), '        endif',
-                        '        call SetUnitInvulnerable(%s, false)' % d['unit'],
+                        *(['        set gTTDeadSpeakers = ""'] if speakers.get(d['unit']) else []),
+                    ]
+                if speakers.get(d['unit']):
+                    for sp in speakers[d['unit']]:
+                        if sp == d['unit']:
+                            gen += ['            call TT_NoteDeadSpeaker("%s")' % sp]
+                        else:
+                            gen += ['            if not TT_UnitAlive(%s) then' % sp,
+                                    '                call TT_NoteDeadSpeaker("%s")' % sp,
+                                    '            endif']
+                gen += ['        call SetUnitInvulnerable(%s, false)' % d['unit'],
                         '        call KillUnit(%s)' % d['unit'], '        set gTTDT = 0.0', '        loop', '            call TriggerSleepAction(0.1)', '            set gTTDT = gTTDT + 0.1', '            exitwhen gTTEvents > ev or gTTDT >= TT_FAILFAST', '        endloop', '        call TT_WaitScenes(TT_SCENEMAX)',
-                        '        if gTTEvents > ev then', '            call TT_Res(1, "%s")' % jstr(d['name']), '        else',
-                        '            call TT_Res(2, "%s :: no observable reaction")' % jstr(d['name']), '        endif', '    else',
+                        '        if gTTEvents > ev then']
+                if speakers.get(d['unit']):
+                    gen += ['            if StringLength(gTTDeadSpeakers) > 0 then',
+                            '                call TT_Res(1, "%s :: reaction observed with unavailable speaker(s):" + gTTDeadSpeakers)' % jstr(d['name']),
+                            '            else',
+                            '                call TT_Res(1, "%s")' % jstr(d['name']),
+                            '            endif',
+                            '        else',
+                            '            if StringLength(gTTDeadSpeakers) > 0 then',
+                            '                call TT_Res(3, "%s :: no observable reaction; speaker unavailable:" + gTTDeadSpeakers + "; missing fallback")' % jstr(d['name']),
+                            '            else',
+                            '                call TT_Res(2, "%s :: no observable reaction")' % jstr(d['name']),
+                            '            endif',
+                            '        endif']
+                else:
+                    gen += ['            call TT_Res(1, "%s")' % jstr(d['name']), '        else',
+                            '            call TT_Res(2, "%s :: no observable reaction")' % jstr(d['name']), '        endif']
+                gen += ['    else',
                         '        call TT_Res(2, "%s :: unit missing or already dead")' % jstr(d['name']), '    endif']
         gen += ['endfunction']
     wr = WR_LIB

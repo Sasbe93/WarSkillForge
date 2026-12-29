@@ -22,6 +22,19 @@ How a campaign mission tells its story on screen, and the helpers that do it. Th
 - Story lines go through the **bottom cinematic bar with portrait and speaker name**: `StorySay(unit, name, text, sound, dur)`, which wraps `TransmissionFromUnitWithNameBJ`. For a narrator or off-screen voice, use `StorySayType`.
 - Do not show a speaker line with `DisplayTimedTextToPlayer("|cffffcc00Name:|r text")`, because that puts it in the middle of the screen. System labels such as `Hint:`, `Quest:` and `Tip:` are fine as text.
 - Speakers can die. Guard each line (`if IsUnitAliveBJ(u) then`), use a protected story unit, or speak by unit type (see `check_dead_speaker.py`).
+- **Death reactions need a fallback** (`WC3-DEATH-REACTION-FALLBACK`): when the death of a major unit or building starts a dialogue line, the player must still notice it if the speaker is dead or unavailable. Add an independent signal, for example a change to the situation's text, a quest update, a minimap ping or a narrator line through `StorySayType`:
+
+  ```jass
+  if u == gHall then
+      if IsUnitAliveBJ(gCompanion) then
+          call Say(gCompanion, "Companion", "They broke through the hall!", null, 3.0)
+      else
+          call DisplayTimedTextToPlayer(Player(0), 0.0, 0.0, 5.0, "The town hall has fallen.")
+      endif
+  endif
+  ```
+
+  `tools/wc3/check_death_reaction_fallback.py` blocks delivery when such a reaction can disappear. A reasoned `// DEATH_REACTION_OK <unit, type code or handler> :: reason` turns the failure into a warning.
 - Outside cutscenes the same call shows the portrait and subtitle in the normal UI. In timer callbacks use `StoryLine(unit, name, text, sound, dur)`: it does not wait and queues lines, so they never overlap. A line that is playing right now or already waits in the queue is dropped (once-guard against dialogue spam from ticks), and a full queue (32) drops new lines instead of overwriting. Still give every one-time line its own once-flag in the mission.
 
 ## Voiced dialogue (default)
