@@ -166,6 +166,669 @@ def globals_of(J):
         if m and m.group(1) != 'constant': G[m.group(3)] = (m.group(1), bool(m.group(2)))
     return G
 
+# ---- boolean proximity helpers in hold conditions (#123) ----
+import ast as _ast
+import math as _math
+
+_PZ_TOKEN = re.compile(r'"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'|(?:\d+\.?\d*|\.\d+)|[A-Za-z_]\w*|==|!=|<=|>=|[^\s]')
+
+def _pz_code(line):
+    """Remove a JASS comment without cutting strings."""
+    out, i = [], 0
+    while i < len(line):
+        c = line[i]
+        if c in ('"', "'"):
+            q = c; out.append(c); i += 1
+            while i < len(line):
+                out.append(line[i])
+                if line[i] == '\\' and i + 1 < len(line):
+                    i += 1; out.append(line[i])
+                elif line[i] == q:
+                    i += 1; break
+                i += 1
+            continue
+        if line.startswith('//', i): break
+        out.append(c); i += 1
+    return ''.join(out).strip()
+
+def _pz_unwrap(s):
+    s = (s or '').strip()
+    while s.startswith('(') and s.endswith(')'):
+        d = 0; whole = True
+        for m in _PZ_TOKEN.finditer(s):
+            t = m.group(0)
+            if t == '(': d += 1
+            elif t == ')':
+                d -= 1
+                if d == 0 and m.end() < len(s):
+                    whole = False; break
+        if not whole: break
+        s = s[1:-1].strip()
+    return s
+
+def _pz_split(s, ops):
+    """Split at top-level operators -> [(operator before the part, part), ...]."""
+    out, d, start, prev = [], 0, 0, None
+    for m in _PZ_TOKEN.finditer(s):
+        t = m.group(0)
+        if t in ('(', '['): d += 1
+        elif t in (')', ']'): d -= 1
+        elif d == 0 and t in ops:
+            out.append((prev, s[start:m.start()].strip()))
+            prev = t; start = m.end()
+    out.append((prev, s[start:].strip()))
+    return out
+
+def _pz_sub(s, env):
+    if not env: return s
+    toks = list(_PZ_TOKEN.finditer(s)); out = []; last = 0
+    for i, m in enumerate(toks):
+        t = m.group(0)
+        if t in env:
+            nxt = toks[i + 1].group(0) if i + 1 < len(toks) else ''
+            if nxt == '(': continue
+            v = env[t]
+            if not re.fullmatch(r'-?(?:\d+\.?\d*|\.\d+)|[A-Za-z_]\w*(?:\[[^\[\]]*\])?', v):
+                v = '(' + v + ')'
+            out.extend([s[last:m.start()], v]); last = m.end()
+    out.append(s[last:])
+    return ''.join(out)
+
+def _pz_call(s):
+    s = _pz_unwrap(s)
+    m = re.match(r'([A-Za-z_]\w*)\s*\(', s)
+    if not m: return None
+    inner, end = call_args(s, m.end() - 1)
+    if end != len(s) - 1: return None
+    return m.group(1), (args(inner) if inner.strip() else [])
+
+class _PzUnsupported(Exception):
+    pass
+
+def _pz_parse(body):
+    lines = [_pz_code(l) for l in body.splitlines()]
+    lines = [l for l in lines if l]
+    pos = [0]
+
+    def block(stops):
+        out = []
+        while pos[0] < len(lines):
+            l = lines[pos[0]]
+            w = re.match(r'\w+', l)
+            kw = w.group(0) if w else ''
+            if kw in stops: return out
+            pos[0] += 1
+            if kw == 'if':
+                m = re.fullmatch(r'if\s+(.*?)\s+then', l)
+                if not m: raise _PzUnsupported(l)
+                branches = [(m.group(1), block({'elseif', 'else', 'endif'}))]
+                other = []
+                while pos[0] < len(lines):
+                    z = lines[pos[0]]; pos[0] += 1
+                    if z == 'endif': break
+                    if z == 'else':
+                        other = block({'endif'})
+                    elif z.startswith('elseif '):
+                        e = re.fullmatch(r'elseif\s+(.*?)\s+then', z)
+                        if not e: raise _PzUnsupported(z)
+                        branches.append((e.group(1), block({'elseif', 'else', 'endif'})))
+                    else:
+                        raise _PzUnsupported(z)
+                else:
+                    raise _PzUnsupported(l)
+                out.append(('if', branches, other))
+            elif kw == 'loop':
+                inner = block({'endloop'})
+                if pos[0] >= len(lines): raise _PzUnsupported(l)
+                pos[0] += 1
+                out.append(('loop', inner))
+            elif kw in ('local',):
+                m = re.fullmatch(r'local\s+(\w+)\s+(array\s+)?(\w+)(?:\s*=\s*(.*))?', l)
+                if not m: raise _PzUnsupported(l)
+                out.append(('assign', m.group(3), m.group(4), True))
+            elif kw == 'set':
+                m = re.fullmatch(r'set\s+(\w+)\s*=\s*(.*)', l)
+                if m: out.append(('assign', m.group(1), m.group(2), False))
+            elif kw == 'return':
+                out.append(('return', l[len('return'):].strip()))
+            elif kw == 'exitwhen':
+                out.append(('exit', l[len('exitwhen'):].strip()))
+            elif kw in ('endif', 'else', 'elseif', 'endloop'):
+                raise _PzUnsupported(l)
+        return out
+
+    res = block(set())
+    return res
+
+class ProximityHelpers:
+    """Symbolically expands boolean functions that test whether units are near a point."""
+
+    def __init__(self, J, F, G, probe=None):
+        self.J, self.G, self.probe = J, G, probe
+        self.fn = {}
+        for name, tk, body, start, end in F:
+            h = re.match(r'function\s+\w+\s+takes\s+.*?\s+returns\s+(\w+)', J[start:end])
+            ps = [] if tk.strip() == 'nothing' else [p.strip().split()[-1] for p in tk.split(',')]
+            types = [] if tk.strip() == 'nothing' else [p.strip().split()[0] for p in tk.split(',')]
+            self.fn[name] = dict(params=ps, types=types, body=body, ret=h.group(1) if h else '', parsed=None)
+        self.budget = 0
+
+    def parsed(self, name):
+        f = self.fn[name]
+        if f['parsed'] is None: f['parsed'] = _pz_parse(f['body'])
+        return f['parsed']
+
+    def bind(self, name, actual):
+        f = self.fn[name]
+        if len(f['params']) != len(actual): raise _PzUnsupported(name)
+        return dict(zip(f['params'], [_pz_unwrap(a) for a in actual]))
+
+    def tick(self):
+        self.budget += 1
+        if self.budget > 1500: raise _PzUnsupported('expansion limit')
+
+    def number(self, s, depth=0):
+        s = _pz_unwrap(s)
+        if depth > 8 or not s: return None
+        try:
+            return float(s)
+        except ValueError:
+            pass
+        c = _pz_call(s)
+        if c and c[0] == 'I2R' and len(c[1]) == 1:
+            return self.number(c[1][0], depth + 1)
+        if re.fullmatch(r'\w+', s):
+            g = re.search(r'^globals\s*$(.*?)^endglobals', self.J, re.M | re.S)
+            if g:
+                m = re.search(r'^\s*(?:constant\s+)?(?:real|integer)\s+' + re.escape(s) + r'\s*=\s*([^\n]+)', g.group(1), re.M)
+                if m: return self.number(_pz_code(m.group(1)), depth + 1)
+            return None
+        try:
+            tree = _ast.parse(s, mode='eval')
+        except (SyntaxError, ValueError):
+            return None
+        def ev(n):
+            if isinstance(n, _ast.Expression): return ev(n.body)
+            if isinstance(n, _ast.Constant) and isinstance(n.value, (int, float)): return float(n.value)
+            if isinstance(n, _ast.Name):
+                v = self.number(n.id, depth + 1)
+                if v is None: raise ValueError(n.id)
+                return v
+            if isinstance(n, _ast.UnaryOp) and isinstance(n.op, (_ast.USub, _ast.UAdd)):
+                v = ev(n.operand); return -v if isinstance(n.op, _ast.USub) else v
+            if isinstance(n, _ast.BinOp) and isinstance(n.op, (_ast.Add, _ast.Sub, _ast.Mult, _ast.Div)):
+                a, b = ev(n.left), ev(n.right)
+                if isinstance(n.op, _ast.Add): return a + b
+                if isinstance(n.op, _ast.Sub): return a - b
+                if isinstance(n.op, _ast.Mult): return a * b
+                return a / b
+            raise ValueError('not numeric')
+        try:
+            return ev(tree)
+        except (ValueError, ZeroDivisionError, OverflowError):
+            return None
+
+    @staticmethod
+    def mk(op, a, b=None):
+        T, F = ('const', True), ('const', False)
+        if op == 'not':
+            if a[0] == 'const': return ('const', not a[1])
+            if a[0] == 'not': return a[1]
+            return ('not', a)
+        if op == 'and':
+            if a == F or b == F: return F
+            if a == T: return b
+            if b == T: return a
+            return ('and', a, b)
+        if op == 'or':
+            if a == T or b == T: return T
+            if a == F: return b
+            if b == F: return a
+            return ('or', a, b)
+        raise ValueError(op)
+
+    # --- distances ---
+    def real_expr(self, s, stack=()):
+        """Inline user-defined real functions used as distance measurements."""
+        s = _pz_unwrap(s)
+        # Scan calls left to right.
+        result, last, idx = [], 0, 0
+        tokens = list(_PZ_TOKEN.finditer(s))
+        while idx < len(tokens):
+            m = tokens[idx]
+            if idx + 1 < len(tokens) and tokens[idx + 1].group(0) == '(' and m.group(0) in self.fn and self.fn[m.group(0)]['ret'] in ('real', 'integer'):
+                name = m.group(0)
+                self.tick()
+                if name in stack or len(stack) > 10: raise _PzUnsupported('recursive distance')
+                op = tokens[idx + 1].start()
+                inner, end = call_args(s, op)
+                if inner is None: raise _PzUnsupported(s)
+                actual = args(inner) if inner.strip() else []
+                env = self.bind(name, actual)
+                val = self.real_function(name, env)
+                val = self.real_expr(val, stack + (name,)) if val is not None else s[m.start():end + 1]
+                result.extend([s[last:m.start()], '(' + val + ')'])
+                last = end + 1
+                while idx < len(tokens) and tokens[idx].start() < last: idx += 1
+                continue
+            idx += 1
+        result.append(s[last:])
+        return ''.join(result)
+
+    def real_function(self, name, env):
+        st = self.parsed(name)
+        env = dict(env)
+        returns = []
+
+        def walk(block):
+            for n in block:
+                if n[0] == 'assign' and n[2] is not None:
+                    if n[3] or n[1] in env:
+                        env[n[1]] = _pz_unwrap(_pz_sub(n[2], env))
+                elif n[0] == 'return':
+                    returns.append(_pz_sub(n[1], env))
+                elif n[0] == 'if':
+                    for _, b in n[1]: walk(b)
+                    walk(n[2])
+                elif n[0] == 'loop':
+                    raise _PzUnsupported('loop in distance function')
+        walk(st)
+        if len(returns) == 1: return returns[0]
+        if not returns: return None
+        # Several return paths are not a single distance expression.
+        return None
+
+    def unit_axis(self, s):
+        c = _pz_call(s)
+        if not c: return None
+        n, a = c
+        if n in ('GetUnitX', 'GetUnitY') and len(a) == 1:
+            return ('x' if n == 'GetUnitX' else 'y', _pz_unwrap(a[0]))
+        # GetLocationX(GetUnitLoc(u))
+        if n in ('GetLocationX', 'GetLocationY') and len(a) == 1:
+            l = _pz_call(a[0])
+            if l and l[0] == 'GetUnitLoc' and len(l[1]) == 1:
+                return ('x' if n == 'GetLocationX' else 'y', _pz_unwrap(l[1][0]))
+        return None
+
+    def unit_point(self, u):
+        return ('GetUnitX(%s)' % u, 'GetUnitY(%s)' % u)
+
+    def choose(self, a, b):
+        """Two points, each possibly describing a unit -> candidate (carrier, x, y)."""
+        ua, ub = self.unit_axis(a[0]), self.unit_axis(b[0])
+        ua = ua[1] if ua and _pz_unwrap(a[1]).replace(' ', '') == self.unit_point(ua[1])[1].replace(' ', '') else None
+        ub = ub[1] if ub and _pz_unwrap(b[1]).replace(' ', '') == self.unit_point(ub[1])[1].replace(' ', '') else None
+        if ua and ub:
+            if ub == self.probe and ua != self.probe: return (ub, a[0], a[1])
+            return (ua, b[0], b[1])
+        if ua: return (ua, b[0], b[1])
+        if ub: return (ub, a[0], a[1])
+        return None
+
+    def location(self, s):
+        c = _pz_call(s)
+        if not c:
+            if re.fullmatch(r'\w+(?:\[\w+\])?', _pz_unwrap(s)):
+                l = _pz_unwrap(s)
+                if l.split('[')[0] in self.G and self.G[l.split('[')[0]][0] == 'location':
+                    return ('GetLocationX(%s)' % l, 'GetLocationY(%s)' % l)
+            return None
+        n, a = c
+        if n == 'Location' and len(a) == 2: return (_pz_unwrap(a[0]), _pz_unwrap(a[1]))
+        if n == 'GetUnitLoc' and len(a) == 1: return self.unit_point(_pz_unwrap(a[0]))
+        if n == 'GetRectCenter' and len(a) == 1:
+            return ('GetRectCenterX(%s)' % a[0], 'GetRectCenterY(%s)' % a[0])
+        return None
+
+    def distances(self, s, radius, normalize=True):
+        """Positive 'distance < radius' expression -> list of (carrier, x, y, radius)."""
+        c = _pz_call(s)
+        if c and c[0] == 'DistanceBetweenPoints' and len(c[1]) == 2 and c[0] not in self.fn:
+            a, b = self.location(c[1][0]), self.location(c[1][1])
+            p = self.choose(a, b) if a and b else None
+            return [p + (radius,)] if p else []
+        expanded = self.real_expr(s)
+        # parse arithmetic and collect coordinate differences
+        tree = self.arith(expanded)
+        diffs = []
+        subresult = []
+        def walk(n):
+            if not isinstance(n, tuple): return
+            if n[0] == '-':
+                lt, rt = self.text_of(expanded, n[1]), self.text_of(expanded, n[2])
+                if self.unit_axis(lt) or self.unit_axis(rt):
+                    diffs.append((lt, rt))
+                    return
+            if n[0] == 'leaf':
+                c = _pz_call(expanded[n[2]:n[3]])
+                if c and c[0] in ('SquareRoot', 'Pow', 'RAbsBJ', 'RAbs', 'I2R', 'Abs'):
+                    for arg in c[1]:
+                        subresult.extend(self.distances(arg, radius, False))
+                return
+            if n[0] == 'unary':
+                walk(n[1])
+            elif n[0] in ('+', '-', '*', '/'):
+                walk(n[1]); walk(n[2])
+        walk(tree)
+        xs, ys = [], []
+        for l, r in diffs:
+            ul, ur = self.unit_axis(l), self.unit_axis(r)
+            u = ul or ur
+            (xs if u[0] == 'x' else ys).append((l, r))
+        out = []
+        for xl, xr in xs:
+            ux = [self.unit_axis(v) for v in (xl, xr)]
+            for yl, yr in ys:
+                candidates = []
+                # Match corresponding axes of the same unit.
+                for xi, xside in enumerate((xl, xr)):
+                    xax = self.unit_axis(xside)
+                    if not xax: continue
+                    unit = xax[1]
+                    for yi, yside in enumerate((yl, yr)):
+                        yax = self.unit_axis(yside)
+                        if yax and yax[1] == unit:
+                            candidates.append((unit, xr if xi == 0 else xl, yr if yi == 0 else yl))
+                if not candidates: continue
+                pick = next((p for p in candidates if p[0] == self.probe), candidates[0])
+                rad = radius
+                # A squared distance has no square root: convert its threshold.
+                if normalize and 'SquareRoot' not in expanded and re.search(r'\*', expanded) and rad is not None and rad >= 0:
+                    rad = _math.sqrt(rad)
+                p = (pick[0], _pz_unwrap(pick[1]), _pz_unwrap(pick[2]), rad)
+                if p not in out: out.append(p)
+        for p in subresult:
+            if p not in out: out.append(p)
+        return out
+
+    def arith(self, s):
+        toks = list(_PZ_TOKEN.finditer(s))
+        pos = [0]
+        def peek():
+            return toks[pos[0]].group(0) if pos[0] < len(toks) else None
+        def take():
+            if pos[0] >= len(toks): raise _PzUnsupported(s)
+            t = toks[pos[0]]; pos[0] += 1; return t
+        def grouped(open_, close):
+            d = 1
+            while d:
+                t = take().group(0)
+                if t == open_: d += 1
+                elif t == close: d -= 1
+            return toks[pos[0] - 1].end()
+        def primary():
+            t = take(); v = t.group(0)
+            if v in ('-', '+'):
+                p = primary()
+                return ('unary', p, t.start(), p[-1])
+            if v == '(':
+                p = add()
+                e = take()
+                if e.group(0) != ')': raise _PzUnsupported(s)
+                return p
+            end = t.end()
+            while peek() in ('(', '['):
+                o = take().group(0)
+                end = grouped(o, ')' if o == '(' else ']')
+            return ('leaf', (), t.start(), end)
+        def mul():
+            p = primary()
+            while peek() in ('*', '/'):
+                op = take().group(0); r = primary()
+                p = (op, p, r, r[-1])
+            return p
+        def add():
+            p = mul()
+            while peek() in ('+', '-'):
+                op = take().group(0); r = mul()
+                p = (op, p, r, r[-1])
+            return p
+        try:
+            tree = add()
+            if pos[0] != len(toks): return None
+            return tree
+        except _PzUnsupported:
+            return None
+
+    @staticmethod
+    def text_of(s, n):
+        def start(n):
+            if n[0] in ('leaf', 'unary'): return n[2]
+            return start(n[1])
+        return _pz_unwrap(s[start(n):n[-1]])
+
+    # --- boolean expressions ---
+    def boolean(self, s, env=None, stack=()):
+        self.tick()
+        s = _pz_unwrap(_pz_sub(s, env or {}))
+        if not s: return ('atom', s)
+        for op in ('or', 'and'):
+            parts = _pz_split(s, {op})
+            if len(parts) > 1:
+                n = self.boolean(parts[0][1], None, stack)
+                for _, p in parts[1:]:
+                    n = self.mk(op, n, self.boolean(p, None, stack))
+                return n
+        if re.match(r'not\b', s):
+            return self.mk('not', self.boolean(s[3:], None, stack))
+        if s in ('true', 'false'): return ('const', s == 'true')
+
+        eq = _pz_split(s, {'==', '!='})
+        if len(eq) == 2:
+            op = eq[1][0]; l, r = _pz_unwrap(eq[0][1]), _pz_unwrap(eq[1][1])
+            if r in ('true', 'false') or l in ('true', 'false'):
+                val, other = (r, l) if r in ('true', 'false') else (l, r)
+                n = self.boolean(other, None, stack)
+                positive = (val == 'true') == (op == '==')
+                return n if positive else self.mk('not', n)
+            return ('atom', s)
+
+        comp = _pz_split(s, {'<', '<=', '>', '>='})
+        if len(comp) == 2:
+            op, r = comp[1][0], _pz_unwrap(comp[1][1])
+            l = _pz_unwrap(comp[0][1])
+            # Identify the distance side: the other side is a radius.
+            options = []
+            rv, lv = self.number(r), self.number(l)
+            if lv is None and rv is not None:
+                options.append((l, rv, op in ('<', '<=')))
+            elif rv is None and lv is not None:
+                options.append((r, lv, op in ('>', '>=')))
+            else:
+                options.append((l, rv, op in ('<', '<=')))
+            for dist, rad, near in options:
+                ds = self.distances(dist, rad if rad is not None else 0.0)
+                if ds:
+                    n = ('prox', ds[0])
+                    for d in ds[1:]: n = self.mk('and', n, ('prox', d))
+                    return n if near else self.mk('not', n)
+            return ('atom', s)
+
+        c = _pz_call(s)
+        if c:
+            name, a = c
+            if name in self.fn:
+                if self.fn[name]['ret'] != 'boolean': return ('atom', s)
+                try:
+                    return self.function(name, [_pz_unwrap(x) for x in a], stack)
+                except _PzUnsupported:
+                    return ('atom', s)
+            p = None; radius = None
+            if name == 'IsUnitInRangeXY' and len(a) == 4:
+                p = (_pz_unwrap(a[0]), _pz_unwrap(a[1]), _pz_unwrap(a[2])); radius = a[3]
+            elif name == 'IsUnitInRange' and len(a) == 3:
+                u, v = _pz_unwrap(a[0]), _pz_unwrap(a[1])
+                if v == self.probe and u != self.probe: u, v = v, u
+                p = (u,) + self.unit_point(v); radius = a[2]
+            elif name == 'IsUnitInRangeLoc' and len(a) == 3:
+                loc = self.location(a[1])
+                if loc:
+                    p = self.choose(self.unit_point(_pz_unwrap(a[0])), loc); radius = a[2]
+            if p:
+                rad = self.number(radius)
+                return ('prox', p + (rad if rad is not None else 0.0,))
+        return ('atom', s)
+
+    def function(self, name, actual, stack=()):
+        if name in stack or len(stack) >= 12: raise _PzUnsupported('recursive helper')
+        self.tick()
+        st = self.parsed(name)
+        env = self.bind(name, actual)
+        stack2 = stack + (name,)
+        return self.run(st, env, stack2)
+
+    def run(self, stmts, env, stack):
+        return self.forward(stmts, 0, dict(env), stack, ('const', False))
+
+    def forward(self, stmts, i, env, stack, cont):
+        self.tick()
+        while i < len(stmts):
+            n = stmts[i]; i += 1
+            k = n[0]
+            if k == 'assign':
+                _, var, val, local = n
+                if val is None: continue
+                if local or var in env:
+                    env = dict(env)
+                    env[var] = _pz_unwrap(_pz_sub(val, env))
+                continue
+            if k == 'return':
+                return self.boolean(n[1], env, stack)
+            if k == 'if':
+                rest = self.forward(stmts, i, env, stack, cont)
+                result = self.forward(n[2], 0, env, stack, rest)
+                for cond, b in reversed(n[1]):
+                    c = self.boolean(cond, env, stack)
+                    yes = self.forward(b, 0, env, stack, rest)
+                    result = self.choice(c, yes, result)
+                return result
+            if k == 'loop':
+                rest = self.forward(stmts, i, env, stack, cont)
+                return self.loop(n[1], env, stack, rest)
+            if k == 'exit':
+                raise _PzUnsupported('exitwhen outside a supported loop')
+        return cont
+
+    def choice(self, c, yes, no):
+        if yes == no: return yes
+        T, F = ('const', True), ('const', False)
+        if c == T: return yes
+        if c == F: return no
+        if no == F: return self.mk('and', c, yes)
+        if yes == F: return self.mk('and', self.mk('not', c), no)
+        if yes == T: return self.mk('or', c, no)
+        if no == T: return self.mk('or', self.mk('not', c), yes)
+        return self.mk('or', self.mk('and', c, yes), self.mk('and', self.mk('not', c), no))
+
+    def loop(self, body, env, stack, rest):
+        """Unroll a bounded carrier loop whose body may return."""
+        if not body or body[0][0] != 'exit': raise _PzUnsupported('unsupported loop')
+        ex = _pz_unwrap(body[0][1])
+        m = re.fullmatch(r'(\w+)\s*(>=|>|==)\s*(.+)', ex)
+        if not m: raise _PzUnsupported('unsupported loop bound')
+        var, op, lim = m.group(1), m.group(2), m.group(3)
+        env = dict(env)
+        limit = self.number(_pz_sub(lim, env))
+        if limit is None or var not in env: raise _PzUnsupported('dynamic loop bound')
+
+        def iterate(env, count):
+            if count > 64: raise _PzUnsupported('loop too long')
+            cur = self.number(env[var])
+            if cur is None: raise _PzUnsupported('dynamic loop index')
+            done = cur >= limit if op == '>=' else cur > limit if op == '>' else cur == limit
+            if done: return rest
+            tail = body[-1]
+            if not (tail[0] == 'assign' and tail[1] == var and re.fullmatch(re.escape(var) + r'\s*\+\s*1', _pz_unwrap(tail[2]))):
+                raise _PzUnsupported('unsupported loop increment')
+            nxt = dict(env); nxt[var] = str(int(cur) + 1)
+            following = iterate(nxt, count + 1)
+            return self.forward(body[1:-1], 0, env, stack, following)
+        return iterate(env, 0)
+
+    def collect(self, n, positive=True):
+        k = n[0]
+        if k == 'prox': return [n[1]] if positive else []
+        if k == 'not': return self.collect(n[1], not positive)
+        if k in ('and', 'or'): return self.collect(n[1], positive) + self.collect(n[2], positive)
+        return []
+
+    def conjuncts_text(self, s):
+        """Flatten top-level conjunctions, including parenthesized ones."""
+        s = _pz_unwrap(s)
+        parts = _pz_split(s, {'or'})
+        if len(parts) > 1: return [s]
+        parts = _pz_split(s, {'and'})
+        if len(parts) == 1: return [s]
+        out = []
+        for _, p in parts: out.extend(self.conjuncts_text(p))
+        return out
+
+    def required_completion(self, n):
+        """Completion flags required by every successful path (top-level conjunction only)."""
+        if n[0] == 'and':
+            return self.required_completion(n[1]) + self.required_completion(n[2])
+        flag = self.completion_flag(n)
+        return [flag] if flag else []
+
+    def completion_flag(self, n):
+        flag = None
+        if n[0] == 'not' and n[1][0] == 'atom':
+            flag = _pz_unwrap(n[1][1])
+        if flag and re.fullmatch(r'\w+(?:\[[^\[\]]*\])?', flag):
+            base = flag.split('[')[0]
+            if base in self.G and self.G[base][0] == 'boolean': return flag
+        return None
+
+    def is_completion(self, flag, fn, acc):
+        """A boolean flag that ends a hold: named as completion or set by this tick or by its progress."""
+        flag = _pz_unwrap(flag)
+        if not re.fullmatch(r'\w+(?:\[[^\[\]]*\])?', flag): return False
+        base = flag.split('[')[0]
+        if base not in self.G or self.G[base][0] != 'boolean': return False
+        words = re.sub(r'([a-z0-9])([A-Z])', r'\1_\2', base).lower()
+        pattern = r'done|complete|completed|completion|finish|finished|captured|secured|activated|charged|lit|solved|reached|cleared|fulfilled|succeeded|success|accomplished|won|ended|held'
+        if re.search(r'(?:^|_)(?:' + pattern + r')(?:_|$|\d)', words):
+            return True
+        if re.search(r'(?:done|completed|complete|finished)$', words):
+            return True
+        setter = re.compile(r'\bset\s+' + re.escape(base) + r'(?:\[[^\]]*\])?\s*=\s*true\b')
+        seen, todo = set(), [fn]
+        while todo:
+            f = todo.pop()
+            if f in seen or f not in self.fn: continue
+            seen.add(f)
+            body = self.fn[f]['body']
+            if setter.search(body): return True
+            todo.extend(re.findall(r'\bcall\s+(\w+)', body))
+        for data in self.fn.values():
+            body = data['body']
+            if setter.search(body) and any(re.search(r'\b' + re.escape(a) + r'\b', body) for a in acc):
+                return True
+        return False
+
+    def valid_global(self, expr, loopvars=()):
+        """True if the generated harness, inserted before mission functions, can evaluate this expression."""
+        toks = [m.group(0) for m in _PZ_TOKEN.finditer(expr)]
+        if not toks: return False
+        for i, t in enumerate(toks):
+            if not re.fullmatch(r'[A-Za-z_]\w*', t): continue
+            if i + 1 < len(toks) and toks[i + 1] == '(':
+                if t in self.fn or t in _PZ_EVENT_VALUES: return False
+                continue
+            if t in ('true', 'false', 'null', 'and', 'or', 'not'): continue
+            if t in self.G or t in loopvars or re.fullmatch(r'[A-Z][A-Z0-9_]+', t): continue
+            return False
+        return True
+
+
+_PZ_EVENT_VALUES = {
+    'GetTriggerUnit', 'GetTriggeringTrigger', 'GetEnumUnit', 'GetFilterUnit', 'GetKillingUnit',
+    'GetEventTargetUnit', 'GetSpellTargetUnit', 'GetSpellTargetX', 'GetSpellTargetY',
+    'GetOrderedUnit', 'GetOrderTargetUnit', 'GetOrderPointX', 'GetOrderPointY',
+    'GetDyingUnit', 'GetEnteringUnit', 'GetLeavingUnit', 'GetManipulatingUnit', 'GetChangingUnit',
+}
+
 def analyse(J, w3a=None):
     F = funcs(J); FB = {f[0]: f[2] for f in F}; FB['__J__'] = J; G = globals_of(J); A = dict(probe=None, distfn=None, targets=[], deaths=[], untestable=[], notes=[])
     # hero-distance function: takes (real x, real y) returns real and measures from a global unit
@@ -189,6 +852,8 @@ def analyse(J, w3a=None):
         for m in re.finditer(r'exitwhen\s+(\w+)\s*(>=|>)\s*(\d+)', body[:pos]):
             lb[m.group(1)] = int(m.group(3)) - (1 if m.group(2) == '>=' else 0)
         return lb
+    prox_helpers = ProximityHelpers(J, F, G, A['probe'])
+
     def block_body(body, pos):
         """text of the if-block starting at the line at pos (to the matching else/elseif/endif)"""
         lines = body[pos:].split('\n'); d = 0; out = []
@@ -213,6 +878,71 @@ def analyse(J, w3a=None):
                     inner, e = call_args(cond, cond.index('(', d2.start())); a4 = args(inner)
                     rm = re.match(r'\s*<\s*([\d.]+)', cond[e + 1:])
                     if len(a4) == 4 and rm: kind = 'gate'; xy = a4[2:]; rad = float(rm.group(1))
+            helper_groups = []
+            helper_terms = set()
+            helper_completion = []
+            if not kind:
+                preblk = block_body(body, m.start())
+                preacc = [v for v in re.findall(r'set\s+(\w+)\s*=\s*.*\b\1\b', preblk) if v in G]
+                if preacc:
+                    prox_helpers.budget = 0
+                    try:
+                        # Resolve caller locals so generated movement uses global coordinates.
+                        caller_env = {}
+                        local_names = set()
+                        if tk.strip() != 'nothing':
+                            local_names.update(p_.strip().split()[-1] for p_ in tk.split(','))
+                        loop_names = set(loops(body, m.start()))
+                        for line in body[:m.start()].splitlines():
+                            line = _pz_code(line)
+                            lm = re.fullmatch(r'local\s+\w+\s+(array\s+)?(\w+)(?:\s*=\s*(.*))?', line)
+                            sm = re.fullmatch(r'set\s+(\w+)\s*=\s*(.*)', line)
+                            if lm:
+                                local_names.add(lm.group(2))
+                                if lm.group(3) is not None and lm.group(2) not in loop_names:
+                                    caller_env[lm.group(2)] = _pz_unwrap(_pz_sub(lm.group(3), caller_env))
+                            elif sm and sm.group(1) in local_names and sm.group(1) not in loop_names:
+                                caller_env[sm.group(1)] = _pz_unwrap(_pz_sub(sm.group(2), caller_env))
+
+                        resolved = _pz_sub(cond, caller_env)
+                        has_helper = any(
+                            c in prox_helpers.fn and prox_helpers.fn[c]['ret'] == 'boolean'
+                            for c in re.findall(r'\b(\w+)\s*\(', resolved))
+                        if has_helper:
+                            tree = prox_helpers.boolean(resolved)
+                            found = prox_helpers.collect(tree)
+                            if tree[0] == 'or':
+                                alternatives = [p_ for _, p_ in _pz_split(_pz_unwrap(resolved), {'or'})]
+                                if any(not prox_helpers.collect(prox_helpers.boolean(p_)) for p_ in alternatives):
+                                    found = []
+                            for carrier, hx, hy, hr in found:
+                                used_loop = [v for v in loop_names if re.search(r'\[%s\]' % re.escape(v), hx + ',' + hy + ',' + carrier)]
+                                carrier_base = carrier.split('[')[0].strip()
+                                if (not re.fullmatch(r'\w+(?:\[[^\[\]]+\])?', carrier) or G.get(carrier_base, (None,))[0] != 'unit'
+                                        or not all(prox_helpers.valid_global(v, used_loop) for v in (carrier, hx, hy))):
+                                    note = 'proximity helper in %s uses coordinates or units that the harness cannot resolve: %s' % (name, cond)
+                                    if note not in A['notes']: A['notes'].append(note)
+                                    continue
+                                if len(used_loop) > 1: continue
+                                grp = next((g_ for g_ in helper_groups if (g_['x'], g_['y']) == (hx, hy)), None)
+                                if grp is None:
+                                    grp = dict(x=hx, y=hy, r=hr, carriers=[])
+                                    helper_groups.append(grp)
+                                if carrier not in grp['carriers']: grp['carriers'].append(carrier)
+                            if helper_groups:
+                                kind = 'prox'
+                                xy = [helper_groups[0]['x'], helper_groups[0]['y']]
+                                rad = helper_groups[0]['r']
+                                helper_completion = prox_helpers.required_completion(tree)
+                                for term in prox_helpers.conjuncts_text(cond):
+                                    tt = prox_helpers.boolean(_pz_sub(term, caller_env))
+                                    if prox_helpers.collect(tt) or prox_helpers.collect(tt, False):
+                                        helper_terms.add(term)
+                    except (_PzUnsupported, RecursionError):
+                        helper_groups = []
+                        helper_terms = set()
+                        helper_completion = []
+                        kind = None
             if not kind: continue
             # Parenthesis-aware split on top-level 'and' so function calls/grouped expressions are not mangled or dropped
             terms = []
@@ -235,7 +965,13 @@ def analyse(J, w3a=None):
             pre = []
             guards_unparsed = []
             pre_unparsed = []
+            if helper_groups:
+                terms = prox_helpers.conjuncts_text(cond)
             for t in terms:
+                if helper_groups and t in helper_terms:
+                    continue
+                if helper_groups and t.startswith('not '):
+                    t = 'not ' + _pz_unwrap(t[4:])
                 if t.startswith('not '):
                     inner_t = t[4:].strip()
                     if '(' not in inner_t:
@@ -248,12 +984,37 @@ def analyse(J, w3a=None):
                     pre_unparsed.append(t)
             blk = block_body(body, m.start())
             acc = re.findall(r'set\s+(\w+)\s*=\s*.*\b\1\b', blk); acc = [v for v in acc if v in G]
-            lb = loops(body, m.start()); var = next((v for v in lb if re.search(r'\[%s\]' % v, ','.join(xy))), None)
+            lb = loops(body, m.start())
+            loop_probe = ','.join(xy + [c for g_ in helper_groups for c in g_['carriers'] + [g_['x'], g_['y']]])
+            var = next((v for v in lb if re.search(r'\[%s\]' % v, loop_probe)), None)
+
+            # Completion guards stop further progress; they do not stop an accumulating block from being a hold.
+            completion_hold = False
+            if kind == 'prox' and acc:
+                for term in (prox_helpers.conjuncts_text(cond) if helper_groups else terms):
+                    e = _pz_split(_pz_unwrap(term), {'==', '!='})
+                    if len(e) == 2:
+                        op = e[1][0]; l, r = _pz_unwrap(e[0][1]), _pz_unwrap(e[1][1])
+                        flag = None
+                        if (op == '==' and r == 'false') or (op == '!=' and r == 'true'): flag = l
+                        elif (op == '==' and l == 'false') or (op == '!=' and l == 'true'): flag = r
+                        if flag and prox_helpers.is_completion(flag, name, acc):
+                            if flag not in guards: guards.append(flag)
+                            if term in pre: pre.remove(term)
+                for flag in helper_completion:
+                    if flag not in guards and prox_helpers.valid_global(flag, [var] if var else []):
+                        guards.append(flag)
+                completion_hold = bool(guards and not guards_unparsed and all(
+                    prox_helpers.is_completion(g_, name, acc) for g_ in guards))
             for k in (range(0, lb[var] + 1) if var else [None]):
                 sub = (lambda s: re.sub(r'\[%s\]' % var, '[%d]' % k, s)) if var else (lambda s: s)
                 t = dict(kind=kind, fn=name, x=sub(xy[0]), y=sub(xy[1]), r=rad, guards=[sub(g) for g in guards], pre=[sub(p) for p in pre],
                          guards_unparsed=[sub(g) for g in guards_unparsed], pre_unparsed=[sub(p) for p in pre_unparsed],
-                         hold=bool(acc and not guards and not guards_unparsed and kind == 'prox'), acc=acc, inst=k)
+                         hold=bool(acc and (not guards or completion_hold) and not guards_unparsed and kind == 'prox'), acc=acc, inst=k)
+                if completion_hold:
+                    t['completion_hold'] = True
+                if helper_groups:
+                    t['carriers'] = [sub(c) for c in helper_groups[0]['carriers']]
                 if kind == 'gate':
                     base, mods = abil_base.get(spell.group(1), (spell.group(1), {}))
                     o = ORDERS.get(base)
@@ -275,6 +1036,10 @@ def analyse(J, w3a=None):
                     else: t['zone'] = True   # no assertion possible
                 t['name'] = '%s %s%s (%s)' % (kind, re.sub(r'^not ', '', (t['guards'] or t['acc'] or [name])[0]), ' effect' if t.get('effect') else '', name)
                 A['targets'].append(t)
+                for grp in helper_groups[1:]:
+                    t2 = dict(t)
+                    t2.update(x=sub(grp['x']), y=sub(grp['y']), r=grp['r'], carriers=[sub(c) for c in grp['carriers']])
+                    A['targets'].append(t2)
     # mission bugs the test can see statically (reported, never fixed in the mission)
     # instance kill: a spell handler that kills members of an objective group (IsUnitInGroup(v, gX) ... KillUnit(v))
     # -> every member must die when the intended ability is cast on it (Hollowdeep: Floe Split on each Frozen Egg Clutch)
@@ -2437,8 +3202,90 @@ def build_script(J, A, variant, title, logdir, scale, holdmax=30, tscale=0.25, w
     # natives used: UnitAlive must be declared
     decl = ''   # avoid top-level native declarations: WE emits InitGlobals before the header custom script
     m = re.search(r'^endglobals\n', J, re.M)
+    driver = DRIVER
+    extended = [i for i, t in enumerate(T) if t['hold'] and (t.get('carriers') or t.get('completion_hold'))]
+    if extended:
+        HG = globals_of(J)
+        J = re.sub(r'^endglobals', lambda _m: '    hashtable gTTHoldData = null\n    boolean gTTHoldProgress = false\nendglobals', J, count=1, flags=re.M)
+        m = re.search(r'^endglobals\n', J, re.M)
+        place = ['function TT_HoldPlace takes integer i returns nothing']
+        start = ['function TT_HoldStart takes integer i returns nothing',
+                 '    if gTTHoldData == null then', '        set gTTHoldData = InitHashtable()', '    endif',
+                 '    set gTTHoldProgress = false']
+        track = ['function TT_HoldTrack takes integer i returns nothing']
+        done = ['function TT_HoldCompleted takes integer i returns boolean']
+        result = ['function TT_HoldResult takes integer i returns integer']
+        # result: 1 = verified success, 3 = missing completion/progress, 0 = keep the default result
+        for i in extended:
+            t = T[i]
+            carriers = [c for c in t.get('carriers', []) if c != A['probe']]
+            if carriers:
+                place.append('    if i == %d then' % i)
+                for c in carriers:
+                    place += ['        if TT_UnitAlive(%s) then' % c,
+                              '            call SetUnitX(%s, gTTX[i])' % c,
+                              '            call SetUnitY(%s, gTTY[i])' % c,
+                              '        endif']
+                place.append('    endif')
+            numeric = []
+            if t.get('carriers'):
+                for a_ in dict.fromkeys(t.get('acc', [])):
+                    if a_ in HG and not HG[a_][1] and HG[a_][0] in ('integer', 'real'):
+                        numeric.append(a_)
+            if numeric:
+                start.append('    if i == %d then' % i)
+                track.append('    if i == %d then' % i)
+                for j, a_ in enumerate(numeric):
+                    conv = 'I2R(%s)' % a_ if HG[a_][0] == 'integer' else a_
+                    start.append('        call SaveReal(gTTHoldData, %d, %d, %s)' % (i, j, conv))
+                    track += ['        if %s != LoadReal(gTTHoldData, %d, %d) then' % (conv, i, j),
+                              '            set gTTHoldProgress = true',
+                              '        endif']
+                start.append('    endif')
+                track.append('    endif')
+            if t.get('completion_hold'):
+                done += ['    if i == %d then' % i, '        return TT_Guard(i)', '    endif']
+                result += ['    if i == %d then' % i,
+                           '        if TT_Guard(i) then', '            return 1', '        endif',
+                           '        return 3', '    endif']
+            elif numeric:
+                result += ['    if i == %d then' % i,
+                           '        if gTTHoldProgress then', '            return 1', '        endif',
+                           '        if gTTVictory > 0 then', '            return 0', '        endif',
+                           '        return 3', '    endif']
+        place.append('endfunction')
+        start.append('endfunction')
+        track.append('endfunction')
+        done += ['    return false', 'endfunction']
+        result += ['    return 0', 'endfunction']
+        gen += place + start + track + done + result
+
+        changes = [
+            ('            call TT_Move(gTTProbe, gTTX[i], gTTY[i])\n            call TT_Announce(i, TT_HOLDMAX)',
+             '            call TT_HoldStart(i)\n            call TT_Move(gTTProbe, gTTX[i], gTTY[i])\n            call TT_HoldPlace(i)\n            call TT_Announce(i, TT_HOLDMAX)'),
+            ('                exitwhen gTTVictory > 0 or t >= TT_HOLDMAX\n',
+             '                call TT_HoldTrack(i)\n'
+             '                exitwhen gTTVictory > 0 or t >= TT_HOLDMAX or TT_HoldCompleted(i)\n'),
+            ('                call SetUnitX(gTTProbe, gTTX[i])\n                call SetUnitY(gTTProbe, gTTY[i])\n            endloop\n',
+             '                call SetUnitX(gTTProbe, gTTX[i])\n                call SetUnitY(gTTProbe, gTTY[i])\n                call TT_HoldPlace(i)\n            endloop\n'),
+            ('            if gTTVictory > 0 or gTTEvents > ev then\n                call TT_Res(1, gTTName[i] + " :: held " + I2S(R2I(t)) + " s")',
+             '            if TT_HoldResult(i) == 3 then\n'
+             '                call TT_Res(3, gTTName[i] + " :: held " + I2S(R2I(t)) + " s without expected progress or completion")\n'
+             '            elseif TT_HoldResult(i) == 1 or gTTVictory > 0 or gTTEvents > ev then\n'
+             '                call TT_Res(1, gTTName[i] + " :: held " + I2S(R2I(t)) + " s")'),
+            ('            call TT_Res(1, gTTName[i] + " :: passed by the stage drive (chain reached its last stage)")',
+             '            if gTTHold[i] and gTTHasGuard[i] and not TT_Guard(i) then\n'
+             '                call TT_Res(3, gTTName[i] + " :: hold completion flag is not set after the stage drive")\n'
+             '            else\n'
+             '                call TT_Res(1, gTTName[i] + " :: passed by the stage drive (chain reached its last stage)")\n'
+             '            endif'),
+        ]
+        for old, new in changes:
+            if driver.count(old) != 1:
+                raise AssertionError('hold driver patch point missing: ' + old)
+            driver = driver.replace(old, new, 1)
     lib = LIB.replace('gTTH, GetHandleId', 'gTTH, GetHandleId')
-    J = J[:m.end()] + decl + lib + '\n'.join(gen) + '\n' + DRIVER + J[m.end():]
+    J = J[:m.end()] + decl + lib + '\n'.join(gen) + '\n' + driver + J[m.end():]
     # native decl must come before functions: move 'native' line right after endglobals (already)
     # 4) start driver at the end of main
     mm = re.search(r'^function main takes nothing returns nothing\n.*?^endfunction', J, re.M | re.S)

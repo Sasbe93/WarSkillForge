@@ -49,6 +49,7 @@ jobs:
           python3 tools/wc3/selftest_jass_calls.py
           python3 tools/wc3/selftest_wegen_idempotent.py
           python3 tools/wc3/selftest_timer_trigger_fixes.py
+          python3 tools/wc3/selftest_hold_helpers.py
           python3 tools/wc3/check_spoiler_cover_cinematic.py --selftest
           python3 tools/wc3/selftest_worker_return_plan.py
           python3 tools/wc3/selftest_areq_levels.py

@@ -4,6 +4,9 @@ All notable changes to WarSkillForge. Versions follow `VERSION`; older history i
 
 ## Unreleased
 
+### Fixed
+- `tools/wc3/mission_testmap/gen_trigger_test.py`: detect and drive hold zones wrapped in boolean proximity helpers (one or several carriers, alive checks) and holds with completion guards; added `tools/wc3/selftest_hold_helpers.py` to the PR gate (issue #123).
+
 ### Added
 - Dynamic map authors from provenance and derived showcase maps with rewritten headers, preplaced models, doodads and daylight; blocking delivery check `tools/wc3/check_map_author.py` and generator `tools/wc3/derive_showcase.py` (issue #136).
 - New Blender workflow quality standard (`docs/blender-workflow.md`: add-ons, headless viewing, textures, cameras, measurements, comparison sheets, videos, import and export), linked from `docs/README.md`, both checklists and the model skills. New `tools/lint_blender_addons.py --selftest` fails when a Blender add-on is enabled without checking the result and stopping on failure; it runs in `tools/selftest_examples.py` and CI.
