@@ -64,6 +64,20 @@ table is `docs/rules/traceability.md`; `python3 tools/check_rule_traceability.py
 - **Verify:** Manual review of the buff objects in the final map and of the buff bar in game.
 - **Enforcement:** manual
 
+### WC3-FOOD-DISPLAY-CAP: Custom food displays cap food at the food maximum
+
+- **Rule:** A custom food or resource display shows the same values as the stock UI for every player it lists, including allies and computer players. The shown food maximum is the smaller of the food provided and the food maximum: IMinBJ(GetPlayerState(p, PLAYER_STATE_RESOURCE_FOOD_CAP), GetPlayerState(p, PLAYER_STATE_FOOD_CAP_CEILING)). Never sum the food provided by units and buildings and show that uncapped sum as the maximum.
+- **Why:** Units and buildings can provide more food than the food maximum, so an uncapped custom display shows a different maximum from the stock UI.
+- **Verify:** Manual review of every custom display, including multiboards, leaderboards, frames and text; in-game tests compare the displayed value with the stock UI below and above the food maximum.
+- **Enforcement:** manual
+
+### WC3-MORPH-TARGET-MODEL: Morph and upgrade targets have a valid visible model
+
+- **Rule:** Every target of a custom morph ability (alternate form Emeu), building or unit upgrade (Upgrade uupt), or scripted replacement such as ReplaceUnitBJ must be an existing unit type with a valid, visible model. Verify the effective model file (umdl), including inherited values: a stock model must exist, and an imported model must be packed and registered in war3map.imp with its textures. The resulting unit must not remain hidden, and its scale and opacity must make it visible, unless it is intentionally invisible and documented. The in-game unit test performs every morph and upgrade through the actual ability or upgrade, waits until it finishes, and asserts that the resulting unit exists, has the expected unit type, is visible, and that the target's effective model is a valid model; it logs PASS or FAIL. Also look at the result in game, because a script cannot prove that the model renders. Creating the target directly does not test the morph or upgrade path.
+- **Why:** A replacement or morph can complete while the resulting unit or building is invisible or has a missing model.
+- **Verify:** Manual review of every morph, upgrade and scripted replacement in the final map, plus the in-game unit test.
+- **Enforcement:** manual
+
 ### WC3-ICONS-CORRECT: Icons exist and use the right variant
 
 - **Rule:** Every icon path exists in all states (BTN, DISBTN, PASBTN, ATC, DISATC); passives use PASBTN; the gold-cornered autocast frame only for autocast abilities; learn icons match the ability icon. Icons fit their ability.
