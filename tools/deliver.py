@@ -170,6 +170,16 @@ def gate(mp, ranked=False, note=None, no_tests=None, require_tests=None):
             'fails': [l for l in fence_out.splitlines() if l.startswith('FAIL')] if fence_rc else []}
         if fence_rc != 0:
             rep['problems'].append('check_fence_budget: ' + fence_out.strip())
+        unit_args = [sys.executable, 'tools/wc3/check_preplaced_units.py', os.path.abspath(mp), '--strict']
+        unit_note = find_note(mp, note)
+        if unit_note:
+            unit_args += ['--note', os.path.abspath(unit_note)]
+        unit_rc, unit_out = run(unit_args)
+        rep['checks']['check_preplaced_units'] = {
+            'status': 'OK' if unit_rc == 0 else 'FAIL',
+            'fails': [l for l in unit_out.splitlines() if l.startswith('FAIL')] if unit_rc else []}
+        if unit_rc != 0:
+            rep['problems'].append('check_preplaced_units: ' + unit_out.strip())
         tool = 'tools/wc3/check_ranked_wc3.py'
         rc, out = run([sys.executable, tool, mp])
         st, fails = classify(out)
@@ -200,6 +210,10 @@ def gate(mp, ranked=False, note=None, no_tests=None, require_tests=None):
         log = tempfile.mkdtemp(prefix='vwf_gate_')
         env = dict(os.environ, VWF_CHECK_LOG=log)
         env.pop('VWF_FENCE_NOTE', None)
+        env.pop('VWF_PREPLACED_UNITS_NOTE', None)
+        env['VWF_PREPLACED_UNITS_STRICT'] = '1'
+        if nf:
+            env['VWF_PREPLACED_UNITS_NOTE'] = os.path.abspath(nf)
         if nf:
             env['VWF_FENCE_NOTE'] = os.path.abspath(nf)
         if note and nf:

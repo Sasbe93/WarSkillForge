@@ -1,0 +1,352 @@
+[
+  {
+    "name": "good: named unit created and bound",
+    "jass": "globals\n    unit gg_unit_hero = null\n    unit udg_Hero = null\n    unit udg_Placeholder = null\nendglobals\nfunction CreateUnitsForPlayer0 takes nothing returns nothing\n    local unit u\n    set gg_unit_hero = CreateUnit(Player(0), 'Hpal', 64.0, 128.0, 270.0)\n    set u = null\nendfunction\nfunction CreateAllUnits takes nothing returns nothing\n    call CreateUnitsForPlayer0()\nendfunction\nfunction InitTrig_Mission takes nothing returns nothing\n    set udg_Hero = gg_unit_hero\nendfunction\nfunction main takes nothing returns nothing\n    call CreateAllUnits()\n    call InitTrig_Mission()\nendfunction\n",
+    "units": [
+      {
+        "id": "Hpal",
+        "x": 64.0,
+        "y": 128.0,
+        "o": 0,
+        "tag": "hero"
+      }
+    ],
+    "expect": [],
+    "notes": ""
+  },
+  {
+    "name": "good: startup helper and creation wrapper",
+    "jass": "globals\n    unit gg_unit_hero = null\n    unit udg_Hero = null\n    unit udg_Placeholder = null\nendglobals\nfunction Spawn takes player p, integer id, real x, real y, real f returns unit\n    return CreateUnit(p, id, x, y, f)\nendfunction\nfunction CreateUnitsForPlayer0 takes nothing returns nothing\n    local unit u\n    set gg_unit_hero = Spawn(Player(0), 'Hpal', 64.0, 128.0, 270.0)\n    set u = null\nendfunction\nfunction CreateAllUnits takes nothing returns nothing\n    call CreateUnitsForPlayer0()\nendfunction\nfunction InitTrig_Mission takes nothing returns nothing\n    set udg_Hero = gg_unit_hero\nendfunction\nfunction main takes nothing returns nothing\n    call CreateAllUnits()\n    call InitTrig_Mission()\nendfunction\n",
+    "units": [
+      {
+        "id": "Hpal",
+        "x": 64.0,
+        "y": 128.0,
+        "o": 0,
+        "tag": "hero"
+      }
+    ],
+    "expect": [],
+    "notes": ""
+  },
+  {
+    "name": "good: custom startup function",
+    "jass": "globals\n    unit gg_unit_hero = null\n    unit udg_Hero = null\n    unit udg_Placeholder = null\nendglobals\nfunction CreateUnitsForPlayer0 takes nothing returns nothing\n    local unit u\n    set gg_unit_hero = CreateUnit(Player(0), 'Hpal', 64.0, 128.0, 270.0)\n    set u = null\nendfunction\nfunction CreateAll takes nothing returns nothing\n    call CreateUnitsForPlayer0()\nendfunction\nfunction InitTrig_Mission takes nothing returns nothing\n    set udg_Hero = gg_unit_hero\nendfunction\nfunction main takes nothing returns nothing\n    call CreateAll()\n    call InitTrig_Mission()\nendfunction\n",
+    "units": [
+      {
+        "id": "Hpal",
+        "x": 64.0,
+        "y": 128.0,
+        "o": 0,
+        "tag": "hero"
+      }
+    ],
+    "expect": [],
+    "notes": ""
+  },
+  {
+    "name": "good: start locations need no unit",
+    "jass": "function main takes nothing returns nothing\nendfunction\n",
+    "units": [
+      {
+        "id": "sloc",
+        "x": 0,
+        "y": 0,
+        "o": 0
+      }
+    ],
+    "expect": [],
+    "notes": ""
+  },
+  {
+    "name": "good: clearing a unit reference",
+    "jass": "globals\n    unit gg_unit_hero = null\n    unit udg_Hero = null\n    unit udg_Placeholder = null\nendglobals\nfunction CreateUnitsForPlayer0 takes nothing returns nothing\n    local unit u\n    set gg_unit_hero = CreateUnit(Player(0), 'Hpal', 64.0, 128.0, 270.0)\n    set u = null\nendfunction\nfunction CreateAllUnits takes nothing returns nothing\n    call CreateUnitsForPlayer0()\nendfunction\nfunction InitTrig_Mission takes nothing returns nothing\n    set udg_Hero = gg_unit_hero\n    set udg_Placeholder = null\nendfunction\nfunction main takes nothing returns nothing\n    call CreateAllUnits()\n    call InitTrig_Mission()\nendfunction\n",
+    "units": [
+      {
+        "id": "Hpal",
+        "x": 64.0,
+        "y": 128.0,
+        "o": 0,
+        "tag": "hero"
+      }
+    ],
+    "expect": [],
+    "notes": ""
+  },
+  {
+    "name": "good: local variable shadows an unassigned global",
+    "jass": "globals\n    unit gg_unit_hero = null\n    unit udg_Hero = null\n    unit udg_Placeholder = null\nendglobals\nfunction CreateUnitsForPlayer0 takes nothing returns nothing\n    local unit u\n    set gg_unit_hero = CreateUnit(Player(0), 'Hpal', 64.0, 128.0, 270.0)\n    set u = null\nendfunction\nfunction CreateAllUnits takes nothing returns nothing\n    call CreateUnitsForPlayer0()\nendfunction\nfunction InitTrig_Mission takes nothing returns nothing\n    local unit udg_Placeholder = gg_unit_hero\n    set udg_Hero = udg_Placeholder\nendfunction\nfunction main takes nothing returns nothing\n    call CreateAllUnits()\n    call InitTrig_Mission()\nendfunction\n",
+    "units": [
+      {
+        "id": "Hpal",
+        "x": 64.0,
+        "y": 128.0,
+        "o": 0,
+        "tag": "hero"
+      }
+    ],
+    "expect": [],
+    "notes": ""
+  },
+  {
+    "name": "good: declared later appearance",
+    "jass": "function main takes nothing returns nothing\nendfunction\n",
+    "units": [
+      {
+        "id": "Hpal",
+        "x": 64.0,
+        "y": 128.0,
+        "o": 0,
+        "tag": "hero"
+      }
+    ],
+    "expect": [],
+    "notes": "PREPLACED_LATER Hpal @64,128 :: the hero enters after the player reaches the bridge\n"
+  },
+  {
+    "name": "bad: tagged hero omitted and variable copied from placeholder",
+    "jass": "globals\n    unit gg_unit_hero = null\n    unit udg_Hero = null\n    unit udg_Placeholder = null\nendglobals\nfunction CreateUnitsForPlayer0 takes nothing returns nothing\n    local unit u\n    set u = null\nendfunction\nfunction CreateAllUnits takes nothing returns nothing\n    call CreateUnitsForPlayer0()\nendfunction\nfunction InitTrig_Mission takes nothing returns nothing\n    set udg_Hero = udg_Placeholder\nendfunction\nfunction main takes nothing returns nothing\n    call CreateAllUnits()\n    call InitTrig_Mission()\nendfunction\n",
+    "units": [
+      {
+        "id": "Hpal",
+        "x": 64.0,
+        "y": 128.0,
+        "o": 0,
+        "tag": "hero"
+      }
+    ],
+    "expect": [
+      "placement_missing",
+      "unassigned_global"
+    ],
+    "notes": ""
+  },
+  {
+    "name": "bad: named unit omitted while another unit of its type remains",
+    "jass": "globals\n    unit gg_unit_hero = null\n    unit udg_Hero = null\n    unit udg_Placeholder = null\nendglobals\nfunction CreateUnitsForPlayer0 takes nothing returns nothing\n    local unit u\n    set u = CreateUnit(Player(0), 'Hpal', 64.0, 128.0, 270.0)\n    set u = null\nendfunction\nfunction CreateAllUnits takes nothing returns nothing\n    call CreateUnitsForPlayer0()\nendfunction\nfunction InitTrig_Mission takes nothing returns nothing\n    set udg_Hero = gg_unit_hero\nendfunction\nfunction main takes nothing returns nothing\n    call CreateAllUnits()\n    call InitTrig_Mission()\nendfunction\n",
+    "units": [
+      {
+        "id": "Hpal",
+        "x": 64.0,
+        "y": 128.0,
+        "o": 0,
+        "tag": "hero"
+      }
+    ],
+    "expect": [
+      "unassigned_global",
+      "named_unit_missing"
+    ],
+    "notes": ""
+  },
+  {
+    "name": "bad: creation function is never called",
+    "jass": "globals\n    unit gg_unit_hero = null\n    unit udg_Hero = null\n    unit udg_Placeholder = null\nendglobals\nfunction CreateUnitsForPlayer0 takes nothing returns nothing\n    local unit u\n    set gg_unit_hero = CreateUnit(Player(0), 'Hpal', 64.0, 128.0, 270.0)\n    set u = null\nendfunction\nfunction CreateAllUnits takes nothing returns nothing\n    call CreateUnitsForPlayer0()\nendfunction\nfunction InitTrig_Mission takes nothing returns nothing\n    set udg_Hero = gg_unit_hero\nendfunction\nfunction main takes nothing returns nothing\n    call InitTrig_Mission()\nendfunction\n",
+    "units": [
+      {
+        "id": "Hpal",
+        "x": 64.0,
+        "y": 128.0,
+        "o": 0,
+        "tag": "hero"
+      }
+    ],
+    "expect": [
+      "placement_missing",
+      "named_unit_missing"
+    ],
+    "notes": ""
+  },
+  {
+    "name": "bad: unit created only by a later trigger",
+    "jass": "globals\n    unit gg_unit_hero = null\n    unit udg_Hero = null\n    unit udg_Placeholder = null\nendglobals\nfunction Later takes nothing returns nothing\n    set gg_unit_hero = CreateUnit(Player(0), 'Hpal', 64.0, 128.0, 270.0)\nendfunction\nfunction CreateUnitsForPlayer0 takes nothing returns nothing\n    local unit u\n    set u = null\nendfunction\nfunction CreateAllUnits takes nothing returns nothing\n    call CreateUnitsForPlayer0()\nendfunction\nfunction InitTrig_Mission takes nothing returns nothing\n    set udg_Hero = gg_unit_hero\nendfunction\nfunction main takes nothing returns nothing\n    local trigger t = CreateTrigger()\n    call TriggerRegisterTimerEvent(t, 30.0, false)\n    call TriggerAddAction(t, function Later)\nendfunction\n",
+    "units": [
+      {
+        "id": "Hpal",
+        "x": 64.0,
+        "y": 128.0,
+        "o": 0,
+        "tag": "hero"
+      }
+    ],
+    "expect": [
+      "placement_missing",
+      "named_unit_missing"
+    ],
+    "notes": ""
+  },
+  {
+    "name": "bad: two placed units need two creations",
+    "jass": "globals\n    unit gg_unit_hero = null\n    unit udg_Hero = null\n    unit udg_Placeholder = null\nendglobals\nfunction CreateUnitsForPlayer0 takes nothing returns nothing\n    local unit u\n    set gg_unit_hero = CreateUnit(Player(0), 'Hpal', 64.0, 128.0, 270.0)\n    set u = null\nendfunction\nfunction CreateAllUnits takes nothing returns nothing\n    call CreateUnitsForPlayer0()\nendfunction\nfunction InitTrig_Mission takes nothing returns nothing\n    set udg_Hero = gg_unit_hero\nendfunction\nfunction main takes nothing returns nothing\n    call CreateAllUnits()\n    call InitTrig_Mission()\nendfunction\n",
+    "units": [
+      {
+        "id": "Hpal",
+        "x": 64.0,
+        "y": 128.0,
+        "o": 0,
+        "tag": "hero"
+      },
+      {
+        "id": "Hpal",
+        "x": 64.0,
+        "y": 128.0,
+        "o": 0,
+        "tag": ""
+      }
+    ],
+    "expect": [
+      "placement_missing"
+    ],
+    "notes": ""
+  },
+  {
+    "name": "bad: wrong owner",
+    "jass": "globals\n    unit gg_unit_hero = null\n    unit udg_Hero = null\n    unit udg_Placeholder = null\nendglobals\nfunction CreateUnitsForPlayer0 takes nothing returns nothing\n    local unit u\n    set gg_unit_hero = CreateUnit(Player(0), 'Hpal', 64.0, 128.0, 270.0)\n    set u = null\nendfunction\nfunction CreateAllUnits takes nothing returns nothing\n    call CreateUnitsForPlayer0()\nendfunction\nfunction InitTrig_Mission takes nothing returns nothing\n    set udg_Hero = gg_unit_hero\nendfunction\nfunction main takes nothing returns nothing\n    call CreateAllUnits()\n    call InitTrig_Mission()\nendfunction\n",
+    "units": [
+      {
+        "id": "Hpal",
+        "x": 64.0,
+        "y": 128.0,
+        "o": 1,
+        "tag": "hero"
+      }
+    ],
+    "expect": [
+      "placement_owner"
+    ],
+    "notes": ""
+  },
+  {
+    "name": "bad: alias cycle",
+    "jass": "globals\n    unit gg_unit_hero = null\n    unit udg_Hero = null\n    unit udg_Placeholder = null\n    unit udg_A = null\n    unit udg_B = null\nendglobals\nfunction CreateUnitsForPlayer0 takes nothing returns nothing\n    local unit u\n    set gg_unit_hero = CreateUnit(Player(0), 'Hpal', 64.0, 128.0, 270.0)\n    set u = null\nendfunction\nfunction CreateAllUnits takes nothing returns nothing\n    call CreateUnitsForPlayer0()\nendfunction\nfunction InitTrig_Mission takes nothing returns nothing\n    set udg_A = udg_B\n    set udg_B = udg_A\n    set udg_Hero = udg_A\nendfunction\nfunction main takes nothing returns nothing\n    call CreateAllUnits()\n    call InitTrig_Mission()\nendfunction\n",
+    "units": [
+      {
+        "id": "Hpal",
+        "x": 64.0,
+        "y": 128.0,
+        "o": 0,
+        "tag": "hero"
+      }
+    ],
+    "expect": [
+      "unassigned_global"
+    ],
+    "notes": ""
+  },
+  {
+    "name": "bad: unit assigned only in dead code",
+    "jass": "globals\n    unit gg_unit_hero = null\n    unit udg_Hero = null\n    unit udg_Placeholder = null\nendglobals\nfunction Unused takes nothing returns nothing\n    set udg_Placeholder = CreateUnit(Player(0), 'hfoo', 0.0, 0.0, 0.0)\nendfunction\nfunction CreateUnitsForPlayer0 takes nothing returns nothing\n    local unit u\n    set gg_unit_hero = CreateUnit(Player(0), 'Hpal', 64.0, 128.0, 270.0)\n    set u = null\nendfunction\nfunction CreateAllUnits takes nothing returns nothing\n    call CreateUnitsForPlayer0()\nendfunction\nfunction InitTrig_Mission takes nothing returns nothing\n    set udg_Hero = udg_Placeholder\nendfunction\nfunction main takes nothing returns nothing\n    call CreateAllUnits()\n    call InitTrig_Mission()\nendfunction\n",
+    "units": [
+      {
+        "id": "Hpal",
+        "x": 64.0,
+        "y": 128.0,
+        "o": 0,
+        "tag": "hero"
+      }
+    ],
+    "expect": [
+      "unassigned_global"
+    ],
+    "notes": ""
+  },
+  {
+    "name": "bad: reachable trigger action copies unassigned global",
+    "jass": "globals\n    unit gg_unit_hero = null\n    unit udg_Hero = null\n    unit udg_Placeholder = null\nendglobals\nfunction OnEvent takes nothing returns nothing\n    local unit speaker = udg_Placeholder\n    call DisplayTextToPlayer(Player(0), 0, 0, GetUnitName(speaker))\nendfunction\nfunction CreateUnitsForPlayer0 takes nothing returns nothing\n    local unit u\n    set gg_unit_hero = CreateUnit(Player(0), 'Hpal', 64.0, 128.0, 270.0)\n    set u = null\nendfunction\nfunction CreateAllUnits takes nothing returns nothing\n    call CreateUnitsForPlayer0()\nendfunction\nfunction InitTrig_Mission takes nothing returns nothing\n    local trigger t = CreateTrigger()\n    set udg_Hero = gg_unit_hero\n    call TriggerAddAction(t, function OnEvent)\nendfunction\nfunction main takes nothing returns nothing\n    call CreateAllUnits()\n    call InitTrig_Mission()\nendfunction\n",
+    "units": [
+      {
+        "id": "Hpal",
+        "x": 64.0,
+        "y": 128.0,
+        "o": 0,
+        "tag": "hero"
+      }
+    ],
+    "expect": [
+      "unassigned_global"
+    ],
+    "notes": ""
+  },
+  {
+    "name": "bad: later appearance without a reason",
+    "jass": "function main takes nothing returns nothing\nendfunction\n",
+    "units": [
+      {
+        "id": "Hpal",
+        "x": 64.0,
+        "y": 128.0,
+        "o": 0,
+        "tag": "hero"
+      }
+    ],
+    "expect": [
+      "placement_exception",
+      "placement_missing"
+    ],
+    "notes": "PREPLACED_LATER Hpal @64,128 :: later\n"
+  },
+  {
+    "name": "good: dead library code copies an unused global",
+    "jass": "globals\n    unit gg_unit_hero = null\n    unit udg_Hero = null\n    unit udg_Placeholder = null\nendglobals\nfunction DeadLibrary takes nothing returns nothing\n    local unit u = udg_Placeholder\n    call DisplayTextToPlayer(Player(0), 0, 0, GetUnitName(u))\nendfunction\nfunction CreateUnitsForPlayer0 takes nothing returns nothing\n    local unit u\n    set gg_unit_hero = CreateUnit(Player(0), 'Hpal', 64.0, 128.0, 270.0)\n    set u = null\nendfunction\nfunction CreateAllUnits takes nothing returns nothing\n    call CreateUnitsForPlayer0()\nendfunction\nfunction InitTrig_Mission takes nothing returns nothing\n    set udg_Hero = gg_unit_hero\nendfunction\nfunction main takes nothing returns nothing\n    call CreateAllUnits()\n    call InitTrig_Mission()\nendfunction\n",
+    "units": [
+      {
+        "id": "Hpal",
+        "x": 64.0,
+        "y": 128.0,
+        "o": 0,
+        "tag": "hero"
+      }
+    ],
+    "expect": [],
+    "notes": ""
+  },
+  {
+    "name": "good: dead library queue is guarded by its empty counters",
+    "jass": "globals\n    unit gg_unit_hero = null\n    unit udg_Hero = null\n    unit udg_Placeholder = null\n    unit array udg_Queue\n    integer udg_QueueHead = 0\n    integer udg_QueueTail = 0\nendglobals\nfunction QueueAdd takes unit added returns nothing\n    set udg_Queue[udg_QueueTail] = added\n    set udg_QueueTail = udg_QueueTail + 1\nendfunction\nfunction QueueNext takes nothing returns nothing\n    local unit current\n    loop\n        exitwhen udg_QueueHead == udg_QueueTail\n        set current = udg_Queue[udg_QueueHead]\n        set udg_QueueHead = udg_QueueHead + 1\n    endloop\nendfunction\nfunction CreateUnitsForPlayer0 takes nothing returns nothing\n    local unit u\n    set gg_unit_hero = CreateUnit(Player(0), 'Hpal', 64.0, 128.0, 270.0)\n    set u = null\nendfunction\nfunction CreateAllUnits takes nothing returns nothing\n    call CreateUnitsForPlayer0()\nendfunction\nfunction InitTrig_Mission takes nothing returns nothing\n    set udg_Hero = gg_unit_hero\n    call QueueNext()\nendfunction\nfunction main takes nothing returns nothing\n    call CreateAllUnits()\n    call InitTrig_Mission()\nendfunction\n",
+    "units": [
+      {
+        "id": "Hpal",
+        "x": 64.0,
+        "y": 128.0,
+        "o": 0,
+        "tag": "hero"
+      }
+    ],
+    "expect": [],
+    "notes": ""
+  },
+  {
+    "name": "bad: queue is filled with unassigned values by reachable code",
+    "jass": "globals\n    unit gg_unit_hero = null\n    unit udg_Hero = null\n    unit udg_Placeholder = null\n    unit array udg_Queue\n    integer udg_QueueHead = 0\n    integer udg_QueueTail = 0\nendglobals\nfunction QueueAdd takes unit added returns nothing\n    set udg_Queue[udg_QueueTail] = added\n    set udg_QueueTail = udg_QueueTail + 1\nendfunction\nfunction QueueNext takes nothing returns nothing\n    local unit current\n    loop\n        exitwhen udg_QueueHead == udg_QueueTail\n        set current = udg_Queue[udg_QueueHead]\n        set udg_QueueHead = udg_QueueHead + 1\n    endloop\nendfunction\nfunction CreateUnitsForPlayer0 takes nothing returns nothing\n    local unit u\n    set gg_unit_hero = CreateUnit(Player(0), 'Hpal', 64.0, 128.0, 270.0)\n    set u = null\nendfunction\nfunction CreateAllUnits takes nothing returns nothing\n    call CreateUnitsForPlayer0()\nendfunction\nfunction InitTrig_Mission takes nothing returns nothing\n    set udg_Hero = gg_unit_hero\n    set udg_Queue[0] = udg_Placeholder\n    set udg_QueueTail = 1\n    call QueueNext()\nendfunction\nfunction main takes nothing returns nothing\n    call CreateAllUnits()\n    call InitTrig_Mission()\nendfunction\n",
+    "units": [
+      {
+        "id": "Hpal",
+        "x": 64.0,
+        "y": 128.0,
+        "o": 0,
+        "tag": "hero"
+      }
+    ],
+    "expect": [
+      "unassigned_global"
+    ],
+    "notes": ""
+  },
+  {
+    "name": "bad: guarded-looking read outside the empty loop",
+    "jass": "globals\n    unit gg_unit_hero = null\n    unit udg_Hero = null\n    unit udg_Placeholder = null\n    unit array udg_Queue\n    integer udg_QueueHead = 0\n    integer udg_QueueTail = 0\nendglobals\nfunction QueueAdd takes unit added returns nothing\n    set udg_Queue[udg_QueueTail] = added\n    set udg_QueueTail = udg_QueueTail + 1\nendfunction\nfunction QueueNext takes nothing returns nothing\n    local unit current\n    loop\n        exitwhen udg_QueueHead == udg_QueueTail\n        set current = udg_Queue[udg_QueueHead]\n        set udg_QueueHead = udg_QueueHead + 1\n    endloop\nendfunction\nfunction CreateUnitsForPlayer0 takes nothing returns nothing\n    local unit u\n    set gg_unit_hero = CreateUnit(Player(0), 'Hpal', 64.0, 128.0, 270.0)\n    set u = null\nendfunction\nfunction CreateAllUnits takes nothing returns nothing\n    call CreateUnitsForPlayer0()\nendfunction\nfunction InitTrig_Mission takes nothing returns nothing\n    set udg_Hero = udg_Queue[0]\n    call QueueNext()\nendfunction\nfunction main takes nothing returns nothing\n    call CreateAllUnits()\n    call InitTrig_Mission()\nendfunction\n",
+    "units": [
+      {
+        "id": "Hpal",
+        "x": 64.0,
+        "y": 128.0,
+        "o": 0,
+        "tag": "hero"
+      }
+    ],
+    "expect": [
+      "unassigned_global"
+    ],
+    "notes": ""
+  }
+]

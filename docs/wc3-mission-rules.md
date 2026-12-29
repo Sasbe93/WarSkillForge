@@ -33,6 +33,8 @@ the design note) > campaign rules (optional, chosen per campaign) > classic stan
 - **Every player has its own colour**, also after a script sets colours (copied `SetPlayerColor` lines gave the enemy
   the player's colour). [check: check_player_color_unique]
 
+- **Pre-placed units (WC3-PREPLACED-UNITS):** create every placed unit at startup and assign script variables only from created units. Checked by `tools/wc3/check_preplaced_units.py` (FAIL).
+
 ## Opening and presentation
 - **No dark screen after the difficulty dialog.** Never call `PauseGame` in a dialog handler or around a dialog (a
   shown dialog already pauses single player). After the click: `DialogClear`, `DialogDestroy`, disable the trigger.

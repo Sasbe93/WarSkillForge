@@ -436,6 +436,10 @@ class Mission(wc3water.MeleeW):
             import model_import as MI
             imp=dict(vo_files); MI.merge_imp(F,imp)
         F.pop('_rolled',None)
+        import check_preplaced_units as _PU   # every placed and tagged unit is created at startup and bound to a real unit
+        _pue,_puw=_PU.check_builder(F,s.units,_NOTE)
+        for _x in _puw: print(_x)
+        if _pue: raise ValueError('pre-placed units (check_preplaced_units):\n'+'\n'.join('  '+e for e in _pue))
         wc3water.write_mpq(out,F,prefix=s.hdr); open(out[:-4]+'.j','w').write(J)
         import check_map_loadable as CML   # map-list/load check (header, w3i, tileset, stock cliffs per tileset) blocks delivery
         _mle,_mlw=CML.check(out,notes=[design_note] if isinstance(design_note,str) and os.path.exists(design_note) else [])

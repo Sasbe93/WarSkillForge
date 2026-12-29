@@ -29,6 +29,7 @@ How the WC3 checks in `tools/wc3/` find their inputs. Run every check from the r
 - Campaign visual identity: `VISUAL_TILESET`, `VISUAL_GROUND`, `VISUAL_DOODADS`, `VISUAL_LIGHT`, `VISUAL_WEATHER`, `VISUAL_CHANGES` in each chapter's `Design_Note_<map>.md` (check_chapter_identity); optional ordering: `CAMPAIGN_CHAPTER: <number>`, `PREVIOUS_CHAPTER: <path>`.
 
 - `START_SCRIPT_UNIT <carryover|arrival|spawn> <function> <unit id|*> :: <reason of four or more words>` (optional, `check_preplaced_start`): a unit that script is allowed to create at map start. Everything else that exists at start is pre-placed in `war3mapUnits.doo`.
+- `PREPLACED_LATER <unit id> @x,y :: <reason of four or more words>` (optional, `check_preplaced_units`): one placed unit that deliberately appears only after map start.
 
 ## Exemption markers
 - `ATTACK_TYPE_OK <unit id> :: reason` (check_attack_type), `GUARD_RESPONSE_OK <var> :: reason` (check_objective_guard), `PHASE_WAIT_OK <function> :: reason` (check_phase_wait), `WATER_SHAPE_OK <x,y|map> :: reason` (check_water_shape).
