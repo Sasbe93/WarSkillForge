@@ -625,6 +625,28 @@ function TT_B2S takes boolean b returns string
     endif
     return "false"
 endfunction
+// spoiler protection covers the minimap with the WC3 'unknown map' question mark (black backdrop below as fallback)
+function TT_MiniCover takes boolean on returns nothing
+    local framehandle mm = BlzGetOriginFrame(ORIGIN_FRAME_MINIMAP, 0)
+    local boolean cover = on and not gTTCine
+    if gTTMiniBlack == null then
+        set gTTMiniBlack = BlzCreateFrameByType("BACKDROP", "TTMiniBlack", BlzGetOriginFrame(ORIGIN_FRAME_GAME_UI, 0), "", 0)
+        call BlzFrameSetAllPoints(gTTMiniBlack, mm)
+        call BlzFrameSetTexture(gTTMiniBlack, "Textures\\Black32.blp", 0, true)
+        call BlzFrameSetLevel(gTTMiniBlack, 9)
+        set gTTMiniQ = BlzCreateFrameByType("BACKDROP", "TTMiniQ", BlzGetOriginFrame(ORIGIN_FRAME_GAME_UI, 0), "", 0)
+        call BlzFrameSetAllPoints(gTTMiniQ, mm)
+        call BlzFrameSetTexture(gTTMiniQ, "UI\\Widgets\\Glues\\Minimap-Unknown.blp", 0, true)
+        call BlzFrameSetLevel(gTTMiniQ, 10)
+    endif
+    // spoiler_cover_cinematic (#130): the cover is visible only when requested and no cinematic is open.
+    // While a scene is open and protection is on, the minimap itself stays hidden too.
+    set cover = on and not gTTCine
+    call BlzFrameSetVisible(mm, not cover and not (on and gTTCine))
+    call BlzFrameSetVisible(gTTMiniBlack, cover)
+    call BlzFrameSetVisible(gTTMiniQ, cover)
+    set mm = null
+endfunction
 // bring the screen back from any scene: cinematic mode off, transmission gone, fade reset, camera + control back.
 // Used after ESC (if the scene thread does not end it itself), when a scene budget runs out, and after an intercepted
 // victory/defeat (the real map would end there, so its outro never leaves cinematic mode / stays faded to black).
@@ -644,6 +666,9 @@ function TT_SceneRecover takes string why returns nothing
         set gTTSceneEnd = gTTSceneEnd + 1
     endif
     set gTTCine = false
+    if gTTSpoiler then
+        call TT_MiniCover(true)
+    endif
 endfunction
 function TT_SceneRecoverLater takes nothing returns nothing
     call DestroyTimer(GetExpiredTimer())
@@ -760,24 +785,6 @@ endfunction
 function TT_ShowFinal takes nothing returns nothing
     call ClearTextMessages()
     call DisplayTimedTextToPlayer(Player(0), 0.0, 0.0, 3600.0, "Trigger test finished: OK " + I2S(gTTOk) + "  FAIL " + I2S(gTTFail) + "  WATCH " + I2S(gTTWatch) + "|n" + gTTResMsg)
-endfunction
-// spoiler protection covers the minimap with the WC3 'unknown map' question mark (black backdrop below as fallback)
-function TT_MiniCover takes boolean on returns nothing
-    local framehandle mm = BlzGetOriginFrame(ORIGIN_FRAME_MINIMAP, 0)
-    if gTTMiniBlack == null then
-        set gTTMiniBlack = BlzCreateFrameByType("BACKDROP", "TTMiniBlack", BlzGetOriginFrame(ORIGIN_FRAME_GAME_UI, 0), "", 0)
-        call BlzFrameSetAllPoints(gTTMiniBlack, mm)
-        call BlzFrameSetTexture(gTTMiniBlack, "Textures\\Black32.blp", 0, true)
-        call BlzFrameSetLevel(gTTMiniBlack, 9)
-        set gTTMiniQ = BlzCreateFrameByType("BACKDROP", "TTMiniQ", BlzGetOriginFrame(ORIGIN_FRAME_GAME_UI, 0), "", 0)
-        call BlzFrameSetAllPoints(gTTMiniQ, mm)
-        call BlzFrameSetTexture(gTTMiniQ, "UI\\Widgets\\Glues\\Minimap-Unknown.blp", 0, true)
-        call BlzFrameSetLevel(gTTMiniQ, 10)
-    endif
-    call BlzFrameSetVisible(mm, not on)
-    call BlzFrameSetVisible(gTTMiniBlack, on)
-    call BlzFrameSetVisible(gTTMiniQ, on)
-    set mm = null
 endfunction
 // ---- stall watchdog. Every test phase announces itself with its own max wait (TT_Stage); every result resets the clock.
 // If nothing advances for that wait + TT_STALLGRACE, the run ends: stuck test = FAIL STALLED, the rest = NOT RUN.
@@ -997,6 +1004,10 @@ function TT_CineMode takes boolean b, force f returns nothing
         set gTTSceneEnd = gTTSceneEnd + 1
         set gTTCine = false
         call TT_Log("event: scene end #" + I2S(gTTSceneEnd))
+    endif
+    // spoiler_cover_cinematic (#130): hide the question-mark cover while the scene is open, restore it afterwards
+    if gTTSpoiler then
+        call TT_MiniCover(true)
     endif
 endfunction
 function TT_CreateUnit takes player p, integer id, real x, real y, real f returns unit
@@ -1260,7 +1271,10 @@ function TT_Counter takes nothing returns nothing
     // keeps the multiboard and the minimap hidden while protected (scenes may re-show them); prints nothing
     if gTTSpoiler then
         call MultiboardSuppressDisplay(true)
-        call TT_MiniCover(true)
+        // spoiler_cover_cinematic (#130): never re-apply the cover while a cinematic is open
+        if not gTTCine then
+            call TT_MiniCover(true)
+        endif
     endif
 endfunction
 function TT_Chat takes nothing returns nothing

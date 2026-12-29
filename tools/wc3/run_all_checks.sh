@@ -56,6 +56,7 @@ run_step quest_completion python3 "$T/check_quest_completion.py" "$M"
 run_step mission_feedback_rules python3 "$T/check_mission_feedback_rules.py" "$M"
 case "$(basename "$M")" in *ChapterTest*|*TriggerTest*|*Test*) run_step stall_watchdog python3 "$T/check_stall_watchdog.py" "$M";; esac
 case "$(basename "$M")" in *ChapterTest*|*TriggerTest*|*Test*) run_step test_results python3 "$T/check_test_results.py" "$M";; esac
+case "$(basename "$M")" in *ChapterTest*|*TriggerTest*) run_step spoiler_cover_cinematic python3 "$T/check_spoiler_cover_cinematic.py" "$M";; esac
 RACE=""; for r in "$D"/race_*.json; do [ -f "$r" ] && RACE="$RACE --race $r"; done
 out=$(timeout 300 python3 data/wc3/tech/check_tech_wc3.py "$M" $RACE 2>&1); rc=$?; keep check_tech_wc3 "$out" "$rc"; echo "-- check_tech_wc3 rc=$rc :: $(echo "$out"|grep RESULT)"
 out=$(timeout 300 python3 "$T/check_campaign_items.py" "$D" 2>&1); rc=$?; keep campaign_items "$out" "$rc"; echo "$out" | tail -2 | sed 's/^/-- campaign_items: /'
