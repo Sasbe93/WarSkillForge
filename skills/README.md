@@ -16,6 +16,7 @@ and checks of this repository. `AGENTS.md` stays the single mandatory entry poin
 | [`wc3-quality-gate`](wc3-quality-gate/SKILL.md) | self-review, the delivery gate, provenance and honest reporting |
 | [`wc3-tech-tree-layout`](wc3-tech-tree-layout/SKILL.md) | drawing, laying out, reviewing or fixing a Warcraft III tech tree chart (tiers, placement, researches, badges, requirement edges, self-review checklist) |
 | [`wc3-feedback-and-learning`](wc3-feedback-and-learning/SKILL.md) | handling playtest feedback, learning mode, keeping examples current |
+| [`skillforge-updates`](skillforge-updates/SKILL.md) | changing, fixing or reviewing the rules, checks, tools or docs of this repository (mandatory before any such change) |
 
 **Rule for every skill: examples are for learning, never for copying.** Do not copy layout, terrain, story, names,
 numbers or triggers from any example mission, design note or good/bad case. Take only the principle. Accidentally
