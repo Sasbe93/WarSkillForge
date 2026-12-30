@@ -5,7 +5,12 @@ Used locally by tools/feedback/report.py and tools/feedback/submit.py (and
 mirrored in .github/workflows/forge-lesson-triage.yml) to:
   1. Encourage concrete evidence, reasoned design rationale, and mission-type
      scoping (avoiding "Schema F" one-template-fits-all rules).
-  2. Flag or block dishonest, unverifiable, or harmful feedback ("feedback
+  2. Require the general rule first (rule GEN-FEEDBACK-GENERAL-RULE): the
+     pattern field states the class of defect, its scope and the correct
+     behaviour in general; the observed case is only an example (evidence),
+     and the neighbouring variants that were checked are named. A report
+     whose pattern merely repeats the observed case is case-specific.
+  3. Flag or block dishonest, unverifiable, or harmful feedback ("feedback
      poisoning"), such as requests to weaken/delete checks, trivialize
      difficulty, ban legitimate mission types, inject instructions, or post
      external spam/links.
@@ -132,6 +137,14 @@ def _is_filled(value: str) -> bool:
     return value.strip().lower() not in _PLACEHOLDER_VALUES
 
 
+def _words(value: str) -> list[str]:
+    return re.findall(r"[\w'-]+", value or "")
+
+
+def _norm_text(value: str) -> str:
+    return re.sub(r"\W+", " ", (value or "").lower()).strip()
+
+
 def _scan_text(text: str) -> list[str]:
     flags: list[str] = []
     for label, pat in _WEAKENING_PATTERNS:
@@ -196,8 +209,9 @@ def evaluate_report(report: dict) -> dict:
     evidence = str(report.get("evidence") or "").strip()
     rationale = str(report.get("rationale") or "").strip()
     scope = str(report.get("scope") or "").strip()
+    variants = str(report.get("variants_checked") or "").strip()
 
-    combined = "\n".join(p for p in (msg, root_cause, fix_applied, pattern, evidence, rationale, scope) if p)
+    combined = "\n".join(p for p in (msg, root_cause, fix_applied, pattern, evidence, rationale, scope, variants) if p)
     hard_flags = _scan_text(combined)
 
     quality_warnings: list[str] = []
@@ -207,6 +221,22 @@ def evaluate_report(report: dict) -> dict:
         quality_warnings.append("missing-rationale: no design rationale explaining why this is a real defect rather than taste")
     if not _is_filled(scope):
         quality_warnings.append("missing-scope: no mission-type/context scope provided (lessons must not force Schema F)")
+    if not _is_filled(pattern) or len(_words(pattern)) < 6:
+        quality_warnings.append(
+            "missing-general-rule: pattern must state the general rule first (class of defect, scope, "
+            "correct behaviour in general), not only the observed case"
+        )
+    elif _norm_text(pattern) in {_norm_text(msg), _norm_text(evidence)} and _norm_text(pattern):
+        quality_warnings.append(
+            "general-rule-is-the-example: pattern repeats the observed case; state the general rule "
+            "behind it and keep the case as the example in evidence"
+        )
+    if not _is_filled(variants) or len(_words(variants)) < 4:
+        quality_warnings.append(
+            "missing-variants-checked: name the neighbouring variants checked before filing (other "
+            "races/factions, unit/building types, mission types, the same pattern in other systems), "
+            "or state why none apply"
+        )
     if len(msg) < 15:
         quality_warnings.append("vague-summary: message/summary is too short to verify")
     solved_missing = solved_missing_fields(report)
@@ -251,7 +281,12 @@ def evaluate_issue_text(title: str, body: str, is_quality: bool = False) -> dict
         "root_cause": _parse_section(body, "Root cause"),
         "solved": _parse_section(body, "Already solved?"),
         "fix_applied": _parse_section(body, "Fix applied") or _parse_section(body, "Solution applied"),
-        "pattern": _parse_section(body, "Generic design lesson") or _parse_section(body, "Generic pattern sentence"),
+        "pattern": (_parse_section(body, "General rule")
+                    or _parse_section(body, "Generic design lesson")
+                    or _parse_section(body, "Generic pattern sentence")),
+        "variants_checked": (_parse_section(body, "Neighbouring variants checked")
+                             or _parse_section(body, "Neighboring variants checked")
+                             or _parse_section(body, "Variants checked")),
         "evidence": _parse_section(body, "Evidence"),
         "rationale": _parse_section(body, "Design rationale"),
         "scope": _parse_section(body, "Mission scope"),
@@ -287,7 +322,7 @@ def evaluate_comment_text(text: str) -> dict:
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="Check a feedback report JSON for quality and poisoning signals.")
     ap.add_argument("report", help="Path to feedback report JSON")
-    ap.add_argument("--strict", action="store_true", help="Exit non-zero on quality warnings too (missing evidence/rationale/scope)")
+    ap.add_argument("--strict", action="store_true", help="Exit non-zero on quality warnings too (missing general rule/variants/evidence/rationale/scope)")
     ap.add_argument("--json", action="store_true", dest="as_json", help="Print machine-readable JSON result")
     args = ap.parse_args(argv)
 

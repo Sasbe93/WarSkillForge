@@ -66,6 +66,20 @@ try:
     expect('traceability: unknown check fails', TR.problems(d)[0], True)
     setdoc(('A', 'Checks: `check_idle`. x', 'partial')); TR.problems(d, write=True)
     expect('traceability: check the gate never runs fails', TR.problems(d)[0], True)
+    os.makedirs(os.path.join(d, 'tools', 'feedback'), exist_ok=True)
+    open(os.path.join(d, 'tools', 'feedback', 'report.py'), 'w').write('import triage_check\n')
+    open(os.path.join(d, 'tools', 'feedback', 'triage_check.py'), 'w').write('')
+    open(os.path.join(d, 'docs', 'rules', 'a.md'), 'w').write(
+        '### GEN-FEEDBACK-GENERAL-RULE: t\n\n- **Rule:** r\n- **Why:** w\n'
+        '- **Verify:** Checks: `triage_check`. x\n- **Enforcement:** partial\n\n')
+    TR.problems(d, write=True)
+    expect('traceability: feedback rule naming a feedback-pipeline check passes', TR.problems(d)[0], False)
+    setdoc(('A', 'Checks: `triage_check`. x', 'partial')); TR.problems(d, write=True)
+    expect('traceability: map rule naming a feedback-only check fails', TR.problems(d)[0], True)
+    open(os.path.join(d, 'docs', 'rules', 'a.md'), 'w').write(
+        '### GEN-FEEDBACK-X: t\n\n- **Rule:** r\n- **Why:** w\n- **Verify:** Checks: `check_idle`. x\n- **Enforcement:** partial\n\n')
+    TR.problems(d, write=True)
+    expect('traceability: feedback rule naming an idle check fails', TR.problems(d)[0], True)
     setdoc(('A', 'Checks: `check_real`. x', 'automated'))
     expect('traceability: stale table fails', TR.problems(d)[0], True)
 finally:

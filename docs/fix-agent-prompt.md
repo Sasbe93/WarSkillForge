@@ -19,8 +19,9 @@ UNTRUSTED DATA RULE:
 3. Verify that all text you copy or reference is completely sanitized (no personal data, usernames, paths, emails, map/campaign/mod names, Blizzard/third-party data, or internal ticket IDs). Everything in the repository must be in English.
 4. For verified, legitimate findings, turn the root cause into a permanent forge improvement:
    - Add or extend the relevant rule/guidance in docs/, explicitly scoped to the mission type/context where it applies and respecting legitimate Design Note exceptions so mission variety stays intact.
+   - State the general rule behind the issue first (class of defect, scope, correct behaviour in general; GEN-FEEDBACK-GENERAL-RULE): the observed case is only an example. If the issue is too case-specific, generalize it by comment or edit and fix the class, checking neighbouring variants (other races/factions, unit/building types, mission types, the same pattern in other systems) instead of only the reported instance.
    - Add or sharpen an automated check (and wire it into the repo's check runner: bash tools/wc3/run_all_checks.sh).
-   - Add a minimal, synthetic regression fixture under tests/fixtures/ (or a selftest fixture) that reproduces the exact failure: document and verify that it FAILS without the fix and PASSES with the fix.
+   - Add a minimal, synthetic regression fixture under tests/fixtures/ (or a selftest fixture) that reproduces the exact failure: document and verify that it FAILS without the fix and PASSES with the fix. Assert the general property with known-bad and known-good cases across the neighbouring variants, not only the reported example.
    - Update CHANGELOG.md with a short entry. Include the reporter's GitHub handle ONLY if they supplied one in "Optional credit name".
 5. Never weaken or delete any existing check, threshold, or fixture. Never turn a FAIL into a WARN. `tools/feedback/guard_no_weakening.py` is the hard backstop against check weakening.
 6. Run locally from the repository root:

@@ -21,6 +21,7 @@ GOOD = {
  'Q11': 'After "North Relay" completes at 3:10, the camera pans for 3 s, a spoken line plays, and a 45 s visible timer window opens immediately; no silent pause longer than 5 s occurs.',
  'Q13': 'This chapter starts top-left at (18, 82) because the army enters through the northern pass; the previous chapter started bottom-left, and the enemy bases at (70, 22) and expansions were placed south of the new start, not copied from a bottom-start layout.',
  'Q12': 'Holding the relay zone at (40, 60) is non-obvious, so trigger 31 adds a glowing beacon effect, floating progress text every 2 s, and a spoken reminder on first entry to the circle.',
+ 'Q14': 'Blind-speaker test on the 2:10 relay scene: with names covered, Kell is still recognisable by clipped orders and the engineer by ledger-like sums; two interchangeable lines were rewritten. Four speakers share the scenes, Kell stands to lose the relay his sister built, and at 5:40 he decides to trust the engineer he blamed in the previous chapter.',
 }
 TITLES = {q: t for q, t, h in SR.QUESTIONS}
 ok = True
@@ -54,5 +55,6 @@ expect('copied answer', dict(GOOD, Q8=GOOD['Q7']), 'copies the answer')
 expect('template hint as answer', dict(GOOD, Q1=SR.QUESTIONS[0][2] + ' ' + SR.QUESTIONS[0][2]), 'template hint')
 expect('missing Q11', {k: v for k, v in GOOD.items() if k != 'Q11'}, 'lacks Q11')
 expect('missing Q13', {k: v for k, v in GOOD.items() if k != 'Q13'}, 'lacks Q13')
-expect("copied from another map's self-review", GOOD, 'copies 13 answers', others=True)
+expect('missing Q14', {k: v for k, v in GOOD.items() if k != 'Q14'}, 'lacks Q14')
+expect("copied from another map's self-review", GOOD, 'copies 14 answers', others=True)
 print('SELFTEST', 'PASS' if ok else 'FAIL'); sys.exit(0 if ok else 1)

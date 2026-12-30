@@ -29,7 +29,10 @@ Tick every line before you hand a map over. The gate checks some lines itself; t
 - [ ] `Self_Review_<map>.md` answers every question with concrete names, places and times of this map, and admits no shortcut.
 - [ ] My report says honestly what was not tested in game.
 - [ ] Design-coherence checks pass: hero name/archetype, ability target flags vs tooltips, script caps/lifetimes vs tooltips, effect cleanup, item drop usefulness/variety, enemy answers, co-located placements, altar vs hero defeat, named target identity, unexplained gates/dead pauses, and non-obvious interaction signals.
-- [ ] Self-Review Q9-Q13 are answered from the player's perspective with concrete in-game places, dialogue lines, quest texts, and the first 60 s after each phase transition.
+- [ ] Self-Review Q9-Q14 are answered from the player's perspective with concrete in-game places, dialogue lines, quest texts, and the first 60 s after each phase transition.
+- [ ] Blind-speaker test done (Self-Review Q14): with speaker names covered, lines still identify their
+      speaker by voice and motivation; speaker distribution reviewed (not the same pair in every scene);
+      the chapter's personal stake changes in a visible beat (GEN-MEMORABLE-CHARACTERS, `check_characters`).
 - [ ] If the map has new or changed units, heroes or abilities (campaign or multiplayer custom map), the delivery includes the unit/ability test map built with `tools/wc3/race_testmap/gen_testmap.py`, not only the mission trigger test (issue #13).
 - [ ] `check_obj_base_ids` passed (every custom/modified object `orig` id exists in stock WC3 data; no level-0 broken abilities).
 - [ ] When building unit/ability test maps, `--hints` was passed to `gen_testmap.py` and the printed `PLANNED TESTS` mode/order/metrics table was reviewed (WC3-TESTMAP-HINTS-AND-STAGE-DRIVE).

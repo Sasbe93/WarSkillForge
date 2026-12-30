@@ -16,7 +16,8 @@
     "fix_applied",
     "pattern",
     "timestamp",
-    "consent_state"
+    "consent_state",
+    "variants_checked"
   ],
   "additionalProperties": false,
   "properties": {
@@ -96,7 +97,8 @@
     },
     "pattern": {
       "type": "string",
-      "maxLength": 400
+      "maxLength": 400,
+      "description": "General rule stated first (GEN-FEEDBACK-GENERAL-RULE): class of defect, scope, and correct behaviour in general. The observed case is only an example in evidence/message."
     },
     "evidence": {
       "type": "string",
@@ -112,6 +114,11 @@
       "type": "string",
       "maxLength": 200,
       "description": "Mission types or context where the lesson applies (preserving mission variety; no Schema F)."
+    },
+    "variants_checked": {
+      "type": "string",
+      "maxLength": 600,
+      "description": "Neighbouring variants checked before filing (other races/factions, unit/building types, mission types, same pattern in other systems), or why none apply."
     },
     "timestamp": {
       "type": "string",

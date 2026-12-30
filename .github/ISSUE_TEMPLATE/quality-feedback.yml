@@ -65,6 +65,22 @@ body:
       required: true
 
   - type: textarea
+    id: pattern
+    attributes:
+      label: General rule
+      description: State the general rule FIRST (GEN-FEEDBACK-GENERAL-RULE): the class of defect, the scope it applies to, and what correct behaviour looks like in general. Title and body must not be limited to the one observed case; that case is only an example below.
+    validations:
+      required: true
+
+  - type: textarea
+    id: variants_checked
+    attributes:
+      label: Neighbouring variants checked
+      description: Which neighbouring variants did you check before filing (other races/factions, other unit/building types, other mission types, the same pattern in other systems)? Name them so the fix and its check cover the class, not the instance, or state why none apply. If an existing open issue is too specific, generalize it instead of filing a second narrow issue.
+    validations:
+      required: true
+
+  - type: textarea
     id: summary
     attributes:
       label: Summary
@@ -96,18 +112,10 @@ body:
       description: The exact change that solved the problem. REQUIRED when Already solved? is yes.
 
   - type: textarea
-    id: pattern
-    attributes:
-      label: Generic design lesson
-      description: One reusable, context-scoped rule or check idea (e.g. "in defense missions, the first wave arrived before basic defenses could finish").
-    validations:
-      required: true
-
-  - type: textarea
     id: evidence
     attributes:
       label: Evidence
-      description: Concrete playtest observation or reproducible gameplay moment (timing, units/situation, what failed or broke).
+      description: The observed example illustrating the general rule: concrete playtest observation or reproducible gameplay moment (timing, units/situation, what failed or broke).
     validations:
       required: true
 

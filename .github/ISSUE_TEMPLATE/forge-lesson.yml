@@ -59,6 +59,22 @@ body:
       required: true
 
   - type: textarea
+    id: pattern
+    attributes:
+      label: General rule
+      description: State the general rule FIRST (GEN-FEEDBACK-GENERAL-RULE): the class of defect, the scope it applies to, and what correct behaviour looks like in general. Title and body must not be limited to the one observed case; that case is only an example below.
+    validations:
+      required: true
+
+  - type: textarea
+    id: variants_checked
+    attributes:
+      label: Neighbouring variants checked
+      description: Which neighbouring variants did you check before filing (other races/factions, other unit/building types, other mission types, the same pattern in other systems)? Name them so the fix and its check cover the class, not the instance, or state why none apply. If an existing open issue is too specific, generalize it instead of filing a second narrow issue.
+    validations:
+      required: true
+
+  - type: textarea
     id: normalized_message
     attributes:
       label: Normalized error message
@@ -90,18 +106,10 @@ body:
       description: What fixed the error in the affected project. REQUIRED when Already solved? is yes; state the exact solution.
 
   - type: textarea
-    id: pattern
-    attributes:
-      label: Generic pattern sentence
-      description: One reusable, context-scoped sentence describing what future checks or docs should catch.
-    validations:
-      required: true
-
-  - type: textarea
     id: evidence
     attributes:
       label: Evidence
-      description: Concrete observation, check output, or reproducible symptom (what happened, where, and how to reproduce).
+      description: The observed example illustrating the general rule: concrete observation, check output, or reproducible symptom (what happened, where, and how to reproduce).
     validations:
       required: true
 

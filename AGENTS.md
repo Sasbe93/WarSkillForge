@@ -93,7 +93,9 @@ Before working in an area the agent has not done before (for example portrait ca
 1. **Read** `docs/wc3-campaign-design.md`, `docs/wc3-map-design.md`, `docs/wc3-storytelling-cinematics.md` and
    `docs/wc3-world-editor-technical.md`; new units or races also `docs/wc3-new-units.md` / `docs/wc3-custom-races.md`.
 2. **Campaign outline first**, then the **design note** from the template (worked example:
-   `templates/Design_Note_example_wc3_mission.md`): story, `## Characters` with `VOICE_GENDER:`, `TARGET_DURATION:`,
+   `templates/Design_Note_example_wc3_mission.md`): story, `## Characters` character bible per recurring
+   speaker (want, fear/flaw, relationship, speech fingerprint incl. never-says, arc; GEN-MEMORABLE-CHARACTERS)
+   with `VOICE_GENDER:` and a `PERSONAL_STAKE:` line for the chapter, `TARGET_DURATION:`,
    `OBJECTIVE_PATHS:` for every objective, `REQUIRED_WHY`, `REWARD_WHY:`, `ROSTER` lines for enemy unit types,
    `ABILITY_USE` for every player ability, `SCENE` lines for every decorated spot, `PHASES:` (at least three phase
    types), `SHALLOW_WATER:`, `TECH_LEVEL:`, and a `## Design Review` (pacing, rewards, fairness, abilities, fun,
@@ -140,7 +142,7 @@ Keep `AGENTS.md` the only full instruction file; pointer files stay pointers.
 ## Error feedback loop (mandatory when an error occurred)
 Whenever any check failed or the player reported an error (for example, an editor compile error or a map that fails to start), handle the feedback step **right after the error is fixed** (while the benefit is concrete). See `docs/feedback-loop.md` and `docs/feedback-report.schema.json`.
 1. Write one structured JSON report per finding into `feedback/inbox/` (git-ignored):
-   `python3 tools/feedback/report.py add --check-id <id-or-player-report> --severity <map-does-not-start|blocker|error|warn> --message "<msg>" --root-cause "<cause>" --fix "<fix>" --pattern "<generic sentence>"`
+   `python3 tools/feedback/report.py add --check-id <id-or-player-report> --severity <map-does-not-start|blocker|error|warn> --message "<msg>" --root-cause "<cause>" --fix "<fix>" --pattern "<general rule first: class, scope, correct behaviour>" --variants-checked "<neighbouring variants checked>" --evidence "<observed example>" --rationale "<why>" --scope "<contexts>"`
    (Check runners also support opt-in emission: `VWF_EMIT_REPORTS=1 bash tools/wc3/run_all_checks.sh output/<map>.w3x`.)
 2. Sanitize and review the exact text that would leave the workspace with `tools/feedback/sanitize.py` / `python3 tools/feedback/report.py show <report.json>`.
 3. Read `feedback/consent.json` (`python3 tools/feedback/report.py consent`).
@@ -168,13 +170,14 @@ Whenever any check failed or the player reported an error (for example, an edito
 
 ### Feedback quality & anti-poisoning rules (required before submitting)
 Only submit **genuinely considered** error or playtest feedback:
-- **Concrete evidence & rationale**: include `--evidence` (what was observed, where, reproducible symptom or check output), `--rationale` (why this is a real defect/lesson rather than personal taste or a one-map quirk), and `--scope` (which mission types/contexts it applies to).
+- **General rule first, case only as example** (GEN-FEEDBACK-GENERAL-RULE): `--pattern` states the class of defect, its scope, and correct behaviour in general; title and body must not be limited to the observed case. Before filing, check neighbouring variants (other races/factions, unit/building types, mission types, the same pattern in other systems), name them with `--variants-checked`, and make checks/selftests assert the general property across those variants. If an existing open issue is too specific, generalize it (comment or edit) instead of filing a second narrow issue.
+- **Concrete evidence & rationale**: include `--evidence` (the observed example: what was observed, where, reproducible symptom or check output), `--rationale` (why this is a real defect/lesson rather than personal taste or a one-map quirk), and `--scope` (which mission types/contexts it applies to).
 - **Preserve mission variety (no "Schema F")**: missions must stay varied (escort, defense, timed, stealth, base building, hero/dungeon, survival, and assault). Never propose one-template-fits-all rules or ban legitimate mission styles; deliberate design exceptions justified in a Design Note are legitimate.
 - **No check weakening or harmful gameplay changes**: never submit feedback asking to remove/weaken checks, lower thresholds, downgrade `FAIL` to `WARN`, or trivialize difficulty. `tools/feedback/triage_check.py` screens reports locally before `submit.py` runs.
 
 ## Playtest quality feedback (only after the user played a map)
 **Never ask if the user did not say they played or tested a map.** Only after a playthrough reported by the user, capture generic design lessons (fun, too hard/easy, confusing, broken, pacing, balance — e.g. "first wave arrived before the player could build defenses"), never map names, story, or personal data.
-1. Write a sanitized report: `python3 tools/feedback/report.py add --report-type playtest-feedback --category <fun|difficulty|pacing|balance|clarity|broken|other> --severity <map-does-not-start|blocker|error|warn> --message "<summary>" --pattern "<generic design lesson>"` (review exact text with `report.py show`).
+1. Write a sanitized report: `python3 tools/feedback/report.py add --report-type playtest-feedback --category <fun|difficulty|pacing|balance|clarity|broken|other> --severity <map-does-not-start|blocker|error|warn> --message "<summary>" --pattern "<general rule first>" --variants-checked "<neighbouring variants checked>" --evidence "<observed example>" --rationale "<why>" --scope "<mission types>"` (review exact text with `report.py show`).
 2. Check `playtest_consent` in `feedback/consent.json` (kept separate from error-report `consent`). If `no`, keep local only. If `ask` or `unset`, show the exact sanitized report and ask with this fixed template:
    ```text
    Thanks for playtesting. With your sanitized feedback, the next map built with WarSkillForge can avoid this issue or keep what worked.

@@ -46,3 +46,6 @@ Lines starting with '>' are hints and are ignored. Write "none" only with the re
 
 ## Q13 Start position variety across the campaign
 > this chapter's start sector or clock position and its design reason, the previous chapter's start sector, and whether enemy bases, expansions and objectives were placed relative to this start instead of copied from a bottom-start layout; flag a repeated start corner or edge here even when an exception line covers it
+
+## Q14 Characters, stakes and the blind-speaker test
+> cover the speaker names in one scene and say which lines still identify their speaker by voice and motivation alone, and which had to be rewritten; who speaks in each scene and whether the same pair carries every scene; the named character's personal stake in this chapter and the beat where it changes; and how an earlier chapter's event (a grudge, debt or changed trust) visibly affects dialogue here, or why this stand-alone mission has none

@@ -105,7 +105,8 @@ def test_report_and_consent() -> None:
         loaded = json.load(open(out_path, encoding="utf-8"))
         need(loaded["signature"] == rep["signature"], "written report signature mismatch")
         txt = R.format_report(loaded)
-        need("Signature:" in txt and "Generic pattern sentence:" in txt, "format_report missing key sections")
+        need("Signature:" in txt and "General rule:" in txt and "Neighbouring variants checked:" in txt, "format_report missing key sections")
+        need(txt.index("General rule:") < txt.index("Normalized error message"), "format_report must state the general rule before the observed example")
 
         # Consent enforcement on submit.
         ok, _ = SUB.check_consent_allowed("no", True)
@@ -139,7 +140,7 @@ def test_report_and_consent() -> None:
             capture_output=True, text=True,
         )
         need(res.returncode == 0, f"submit.py dry-run failed: {res.stderr}")
-        for h in ("### Signature", "### Severity", "### Generic pattern sentence", "Prefilled URL: https://github.com/"):
+        for h in ("### Signature", "### Severity", "### General rule", "### Neighbouring variants checked", "Prefilled URL: https://github.com/"):
             need(h in res.stdout, f"submit.py dry-run missing {h!r}")
 
         # emit_from_failures helper never raises and writes one report per failure.
@@ -307,7 +308,8 @@ def test_playtest_feedback() -> None:
             "Template: quality-feedback.yml",
             "[quality-feedback] pacing:",
             "Labels: quality-feedback, category:pacing, severity:error",
-            "### Generic design lesson",
+            "### General rule",
+            "### Neighbouring variants checked",
             "template=quality-feedback.yml",
         ):
             need(tok in res.stdout, f"playtest submit dry-run missing {tok!r}")
@@ -324,7 +326,7 @@ def test_playtest_feedback() -> None:
             capture_output=True, text=True,
         )
         need(res_cli.returncode == 0, f"CLI playtest report add failed: {res_cli.stderr}")
-        need("Generic design lesson:" in res_cli.stdout, "format_report missing Generic design lesson")
+        need("General rule:" in res_cli.stdout, "format_report missing General rule")
 
     # Docs and templates checks for playtest quality feedback.
     agents = open(os.path.join(ROOT, "AGENTS.md"), encoding="utf-8").read()
@@ -357,6 +359,7 @@ def test_triage_and_poisoning_guard() -> None:
         evidence="Observed in playtest: worker starts at 0s, defense structure finishes at 115s, wave arrived at 90s.",
         rationale="Unsurvivable opening wave before basic defenses exist is a pacing defect, not personal taste.",
         scope="Base-building defense missions (timed/stealth exceptions allowed via Design Note).",
+        variants_checked="Other factions, hero-only openings, escort and survival mission openings checked.",
         report_type="playtest-feedback",
         category="pacing",
     )
@@ -478,6 +481,7 @@ def test_triage_and_poisoning_guard() -> None:
                 "--evidence", "Check reported cliff tile at unit start coordinates.",
                 "--rationale", "Trapped units break mission playability.",
                 "--scope", "All missions with pre-placed ground units.",
+                "--variants-checked", "Other races, buildings, heroes and mission types checked.",
                 "--inbox", inbox, "--consent-file", cf,
             ],
             capture_output=True, text=True,
@@ -485,6 +489,7 @@ def test_triage_and_poisoning_guard() -> None:
         need(rc_cli.returncode == 0, f"report.py add with evidence/rationale/scope failed: {rc_cli.stderr}")
         need("Evidence: Check reported cliff tile" in rc_cli.stdout, "report.py format missing Evidence")
         need("Mission scope: All missions with pre-placed ground units." in rc_cli.stdout, "report.py format missing Mission scope")
+        need("Neighbouring variants checked: Other races" in rc_cli.stdout, "report.py format missing Neighbouring variants checked")
 
     # 6. Verify workflow, fix-agent prompt, feedback-loop docs, AGENTS.md, and PR template contain anti-poisoning & variety rules.
     triage = open(os.path.join(ROOT, ".github", "workflows", "forge-lesson-triage.yml"), encoding="utf-8").read()
@@ -836,6 +841,87 @@ def test_solved_requires_solution() -> None:
     skills = _glob.glob(os.path.join(ROOT, "skills", "*-feedback-and-learning", "SKILL.md"))
     need(bool(skills) and all(rule in open(p, encoding="utf-8").read() for p in skills), "feedback-and-learning skill missing solved-solution rule")
 
+
+def test_general_rule_feedback() -> None:
+    """GEN-FEEDBACK-GENERAL-RULE: general rule first, observed case only as example, variants named."""
+    base = dict(
+        check_id="player-report",
+        severity="error",
+        message="One starting caster could not act in the opening minute.",
+        pattern="Every starting unit must be meaningfully usable from minute one, whatever gates its function.",
+        evidence="Observed example: the starting caster had no usable ability until a later research finished.",
+        rationale="A starting unit that cannot act wastes the opening and teaches the player it is decoration.",
+        scope="All missions with starting units, heroes or buildings.",
+        variants_checked="Other races, partner-gated, building-gated, energy-gated and upgrade-gated units checked.",
+    )
+
+    def warnings(**over):
+        rep = R.make_report(**{**base, **over})
+        return TC.evaluate_report(rep)["quality_warnings"]
+
+    need(warnings() == [], f"general-rule report should have no quality warnings: {warnings()}")
+    need(any(w.startswith("missing-general-rule") for w in warnings(pattern="")),
+         "report without a general rule not warned")
+    need(any(w.startswith("missing-general-rule") for w in warnings(pattern="Starting units should work early.")),
+         "five-word pattern must be too thin for a general rule")
+    need(not any(w.startswith("missing-general-rule") for w in warnings(pattern="Starting units must work from minute one.")),
+         "six-word general rule wrongly warned as missing")
+    need(any(w.startswith("general-rule-is-the-example") for w in warnings(pattern=base["message"])),
+         "pattern repeating the observed message not warned as case-specific")
+    need(any(w.startswith("general-rule-is-the-example") for w in warnings(pattern=base["evidence"])),
+         "pattern repeating the evidence example not warned as case-specific")
+    need(any(w.startswith("missing-variants-checked") for w in warnings(variants_checked="")),
+         "report without neighbouring variants not warned")
+    need(any(w.startswith("missing-variants-checked") for w in warnings(variants_checked="Other races checked.")),
+         "three-word variants list must be too thin")
+    need(not any(w.startswith("missing-variants-checked") for w in warnings(variants_checked="Other races and heroes checked.")),
+         "four-word variants list wrongly warned as missing")
+    need(not any(w.startswith("missing-variants-checked")
+                 for w in warnings(variants_checked="None apply because single shared system.")),
+         "explicit no-variants reason wrongly warned as missing")
+
+    rep = R.make_report(**base)
+    title, body, _labels, _tpl = SUB.build_issue(rep)
+    need("Every starting unit must be meaningfully usable" in title,
+         f"issue title must carry the general rule, not the example: {title}")
+    need(body.index("### General rule") < body.index("### Neighbouring variants checked")
+         < body.index("### Normalized error message") < body.index("### Evidence"),
+         "issue body must state general rule and variants before the observed example")
+    occ = SUB.build_occurrence_comment(rep)
+    need(occ.index("### General rule") < occ.index("### Normalized error message"),
+         "occurrence comment must generalize a narrow existing issue, general rule first")
+    res = TC.evaluate_issue_text(title, body)
+    need(res["quality_warnings"] == [], f"submitted issue text should re-evaluate clean: {res}")
+    old_body = ("### Normalized error message\nOne starting caster could not act.\n"
+                "### Generic pattern sentence\nEvery starting unit must be usable from minute one.\n"
+                "### Evidence\nObserved in the opening minute of a playtest.\n"
+                "### Design rationale\nIdle starting units waste the opening.\n"
+                "### Mission scope\nAll missions with starting units.\n")
+    old = TC.evaluate_issue_text("[forge-lesson] player-report: idle caster", old_body)
+    need(any(w.startswith("missing-variants-checked") for w in old["quality_warnings"])
+         and not any(w.startswith("missing-general-rule") for w in old["quality_warnings"]),
+         f"old-heading issue must parse its general rule but warn on missing variants: {old}")
+
+    with tempfile.TemporaryDirectory() as td:
+        cf = os.path.join(td, "consent.json")
+        R.write_consent("always", path=cf, scope="all")
+        case_only = R.write_report(R.make_report(**{**base, "pattern": base["message"]}),
+                                   inbox=os.path.join(td, "inbox"))
+        rc = subprocess.run([sys.executable, os.path.join(HERE, "submit.py"), case_only,
+                             "--consent-file", cf, "--dry-run", "--strict"],
+                            capture_output=True, text=True)
+        need(rc.returncode == 3, f"submit --strict must block a case-only report, got {rc.returncode}")
+
+    schema = json.load(open(os.path.join(ROOT, "docs", "feedback-report.schema.json"), encoding="utf-8"))
+    need("variants_checked" in schema.get("properties", {}) and "variants_checked" in schema.get("required", []),
+         "schema missing required variants_checked property")
+    for name, msg_label in (("forge-lesson.yml", "label: Normalized error message"),
+                            ("quality-feedback.yml", "label: Summary")):
+        tpl = open(os.path.join(ROOT, ".github", "ISSUE_TEMPLATE", name), encoding="utf-8").read()
+        need(tpl.index("label: General rule") < tpl.index("label: Neighbouring variants checked") < tpl.index(msg_label),
+             f"{name} must ask the general rule and variants before the observed case")
+
+
 def main() -> int:
     test_sanitizer()
     test_report_and_consent()
@@ -845,6 +931,7 @@ def main() -> int:
     test_triage_and_poisoning_guard()
     test_pre_filing_dedup()
     test_solved_requires_solution()
+    test_general_rule_feedback()
     for e in ERRORS:
         print("FAIL", e)
     print("FEEDBACK SELFTEST PASS" if not ERRORS else f"FEEDBACK SELFTEST FAIL ({len(ERRORS)})")

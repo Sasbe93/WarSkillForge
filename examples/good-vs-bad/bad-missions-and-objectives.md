@@ -141,3 +141,28 @@
 - **Correct pattern:** Take the pipeline from the example, invent everything else; re-check every player, colour and slot.
 - **Caught by:** `gate:example_copy`, `check_player_color_unique`, `check_doodad_cluster_repeat`
 - **Rules:** `GEN-EXAMPLES-ARE-STRUCTURE`, `GEN-MAP-LOOKS-DIFFERENT`
+
+### BAD-WC3-INTERCHANGEABLE-SPEAKERS: The same two announcers in every scene
+- **Bad pattern:** Every cinematic is the same pair agreeing in rotation about the objective; the rest of the
+  cast never speaks, nobody wants, fears or loses anything personal, and covering the speaker names shows
+  the lines could be swapped between characters without anyone noticing.
+- **Why it is bad:** Short, natural dialogue still feels the same everywhere and the story feels meaningless,
+  because events give no character anything personal to react to.
+- **Correct pattern:** Character bible per recurring speaker (want, fear/flaw, relationship, speech
+  fingerprint incl. never-says, arc), a `PERSONAL_STAKE:` line per chapter with a beat where the stake
+  changes, secondary characters speaking where they have something at stake, continuity from earlier
+  chapters, and the blind-speaker test in Self-Review Q14.
+- **Caught by:** `check_characters`, `check_speaker_registry`
+- **Rules:** `GEN-MEMORABLE-CHARACTERS`
+
+### BAD-WC3-CASE-ONLY-FEEDBACK: An issue about one unit instead of the rule
+- **Bad pattern:** Feedback describes one unit, building, trigger or mission situation and asks for that
+  single case to be fixed, without stating the general rule behind it or checking neighbouring variants.
+- **Why it is bad:** The fix covers the instance and leaves the same defect possible everywhere else; the
+  next variant needs its own issue and its own fix.
+- **Correct pattern:** State the general rule first (class of defect, scope, correct behaviour in general),
+  keep the observed case as the example, name the neighbouring variants checked, assert the general
+  property across them in checks/selftests, and generalize a too-specific open issue instead of filing a
+  second narrow one.
+- **Caught by:** `triage_check`
+- **Rules:** `GEN-FEEDBACK-GENERAL-RULE`

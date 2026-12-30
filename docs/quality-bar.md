@@ -71,6 +71,9 @@ Before running the gate, look at the minimap/preview PNG and the routes PNG and 
 - **Pacing:** What happens in minutes 0-3, 3-10, 10+? Where is the first real decision?
 - **Abilities:** Which situation in this mission needs each player ability?
 - **Difference:** What makes this mission unlike the previous one and unlike the example it was built from?
+- **Characters and stakes:** Cover the speaker names in a scene: do the lines still identify who speaks,
+  by voice and motivation alone? Who personally stands to lose or gain something in this chapter, where
+  does that stake change, and does the same pair carry every scene (GEN-MEMORABLE-CHARACTERS, Q14)?
 
 ## What is still not enforced
 - Visual beauty and "feel": metrics catch thin maps, not ugly ones.

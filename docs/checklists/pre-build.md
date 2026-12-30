@@ -8,7 +8,11 @@ Tick every line before you build a map. Each line points to the rule docs in `do
       VARIETY filled with concrete values of this map.
 - [ ] The enemy is clearly stronger than the player and owns more than one base or outpost (GEN-ENEMY-HAS-OUTPOSTS).
 - [ ] The first fight comes before the main objective can be done (GEN-FIRST-CONTACT-BEFORE-COMPLETION).
-- [ ] Characters have traits, goals and flaws; a recurring antagonist where the campaign has one.
+- [ ] Character bible per recurring speaking character (trait, want, fear/flaw, relationship, speech
+      fingerprint incl. never-says, tone, moments, arc), a `PERSONAL_STAKE:` line for this chapter with a
+      beat where the stake changes, varied speakers per scene (secondary characters speak where they have
+      something at stake), and continuity from earlier chapters; a recurring antagonist where the campaign
+      has one (GEN-MEMORABLE-CHARACTERS).
 - [ ] Terrain plan: several height levels with ramps, varied organic edges, landmarks, no large empty areas, a tileset
       that differs from the previous mission.
 - [ ] Player start position chosen from the mission design (top, middle or a clock position are as valid as bottom),

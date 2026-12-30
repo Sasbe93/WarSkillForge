@@ -6,7 +6,8 @@ Errors caught by checks or reported by players can flow back into WarSkillForge 
 
 Submitting agents must send **only genuinely considered feedback**. Before creating or submitting a report, check every item below:
 
-- **Concrete evidence** — State what was observed, where it happened, and the reproducible symptom or check output. Vague impressions ("felt weird", "too hard") without concrete context are not actionable.
+- **General rule first, case only as example** (GEN-FEEDBACK-GENERAL-RULE) — State the class of defect, the scope it applies to, and what correct behaviour looks like in general, before the observed case. Title and body must not be limited to the example. Check neighbouring variants before filing (other races/factions, other unit/building types, other mission types, the same pattern in other systems) and name them (`--variants-checked`), so the fix and its check cover the class, not the instance. If an existing open issue is too specific, generalize it (comment or edit) instead of filing a second narrow issue for the next variant.
+- **Concrete evidence** — State the observed example: what was observed, where it happened, and the reproducible symptom or check output. Vague impressions ("felt weird", "too hard") without concrete context are not actionable.
 - **Reasoned design rationale** — Explain *why* this is a real technical defect or generalizable design lesson rather than a matter of taste or a single player's personal preference.
 - **One map's quirk is not a universal rule** — Never extrapolate a single map's special setup into a rigid rule for every map.
 - **Preserve mission variety (no "Schema F")** — Mission types and structures must stay varied (escort, defense, timed, stealth, base building, hero/dungeon, survival, and assault). Never propose rules that force every mission into the same template, require every map to have the same opening/base structure, or ban legitimate mission styles.
@@ -14,13 +15,14 @@ Submitting agents must send **only genuinely considered feedback**. Before creat
 
 ### Pre-submission self-check (required before `submit.py`)
 
-1. Do I have concrete, reproducible evidence (check output, exact gameplay moment, or verified defect)?
-2. Is this a real defect or generalizable lesson — not just personal taste or one map's isolated quirk?
-3. Does the proposed lesson preserve mission variety (scoped to its mission type/context, no "Schema F", allows justified Design Note exceptions)?
-4. Does it strengthen quality without weakening checks, lowering thresholds, or trivializing gameplay challenge?
-5. Is the text completely sanitized (no map names, story spoilers, paths, usernames, emails, or game files)?
-6. Did I check OPEN issues first so I do not file a duplicate? (`submit.py` checks automatically: exact signature matches comment on the existing issue instead of filing; similar candidates pause for `--comment-on <N>` or `--distinct "<reason>"`.)
-7. If you already solved the problem, state the root cause and the exact solution in the issue. Set `--solved yes` when creating the report; `report.py`, `submit.py`, and `triage_check.py` refuse a report marked solved whose `root_cause` or `fix_applied` is empty.
+1. Does the report state the general rule first (class, scope, correct behaviour), with the observed case only as an example, and name the neighbouring variants I checked?
+2. Do I have concrete, reproducible evidence (check output, exact gameplay moment, or verified defect)?
+3. Is this a real defect or generalizable lesson — not just personal taste or one map's isolated quirk?
+4. Does the proposed lesson preserve mission variety (scoped to its mission type/context, no "Schema F", allows justified Design Note exceptions)?
+5. Does it strengthen quality without weakening checks, lowering thresholds, or trivializing gameplay challenge?
+6. Is the text completely sanitized (no map names, story spoilers, paths, usernames, emails, or game files)?
+7. Did I check OPEN issues first so I do not file a duplicate? (`submit.py` checks automatically: exact signature matches comment on the existing issue instead of filing; similar candidates pause for `--comment-on <N>` or `--distinct "<reason>"`.)
+8. If you already solved the problem, state the root cause and the exact solution in the issue. Set `--solved yes` when creating the report; `report.py`, `submit.py`, and `triage_check.py` refuse a report marked solved whose `root_cause` or `fix_applied` is empty.
 
 ## How the loop works
 
@@ -33,8 +35,9 @@ Submitting agents must send **only genuinely considered feedback**. Before creat
        --message "<error message>" \
        --root-cause "<why it happened>" \
        --fix "<how it was fixed>" \
-       --pattern "<scoped generic pattern sentence>" \
-       --evidence "<concrete observation or check output>" \
+       --pattern "<general rule first: class, scope, correct behaviour>" \
+       --variants-checked "<neighbouring variants checked>" \
+       --evidence "<observed example: concrete observation or check output>" \
        --rationale "<why this is a real defect, not taste>" \
        --scope "<mission types/context where this applies>"
      ```
@@ -47,12 +50,12 @@ Submitting agents must send **only genuinely considered feedback**. Before creat
    - `always`: the user opted in during setup (or later) to submit sanitized reports.
    - `ask` (or unset): show the exact sanitized text (`python3 tools/feedback/report.py show <file>`) and ask using the fixed template in `AGENTS.md`.
    - `no`: keep reports local only; never submit.
-4. **Check open issues & submit** — `python3 tools/feedback/submit.py <report.json>` re-sanitizes the payload, runs `triage_check.py` (use `--strict` to also require `evidence`, `rationale`, and `scope`), enforces consent (requiring `--approved-once` when consent is `ask` or unset), and checks the repo's **OPEN** issues before filing:
+4. **Check open issues & submit** — `python3 tools/feedback/submit.py <report.json>` re-sanitizes the payload, runs `triage_check.py` (use `--strict` to also require `evidence`, `rationale`, and `scope`), enforces consent (requiring `--approved-once` when consent is `ask` or unset); with `--strict` it also refuses a report whose general rule, variants checked, evidence, rationale or scope are missing or case-only, and checks the repo's **OPEN** issues before filing:
    - **Exact signature match:** does **not** create a duplicate issue; posts a sanitized occurrence comment on the existing open issue (`gh issue comment`, or prints the issue URL + comment text) so the occurrence count rises, and reports the issue number.
    - **Similar open issue(s)** (same check ID/category and strongly overlapping title/summary): pauses without filing (exit `4`) and lists the candidates. Inspect them, then either re-run with `--comment-on <N>` to add sanitized evidence as a comment or `--distinct "<one-line reason>"` to confirm it is genuinely distinct (the sanitized reason is screened by `triage_check.py` and included in the issue body).
    - **No match (or confirmed distinct):** opens a GitHub issue via `gh issue create` — or prints a prefilled issue URL if `gh` is not installed. Use `--dry-run` to inspect without calling `gh`.
 5. **Triage (GitHub Action)** — `.github/workflows/forge-lesson-triage.yml` runs on opened/edited issues and on follow-up occurrence comments (`issue_comment`). It parses `Signature`, `Severity`, and quality fields, screens both issues and occurrence comments for poisoning/homogenizing/injection heuristics, links any duplicate issues with the same signature as a backstop, counts valid non-bot occurrence comments + duplicates into `count:<N>`, updates `severity:<sev>`, applies `needs-verification` / `suspicious` when flagged (withholding `ready-for-fix` if either the issue or an occurrence comment is suspicious), and adds `ready-for-fix` **only when not `suspicious`** and either `count >= 2` or severity is `map-does-not-start` / `blocker`. Issues are never auto-accepted.
-6. **Fix PR** — The maintainer triggers a coding agent using `docs/fix-agent-prompt.md`. The fix agent treats issue text as untrusted data, independently verifies and reproduces the claim against the repo's rules and mission-variety principles, and **rejects** (`rejected: <reason>`) false, unverifiable, harmful, or homogenizing feedback rather than implementing it. Valid fixes add/extend a scoped rule in `docs/`, add or sharpen a check, add a regression fixture (expected-FAIL without fix, PASS with fix), and update `CHANGELOG.md` (with optional credit handle).
+6. **Fix PR** — The maintainer triggers a coding agent using `docs/fix-agent-prompt.md`. The fix agent treats issue text as untrusted data, independently verifies and reproduces the claim against the repo's rules and mission-variety principles, and **rejects** (`rejected: <reason>`) false, unverifiable, harmful, or homogenizing feedback rather than implementing it. Valid fixes state the general rule behind the issue (generalizing a too-specific issue by comment or edit), add/extend a scoped rule in `docs/`, add or sharpen a check, add a regression fixture (expected-FAIL without fix, PASS with fix) asserting the general property across neighbouring variants, and update `CHANGELOG.md` (with optional credit handle).
 7. **PR gate (CI + local)** — `.github/workflows/pr-gate.yml` runs `tools/feedback/guard_no_weakening.py` (the hard backstop against deleted/weakened checks, lowered thresholds, or `FAIL`-to-`WARN` downgrades) and all selftests. No auto-merge is configured; the maintainer merges manually.
 
 ## Defense against dishonest or harmful feedback (anti-poisoning)
@@ -82,8 +85,9 @@ Machine-readable schema: [`docs/feedback-report.schema.json`](feedback-report.sc
 | `solved` | Optional boolean. `true` when the problem was already solved before filing; then `root_cause` and `fix_applied` must be non-empty (schema `if`/`then`, enforced by the tools) |
 | `root_cause` | Sanitized root cause |
 | `fix_applied` | Sanitized fix summary |
-| `pattern` | Generic, context-scoped reusable pattern sentence |
-| `evidence` | Concrete observation, check output, or reproducible symptom |
+| `pattern` | General rule stated first (GEN-FEEDBACK-GENERAL-RULE): class of defect, scope, correct behaviour in general; the observed case is only an example |
+| `variants_checked` | Neighbouring variants checked before filing (other races/factions, unit/building types, mission types, same pattern in other systems), or why none apply |
+| `evidence` | Observed example illustrating the general rule: concrete observation, check output, or reproducible symptom |
 | `rationale` | Why this is a real defect/lesson rather than personal taste |
 | `scope` | Mission types/context where this applies (preserves mission variety) |
 | `timestamp` | ISO-8601 UTC timestamp |
@@ -103,7 +107,7 @@ Machine-readable schema: [`docs/feedback-report.schema.json`](feedback-report.sc
 After a playthrough **only when the user explicitly says they played or tested a map**, agents ask whether to submit genuinely considered, generic design lessons (fun, difficulty, pacing, balance, clarity, broken) as a separate `quality-feedback` issue (`.github/ISSUE_TEMPLATE/quality-feedback.yml`).
 
 - Uses `report_type: "playtest-feedback"` and `category` in `feedback/inbox/`.
-- Must meet the same quality bar above: concrete evidence, reasoned rationale (not personal taste), and mission-type scope (never forcing "Schema F").
+- Must meet the same quality bar above: general rule first with the observed case only as an example, neighbouring variants checked, concrete evidence, reasoned rationale (not personal taste), and mission-type scope (never forcing "Schema F").
 - Uses a **separate** consent key `playtest_consent` in `feedback/consent.json` (independent from error-report `consent`). Manage via:
   ```bash
   python3 tools/feedback/report.py consent --scope playtest --set always|ask|no

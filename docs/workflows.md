@@ -42,7 +42,8 @@ Triggered by "learning mode", "I only tell you", or any report without a request
 1. Say what went wrong and why (short). Do NOT rebuild or redeliver that map; the rule applies to future maps.
 2. Find the root cause in the generator, helper, check or guide.
 3. Fix the library: guide + rule in `docs/rules/` (rule, why, verify, enforcement), a check with fixtures, a lesson if it was a
-   working mistake. Check the whole class.
+   working mistake. Check the whole class: state the general rule first, the observed case only as an
+   example, and name the neighbouring variants checked (GEN-FEEDBACK-GENERAL-RULE).
 4. **Re-check the good examples:** run `python3 tools/selftest_examples.py`. A good example that no longer passes the new
    rule or check is moved to the bad examples with the reason and replaced by a better good example
    (`examples/good-vs-bad/README.md`).

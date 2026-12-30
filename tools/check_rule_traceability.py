@@ -8,7 +8,10 @@ rules, a 'Checks: `name`, ...' list in its Verify line. FAIL when
     '# gate:<name>' in tools/deliver.py), or a numbered pre-delivery check 'predelivery:<n>' (Brood War,
     tools/bw/predelivery_check.py),
   - a named check script is never run by the delivery gate (not reachable from tools/deliver.py and the game's
-    runner, directly or through the scripts they call or import): a check the gate never runs enforces nothing,
+    runner, directly or through the scripts they call or import): a check the gate never runs enforces nothing.
+    The one scoped exception is a GEN-FEEDBACK-* rule, whose check runs in the feedback pipeline
+    (tools/feedback/report.py / submit.py) instead of the map gate; a map rule naming a feedback-only
+    check still fails,
   - docs/rules/traceability.md is not the table generated from the rule docs (run with --write after changing a rule).
   python3 tools/check_rule_traceability.py [--write] [--root DIR]        (exit 1 on FAIL)
 """
@@ -50,12 +53,13 @@ def resolves(root, name):
 
 
 RUNNERS = ['tools/deliver.py', 'tools/wc3/run_all_checks.sh', 'tools/bw/predelivery_check.py']
+FEEDBACK_RUNNERS = ['tools/feedback/report.py', 'tools/feedback/submit.py']
 
 
-def reachable(root):
+def reachable(root, runners=RUNNERS):
     """names of tool scripts the gate runs: start at the runners, follow every script name mentioned in them"""
     scripts = {os.path.splitext(os.path.basename(f))[0]: f for f in glob.glob(os.path.join(root, 'tools', '**', '*.py'), recursive=True)}
-    todo = [os.path.join(root, r) for r in RUNNERS if os.path.isfile(os.path.join(root, r))]; seen = set(); names = set()
+    todo = [os.path.join(root, r) for r in runners if os.path.isfile(os.path.join(root, r))]; seen = set(); names = set()
     while todo:
         f = todo.pop()
         if f in seen: continue
@@ -83,6 +87,7 @@ def table(rules):
 
 def problems(root, write=False):
     rules = parse(root); P = []; seen = set(); run_by_gate = reachable(root)
+    run_by_feedback = reachable(root, FEEDBACK_RUNNERS)
     if not rules: P.append('no rules found under docs/rules/')
     for r in rules:
         if r['id'] in seen: P.append(f'{r["id"]}: duplicate rule ID')
@@ -91,7 +96,8 @@ def problems(root, write=False):
         if r['enf'] != 'manual' and not r['checks']: P.append(f'{r["id"]}: {r["enf"]} but names no check (add one or mark it manual)')
         for c in r['checks']:
             if not resolves(root, c): P.append(f'{r["id"]}: check `{c}` does not exist in this repository')
-            elif ':' not in c and c not in run_by_gate:
+            elif ':' not in c and c not in run_by_gate and not (
+                    r['id'].startswith('GEN-FEEDBACK-') and c in run_by_feedback):
                 P.append(f'{r["id"]}: check `{c}` exists but the delivery gate never runs it (add it to the runner or drop it here)')
     tp = os.path.join(root, 'docs', 'rules', 'traceability.md'); want = table(rules)
     if write: open(tp, 'w', encoding='utf8').write(want)

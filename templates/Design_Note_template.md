@@ -113,13 +113,24 @@ PHASES: base, explore, combat, defense, boss
 
 ## Intended Playstyle
 ## Characters
+Character bible for every recurring speaking character (GEN-MEMORABLE-CHARACTERS, checked by
+check_characters): a character without want, fear/flaw, relationship, speech fingerprint and arc is a
+name, not a person. Vary who speaks per scene; secondary characters get the lines where they have
+something at stake, main characters may be silent, wrong, or in conflict.
 ### <Name>
 - Trait:
-- Goal:
-- Weakness:
-- Voice:
+- Want: <personal want/goal beyond the mission objective>
+- Fear: <fear or flaw / inner conflict>
+- Relationship: <relationship to at least one other character, incl. friction>
+- Voice: <speech fingerprint: vocabulary, sentence shape, rhythm>
+- Never says: <what this character never says or how they never phrase things>
 - Tone:
-- Moments:
+- Moments: <where this chapter reveals who they are>
+- Arc: <how they change across chapters; earlier events (grudges, debts, trust) that affect dialogue here>
+PERSONAL_STAKE: <character> :: <what they personally stand to lose or gain in this chapter, beyond the military objective> :: <dialogue beat where that stake changes: a decision, a loss, a disagreement>
+PERSONAL_STAKE_OK: <map file stem> :: <reason>      (only for a chapter with named dialogue but deliberately no personal stake)
+SPEAKER_VARIETY_OK: <map file stem> :: <reason>      (only for a deliberate two-hander whose cast is larger than its speakers)
+SPEAKER: <name> | unit <id> | fate <post-scene fate> | purpose <mission purpose>      (one registry line per speaking character)
 
 ## New content
 ### <id> <Name> (unit/hero/building, role)

@@ -81,11 +81,15 @@ Intro lines are voiced through the bottom transmission bar (StorySay). The capta
 ## Characters
 ### Captain
 - Trait: blunt, keeps the plan short
-- Goal: retake the mine and bring the keep down in one push
-- Weakness: talks as if the keep will fall as soon as they arrive
-- Voice: even, mid register, no wasted words
+- Want: retake the mine and bring the keep down in one push, before winter closes the road
+- Fear: talks as if the keep will fall as soon as they arrive, hiding that he fears a long siege
+- Relationship: protective of his footmen, openly distrusts the keep's former garrison
+- Voice: even, mid register, short orders, no wasted words
+- Never says: never admits doubt in front of the men or uses flowery speeches
 - Tone: serious
 - Moments: names the mine, then points the camera at the keep
+- Arc: stand-alone mission; he learns the push costs more than his plan admitted
+PERSONAL_STAKE: Captain :: if the push stalls he loses the mine road and the garrison's trust before winter :: at the keep he decides to commit his reserve instead of waiting, risking the men he promised to bring home
 
 
 ## Design coherence

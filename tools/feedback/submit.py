@@ -184,13 +184,15 @@ def _issue_similarity_text(issue: dict, is_quality: bool) -> str:
         parts = [
             clean_title,
             _parse_section(body, "Summary"),
-            _parse_section(body, "Generic design lesson"),
+            _parse_section(body, "General rule") or _parse_section(body, "Generic design lesson"),
+            _parse_section(body, "Neighbouring variants checked"),
         ]
     else:
         parts = [
             clean_title,
             _parse_section(body, "Normalized error message"),
-            _parse_section(body, "Generic pattern sentence"),
+            _parse_section(body, "General rule") or _parse_section(body, "Generic pattern sentence"),
+            _parse_section(body, "Neighbouring variants checked"),
         ]
     return " ".join(p for p in parts if p)
 
@@ -276,7 +278,8 @@ def find_duplicate_issues(report: dict, open_issues: list[dict]) -> dict:
         else (clean.get("check_id") or "player-report").strip().lower()
     )
     report_text = " ".join(
-        p for p in (clean.get("pattern") or "", clean.get("normalized_message") or "") if p
+        p for p in (clean.get("pattern") or "", clean.get("variants_checked") or "",
+                    clean.get("normalized_message") or "") if p
     )
     report_tokens = _tokenize(report_text)
 
@@ -333,6 +336,12 @@ def build_occurrence_comment(report: dict) -> str:
             f"- **Severity:** {sev}",
             f"- **Signature:** `{sig}`",
             "",
+            "### General rule",
+            clean.get("pattern") or "_To be summarized._",
+            "",
+            "### Neighbouring variants checked",
+            clean.get("variants_checked") or "_None provided._",
+            "",
             "### Summary",
             clean.get("normalized_message") or "_None provided._",
             "",
@@ -344,9 +353,6 @@ def build_occurrence_comment(report: dict) -> str:
             "",
             "### Solution applied",
             clean.get("fix_applied") or "_To be implemented._",
-            "",
-            "### Generic design lesson",
-            clean.get("pattern") or "_To be summarized._",
             "",
             "### Evidence",
             clean.get("evidence") or "_None provided._",
@@ -372,6 +378,12 @@ def build_occurrence_comment(report: dict) -> str:
         f"- **Severity:** {sev}",
         f"- **Signature:** `{sig}`",
         "",
+        "### General rule",
+        clean.get("pattern") or "_To be summarized._",
+        "",
+        "### Neighbouring variants checked",
+        clean.get("variants_checked") or "_None provided._",
+        "",
         "### Normalized error message",
         clean.get("normalized_message") or "_None provided._",
         "",
@@ -383,9 +395,6 @@ def build_occurrence_comment(report: dict) -> str:
         "",
         "### Fix applied",
         clean.get("fix_applied") or "_To be implemented._",
-        "",
-        "### Generic pattern sentence",
-        clean.get("pattern") or "_To be summarized._",
         "",
         "### Evidence",
         clean.get("evidence") or "_None provided._",
@@ -434,6 +443,12 @@ def build_issue(report: dict, distinct_reason: str = "") -> tuple[str, str, list
             "### Signature",
             sig,
             "",
+            "### General rule",
+            clean.get("pattern") or "_To be summarized._",
+            "",
+            "### Neighbouring variants checked",
+            clean.get("variants_checked") or "_None provided._",
+            "",
             "### Summary",
             clean.get("normalized_message") or "_None provided._",
             "",
@@ -445,9 +460,6 @@ def build_issue(report: dict, distinct_reason: str = "") -> tuple[str, str, list
             "",
             "### Solution applied",
             clean.get("fix_applied") or "_To be implemented._",
-            "",
-            "### Generic design lesson",
-            clean.get("pattern") or "_To be summarized._",
             "",
             "### Evidence",
             clean.get("evidence") or "_None provided._",
@@ -499,6 +511,12 @@ def build_issue(report: dict, distinct_reason: str = "") -> tuple[str, str, list
         "### Signature",
         sig,
         "",
+        "### General rule",
+        clean.get("pattern") or "_To be summarized._",
+        "",
+        "### Neighbouring variants checked",
+        clean.get("variants_checked") or "_None provided._",
+        "",
         "### Normalized error message",
         clean.get("normalized_message") or "_None provided._",
         "",
@@ -510,9 +528,6 @@ def build_issue(report: dict, distinct_reason: str = "") -> tuple[str, str, list
         "",
         "### Fix applied",
         clean.get("fix_applied") or "_To be implemented._",
-        "",
-        "### Generic pattern sentence",
-        clean.get("pattern") or "_To be summarized._",
         "",
         "### Evidence",
         clean.get("evidence") or "_None provided._",
@@ -626,7 +641,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--dry-run", action="store_true", help="Print title, labels, body, and URL without calling gh")
     ap.add_argument("--url-only", action="store_true", help="Print a prefilled GitHub issue URL instead of calling gh")
     ap.add_argument("--repo", default="", help="Override GitHub owner/repo slug")
-    ap.add_argument("--strict", action="store_true", help="Refuse submission when evidence, rationale, or scope are missing")
+    ap.add_argument("--strict", action="store_true", help="Refuse submission when the general rule, variants checked, evidence, rationale, or scope are missing")
     ap.add_argument("--allow-flagged", action="store_true", help="Maintainer testing only: do not block locally on suspicious flags")
     ap.add_argument("--comment-on", type=int, default=0, metavar="N", help="Comment on existing open issue #N instead of filing a new issue")
     ap.add_argument("--distinct", default="", metavar="REASON", help="One-line reason why this report is distinct from similar open issues")
@@ -679,7 +694,7 @@ def main(argv: list[str] | None = None) -> int:
             print(f"  FLAG: {fl}", file=sys.stderr)
         return 3
     if args.strict and triage["quality_warnings"]:
-        print("submission blocked (--strict): fill --evidence, --rationale, and --scope before submitting.", file=sys.stderr)
+        print("submission blocked (--strict): fill --pattern (general rule), --variants-checked, --evidence, --rationale, and --scope before submitting.", file=sys.stderr)
         return 3
 
     distinct_reason = ""

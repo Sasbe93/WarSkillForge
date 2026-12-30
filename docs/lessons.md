@@ -39,7 +39,9 @@ that a human playtester rejected.
   (the official buff text says such a unit "cannot be targeted") measured nothing, because the AI then has nothing
   to attack. Keep units vulnerable and targetable; heal them instead, and log the hits.
 - **C4 Check the whole class, not only the reported case.** When fixing one unit, map or trigger, ask which others
-  share the property.
+  share the property. Feedback states the general rule first and the observed case only as an example
+  (GEN-FEEDBACK-GENERAL-RULE): name the neighbouring variants checked, assert the general property across
+  them in checks/selftests, and generalize a too-specific open issue instead of filing a second narrow one.
 - **C5 Repeated bugs need hard checks** that measure the real property, not a proxy. Before writing a check, find what
   the game actually reads (reference maps made with the real editor) and test the check against a known-bad and a
   known-good map.
@@ -95,6 +97,11 @@ that a human playtester rejected.
   creep family (model_voice voice_fit).
 - **D12 Terrain is not a tree wall.** When most doodads are trees and the map edge is a solid tree band, the map reads
   as a corridor (campaign_reference tree_share, edge_tree_wall). Cliffs in the w3e block walking too.
+- **D13 Interchangeable speakers make the story meaningless.** Short, natural dialogue still fails when the
+  same small set of voices talks in every scene, nobody wants/fears/loses anything personal, and lines
+  could be swapped between characters unnoticed. Character bible per recurring speaker, a personal stake
+  per chapter with a changing beat, varied speakers, continuity, and the blind-speaker test
+  (GEN-MEMORABLE-CHARACTERS, Self-Review Q14).
 
 ## Never copy a previous mission
 - **N0 Never deliver an existing map.** An old instrumented test map (title "Chapter Test (Main Run)") still passed
@@ -140,4 +147,4 @@ that a human playtester rejected.
 - An unusual archetype (such as an INT/caster hero with a melee attack) is allowed when intentional — warn and require a Design Note justification rather than forbidding it outright.
 - Clean up script-attached visual effects unconditionally on death/end paths rather than gating cleanup behind killer ownership, and clear handle-ID hashtable entries.
 - A copied bottom-start layout makes every chapter start bottom-left: choose the start sector or clock position from the mission design, declare it with its reason, and compare consecutive chapters before building (GEN-VARY-START-POSITION, `check_start_position.py`).
-- Known static limits: effect cleanup across indirect trigger chains, indirect script-constant chains vs tooltips, exact encounter timing for enemy counters, camera framing during invulnerable gates, and heuristic detection of dwell/channel triggers still need human review via Self-Review Q9-Q13 and in-game playtesting.
+- Known static limits: effect cleanup across indirect trigger chains, indirect script-constant chains vs tooltips, exact encounter timing for enemy counters, camera framing during invulnerable gates, and heuristic detection of dwell/channel triggers still need human review via Self-Review Q9-Q14 and in-game playtesting.

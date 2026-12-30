@@ -8,7 +8,8 @@ reviewed, consented to, and submitted to improve the forge.
 Usage:
   python3 tools/feedback/report.py add --check-id ID --severity SEV --message MSG
       [--report-type error-report|playtest-feedback] [--category CAT]
-      [--solved yes|no] [--root-cause TEXT] [--fix TEXT] [--pattern TEXT] [--credit HANDLE]
+      [--solved yes|no] [--root-cause TEXT] [--fix TEXT] [--pattern TEXT]
+      [--variants-checked TEXT] [--evidence TEXT] [--rationale TEXT] [--scope TEXT] [--credit HANDLE]
       [--redact a,b] [--inbox feedback/inbox] [--consent-file feedback/consent.json]
   python3 tools/feedback/report.py show <report.json>
   python3 tools/feedback/report.py list [--inbox feedback/inbox]
@@ -141,6 +142,7 @@ def make_report(
     evidence: str = "",
     rationale: str = "",
     scope: str = "",
+    variants_checked: str = "",
     solved: bool | str | None = None,
 ) -> dict:
     if severity not in SEVERITIES:
@@ -184,6 +186,7 @@ def make_report(
         "evidence": sanitize_text(evidence, extra_terms=extra_terms, max_len=600),
         "rationale": sanitize_text(rationale, extra_terms=extra_terms, max_len=600),
         "scope": sanitize_text(scope, extra_terms=extra_terms, max_len=200),
+        "variants_checked": sanitize_text(variants_checked, extra_terms=extra_terms, max_len=600),
         "timestamp": timestamp or utc_now_iso(),
         "consent_state": c_state,
         "credit": sanitize_text(chosen_credit, extra_terms=extra_terms, max_len=64) if chosen_credit else "",
@@ -230,17 +233,17 @@ def format_report(report: dict) -> str:
         f"Timestamp: {clean.get('timestamp', '')}",
         f"Consent state: {clean.get('consent_state', '')}",
     ]
+    lines += [
+        f"General rule: {clean.get('pattern', '') or '(not yet filled)'}",
+        f"Neighbouring variants checked: {clean.get('variants_checked', '') or '(not yet filled)'}",
+    ]
     if rtype == "playtest-feedback":
-        lines += [
-            f"Summary: {clean.get('normalized_message', '')}",
-            f"Generic design lesson: {clean.get('pattern', '') or '(not yet filled)'}",
-        ]
+        lines.append(f"Summary (observed example): {clean.get('normalized_message', '')}")
     else:
         lines += [
-            f"Normalized error message: {clean.get('normalized_message', '')}",
+            f"Normalized error message (observed example): {clean.get('normalized_message', '')}",
             f"Root cause: {clean.get('root_cause', '') or '(not yet filled)'}",
             f"Fix applied: {clean.get('fix_applied', '') or '(not yet filled)'}",
-            f"Generic pattern sentence: {clean.get('pattern', '') or '(not yet filled)'}",
         ]
     lines.append(f"Already solved: {'yes' if is_solved(clean.get('solved')) else 'no'}")
     if rtype == "playtest-feedback":
@@ -296,8 +299,9 @@ def main(argv: list[str] | None = None) -> int:
     p_add.add_argument("--solved", default="no", choices=("yes", "no"), help="Already solved? 'yes' requires --root-cause and --fix (the exact solution)")
     p_add.add_argument("--root-cause", default="", help="Short root cause description")
     p_add.add_argument("--fix", default="", help="Fix applied")
-    p_add.add_argument("--pattern", default="", help="Generic pattern sentence / generic design lesson")
-    p_add.add_argument("--evidence", default="", help="Concrete observation, check output, or reproducible symptom")
+    p_add.add_argument("--pattern", default="", help="General rule first: class of defect, scope, correct behaviour in general (the observed case is only the example in --evidence)")
+    p_add.add_argument("--variants-checked", default="", help="Neighbouring variants checked before filing (other races/factions, unit/building types, mission types, same pattern in other systems), or why none apply")
+    p_add.add_argument("--evidence", default="", help="Observed example: concrete observation, check output, or reproducible symptom illustrating the general rule")
     p_add.add_argument("--rationale", default="", help="Why this is a real defect/lesson rather than personal taste")
     p_add.add_argument("--scope", default="", help="Mission types/context where this applies (avoid Schema F)")
     p_add.add_argument("--credit", default="", help="Optional GitHub handle for CHANGELOG credit")
@@ -337,6 +341,7 @@ def main(argv: list[str] | None = None) -> int:
                 evidence=args.evidence,
                 rationale=args.rationale,
                 scope=args.scope,
+                variants_checked=args.variants_checked,
                 solved=args.solved,
             )
         except ValueError as e:

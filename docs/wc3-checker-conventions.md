@@ -25,7 +25,14 @@ How the WC3 checks in `tools/wc3/` find their inputs. Run every check from the r
 - `ATTACHMENT_DRESSING <id,id,...> :: <theme matching the icons>`: every listed object must carry attachment dressing (check_attachment_dressing).
 - `## Mechanics Reasoning` section with one entry per special mechanic (check_mechanic_reasoning).
 - Model & voice table: `| id | name | model | voice/sound set | reason |` (check_model_voice; also reads `*Techtree*.md`, `custom_race*.md`).
-- `Tone:` line per speaking character (check_characters).
+- Character bible in `## Characters` per speaking character: `Trait:`, `Want:` (or `Goal:`), `Fear:` (or
+  `Weakness:`), `Relationship:`, `Voice:` speech fingerprint, `Never says:`, `Tone:`, `Moments:`, `Arc:`
+  (check_characters; speakers are read from every dialogue call form in war3map.j, colour codes stripped).
+- `PERSONAL_STAKE: <character> :: <personal loss/gain> :: <beat where it changes>` per chapter with named
+  dialogue (check_characters); exemptions `PERSONAL_STAKE_OK: <map stem> :: <reason>` and
+  `SPEAKER_VARIETY_OK: <map stem> :: <reason>` only in that map's own design note.
+- `SPEAKER: <name> | unit <id> | fate <...> | purpose <...>` registry line per speaking character
+  (check_speaker_registry).
 - `RUNNING_GAG: <what> :: reason` (optional, cutscene kills).
 - `FENCE_ENCLOSURE: area=x1,y1,x2,y2 :: owner=<owner> :: purpose=<purpose> :: opening=x,y <entrance>` and, for ranked or custom town maps, `FENCE_THEME: town :: <description>` (check_fence_budget; `docs/rules/wc3-fences.md`).
 - `START_POSITION: <sector or clock position> :: <design reason>` in each mission's `Design_Note_<map>.md` (check_start_position); a repeated start sector or third same-edge start needs `START_POSITION_REPEAT_OK: <later chapter> :: reason` in the later chapter's note.

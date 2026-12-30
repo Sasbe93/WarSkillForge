@@ -3,7 +3,10 @@
 post-scene fate and mission purpose; a named non-hero must carry the character name or title as unam (playtest:
 speaking characters were generic stock units with no identity).
 
-Speakers are the name arguments of TransmissionFromUnit*WithNameBJ calls in war3map.j (system labels Hint/Quest/Tip are ignored).
+Speakers are the literal name arguments of every dialogue call in war3map.j (StorySay, StorySayType,
+StoryLine, Say/SayNoWait, TransmissionFromUnitWithNameBJ, TransmissionFromUnitTypeWithNameBJ, parsed by
+check_characters.dialogue_lines with the real signatures; colour codes are stripped and system labels
+Hint/Quest/Narrator are ignored). The registry line must sit in this map's own Design Note.
   speaker_registry_missing  WARN: a speaker has no 'SPEAKER: <name> | unit <id> | fate <...> | purpose <...>' line in the Design Note.
   speaker_registry_incomplete WARN: a SPEAKER line lacks unit, fate or purpose.
   speaker_name_not_on_unit  FAIL: the registry's custom (non-hero) unit for a speaker does not carry the speaker name or a
@@ -14,17 +17,22 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from w3common import open_map
 from check_start_food import objs
+from check_characters import dialogue_lines, GENERIC
 
-SPEAK = re.compile(r'TransmissionFromUnit\w*WithNameBJ\s*\([^,]+,[^,]+,[^,]+,\s*"([^"]+)"')
-SYSTEM = re.compile(r'^(hint|quest|tip|note|warning|objective)\b', re.I)
+SYSTEM = re.compile(r'^(hint|quest|tip|note|warning|objective|narrator)\b', re.I)
 
 
 def check(path):
     m, names = open_map(path)
     j = m.read('war3map.j').decode('utf8', 'replace') if 'war3map.j' in names else ''
-    speakers = sorted({s.strip().rstrip(':') for s in SPEAK.findall(j) if not SYSTEM.match(s.strip())})
+    speakers = sorted({s for s in dialogue_lines(j)
+                       if s.lower() not in GENERIC and not SYSTEM.match(s)})
     d = os.path.dirname(os.path.abspath(path))
-    doc = '\n'.join(open(x, encoding='utf8', errors='replace').read() for x in glob.glob(os.path.join(d, 'Design_Note*.md')))
+    stem = os.path.splitext(os.path.basename(path))[0]
+    notes = sorted(n for n in glob.glob(os.path.join(d, 'Design_Note*.md')) if '.bak' not in n)
+    pick = [n for n in notes if n.endswith('_' + stem + '.md')] or \
+           [n for n in notes if os.path.basename(n) == 'Design_Note.md'] or notes
+    doc = open(pick[0], encoding='utf8', errors='replace').read() if pick else ''
     reg = {}
     for ln in re.findall(r'SPEAKER\s*:\s*(.+)', doc):
         parts = [p.strip() for p in ln.split('|')]

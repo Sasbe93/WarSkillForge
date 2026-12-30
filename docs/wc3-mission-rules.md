@@ -32,6 +32,11 @@ the design note) > campaign rules (optional, chosen per campaign) > classic stan
   [check: check_enemy_roster]
 - **Every player has its own colour**, also after a script sets colours (copied `SetPlayerColor` lines gave the enemy
   the player's colour). [check: check_player_color_unique]
+- **Characters are distinguishable people, not announcers** (GEN-MEMORABLE-CHARACTERS): character bible
+  per recurring speaker (want, fear/flaw, relationship, speech fingerprint incl. never-says, arc), a
+  `PERSONAL_STAKE:` line per chapter with a beat where the stake changes, varied speakers per scene
+  (secondary characters speak where they have something at stake), continuity from earlier chapters, and
+  the blind-speaker test in Self-Review Q14. [check: check_characters, check_speaker_registry]
 - **Vary the player start position** (GEN-VARY-START-POSITION): the start follows the mission design (top, middle
   and clock positions are as valid as bottom), is declared as `START_POSITION: <sector or clock position> :: reason`,
   and consecutive chapters never repeat a start sector or put three starts on the same edge band without a declared
