@@ -59,9 +59,9 @@ table is `docs/rules/traceability.md`; `python3 tools/check_rule_traceability.py
 
 ### WC3-BUFF-DISPLAY: Hide internal buffs and complete every visible buff
 
-- **Rule:** Internal helper or marker buffs, such as timers and state flags, are hidden from the buff bar: use a buff without an icon or tooltip, or otherwise hide it, and verify in game that it does not appear. This applies only to internal markers; gameplay buffs and debuffs that matter to the player remain visible under WC3-BUFFS-VISIBLE. Every visible buff or debuff needs a name, a tooltip (Bufftip ftip and Buffubertip fube) and an icon (Buffart fart); clear overridden fields when hiding a buff. An "Unknown (<id>)" entry is a blocking fault: fix it before delivery.
-- **Why:** A visible internal buff without a name appears to the player as an unknown entry.
-- **Verify:** Manual review of the buff objects in the final map and of the buff bar in game.
+- **Rule:** Internal helper or marker buffs, such as timers and state flags, are hidden from the unit's status bar: use a buff without an icon or tooltip, or otherwise hide it, and verify in game that it does not appear. This applies only to internal markers; gameplay buffs and debuffs that matter to the player remain visible under WC3-BUFFS-VISIBLE. Every visible buff or debuff needs a name, a tooltip (Bufftip ftip and Buffubertip fube) and an icon (Buffart fart); clear overridden fields when hiding a buff. A visible buff in the status bar without a name or tooltip (Bufftip ftip and Buffubertip fube) shows as an unnamed icon; this is a blocking fault: fix it before delivery.
+- **Why:** A visible internal buff without a name or tooltip appears in the unit's status bar as an unnamed icon.
+- **Verify:** Manual review of the buff objects in the final map and of the unit's status bar in game.
 - **Enforcement:** manual
 
 ### WC3-FOOD-DISPLAY-CAP: Custom food displays cap food at the food maximum

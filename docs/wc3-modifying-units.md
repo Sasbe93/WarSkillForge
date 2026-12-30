@@ -52,7 +52,7 @@ When a unit or building is restored to stock or "normal" size, restore every siz
 
 ## Buff display (WC3-BUFF-DISPLAY)
 
-Internal helper or marker buffs, such as timers and state flags, are hidden from the buff bar: use a buff without an icon or tooltip, or otherwise hide it, and verify in game that it does not appear. This applies only to internal markers; gameplay buffs and debuffs that matter to the player remain visible under WC3-BUFFS-VISIBLE. Every visible buff or debuff needs a name, a tooltip (Bufftip ftip and Buffubertip fube) and an icon (Buffart fart); clear overridden fields when hiding a buff. An "Unknown (<id>)" entry is a blocking fault: fix it before delivery.
+Internal helper or marker buffs, such as timers and state flags, are hidden from the unit's status bar: use a buff without an icon or tooltip, or otherwise hide it, and verify in game that it does not appear. This applies only to internal markers; gameplay buffs and debuffs that matter to the player remain visible under WC3-BUFFS-VISIBLE. Every visible buff or debuff needs a name, a tooltip (Bufftip ftip and Buffubertip fube) and an icon (Buffart fart); clear overridden fields when hiding a buff. A visible buff in the status bar without a name or tooltip (Bufftip ftip and Buffubertip fube) shows as an unnamed icon; this is a blocking fault: fix it before delivery.
 
 ## Morph and upgrade targets (WC3-MORPH-TARGET-MODEL)
 

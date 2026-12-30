@@ -38,7 +38,7 @@ Tick every line before you hand a map over. The gate checks some lines itself; t
 - [ ] If Blender was used, the [Blender workflow](../blender-workflow.md) and its checklist were followed; `python3 tools/lint_blender_addons.py --selftest` passes, and final previews come from the re-imported exported file and were viewed.
 - [ ] **BLOCKING:** Every unit or building restored to stock size has all size-related fields verified against stock values; size tests also cover the footprint and placement size (WC3-RESTORE-ALL-SIZE-FIELDS).
 - [ ] **BLOCKING:** Custom or modified attacking units can force-attack own and allied units and structures like stock units; the tests include a force-attack-on-own-unit check (WC3-FORCE-ATTACK-FRIENDLY).
-- [ ] **BLOCKING:** Internal helper buffs are hidden, every visible buff has a name, tooltip and icon, and there is no Unknown buff entry (WC3-BUFF-DISPLAY).
+- [ ] **BLOCKING:** Internal helper buffs are hidden, every visible buff has a name, tooltip and icon, and every visible buff in the status bar uses Buffart, Bufftip and Buffubertip so that none shows as an unnamed icon (WC3-BUFF-DISPLAY).
 - [ ] **BLOCKING:** Every custom food or resource display matches the stock UI, and the shown food maximum is min(food provided, food maximum) for all displayed players (WC3-FOOD-DISPLAY-CAP).
 - [ ] **BLOCKING:** Every morph, upgrade and scripted replacement target has a valid visible model; in-game unit tests assert the result of each actual morph or upgrade (WC3-MORPH-TARGET-MODEL).
 - [ ] **BLOCKING:** Every building morph, upgrade and scripted replacement keeps all production, research and tech unlocks of the previous building; in-game unit tests assert these unlocks after each actual transition and at every stage of a chain (WC3-MORPH-KEEPS-UNLOCKS).
@@ -61,4 +61,4 @@ Tick every line before you hand a map over. The gate checks some lines itself; t
 - [ ] The race regeneration model is consistent across data and tooltips (WC3-CUSTOM-RACE-PACKAGE); ability power was compared with stock equivalents at every level (WC3-ABILITY-BALANCE).
 
 - [ ] **BLOCKING:** The race or unit test map is an isolated arena and measures every custom unit, hero, building and ability; `check_race_test_coverage` passes, no result is a hardcoded PASS, and known bugs show as FAIL (WC3-RACE-TEST-COVERAGE).
-- [ ] **BLOCKING:** No opaque observer autotest map is shipped; AI behaviour is captured by the main map's normal game logs (WC3-NO-OPAQUE-AUTOTEST).
+- [ ] **BLOCKING:** No opaque observer autotest map is shipped; test maps show their results visibly on screen (Preload logs may be written in addition); AI behaviour is checked with the visible AI observation test `tools/wc3/ai_observation_test.py`, delivered under `Tests/` per `docs/wc3-campaign-design.md` (WC3-NO-OPAQUE-AUTOTEST).

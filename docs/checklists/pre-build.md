@@ -55,4 +55,4 @@ Tick every line before you build a map. Each line points to the rule docs in `do
 - [ ] Planned: every effect and condition promised by a tooltip exists in the data or script (WC3-TOOLTIP-PROMISES).
 - [ ] Planned: the race regeneration model is defined and consistent (WC3-CUSTOM-RACE-PACKAGE); ability power is compared with stock equivalents at every level (WC3-ABILITY-BALANCE).
 
-- [ ] The isolated race or unit test map is planned to measure every custom unit, hero, building and ability; AI behaviour will be read from the main map's normal game logs (WC3-RACE-TEST-COVERAGE, WC3-NO-OPAQUE-AUTOTEST).
+- [ ] The isolated race or unit test map is planned to measure every custom unit, hero, building and ability; test maps will show their results visibly on screen and may additionally write Preload logs; AI behaviour will be checked with the visible AI observation test `tools/wc3/ai_observation_test.py`, to be delivered under `Tests/` per `docs/wc3-campaign-design.md` (WC3-RACE-TEST-COVERAGE, WC3-NO-OPAQUE-AUTOTEST).

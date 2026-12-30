@@ -334,7 +334,7 @@ Maps with zero placed doodads can render as a flat fog-coloured screen in Warcra
 
 ### WC3-NO-OPAQUE-AUTOTEST: No opaque observer autotest maps
 
-- **Rule:** Do not ship opaque observer autotest maps in which the user cannot see what is being tested. Capture AI behaviour through the normal game logs of the main map. Deliver the main map and the visible unit or race test map.
-- **Why:** A separate observer autotest map gave the user nothing visible to inspect while duplicating information that normal game logs can record.
-- **Verify:** Manual review of the delivered maps; AI decisions are checked in a normal game log of the main map.
+- **Rule:** Do not ship opaque observer autotest maps in which the user cannot see what is being tested. Test maps must show their results visibly on screen; they may additionally write Preload logs to `CustomMapData`. A normal Warcraft III map writes no logs by itself. Check AI behaviour with the visible AI observation test `tools/wc3/ai_observation_test.py`, packed in the same delivery ZIP under `Tests/` as described in [campaign design](../wc3-campaign-design.md). Deliver the main map and the visible unit or race test map, together with the visible AI observation test when AI behaviour needs checking.
+- **Why:** An opaque observer autotest map gave the user nothing visible to inspect.
+- **Verify:** Manual review of the delivered test maps in game; AI decisions are checked in the AI observation test's on-screen results.
 - **Enforcement:** manual
