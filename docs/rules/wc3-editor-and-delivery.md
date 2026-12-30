@@ -324,3 +324,17 @@ Maps with zero placed doodads can render as a flat fog-coloured screen in Warcra
 - **Why:** A generic never-fired WATCH for cleanup that was never needed hid genuinely stuck cleanups, and checking only whether a callback fired at least once hid a later stuck timer after an earlier cleanup had finished.
 - **Verify:** Checks: `gen_trigger_test`. `tools/wc3/selftest_conditional_cleanup.py` executes generated JASS from good and bad fixtures and compiles the generated scripts with pjass; it runs in the PR gate.
 - **Enforcement:** automated
+
+### WC3-RACE-TEST-COVERAGE: Race test maps measure every custom unit, building and ability
+
+- **Rule:** **Blocking:** Every custom race or custom-content test map is an isolated test arena, without a normal melee game, AI opponents or victory and defeat, and it does not end by itself; computer players only own dummy targets. It tests every custom unit, hero, building and ability, and every shared mechanic, with measured results: spawning and data, weapon damage, ability effects, and conditional mechanics in both states. Never hardcode PASS: compare each measured value with the current design and log PASS or FAIL with expected and measured values on screen and in the result file. Known bugs show as FAIL; WATCH, skipped and unexecuted tests are not passes. Provide a live progress display, a final summary and chat commands. The build fails and lists every untested object id unless the object has an allowlist entry with a specific reason. See [race test harness](../race-test-harness.md#every-custom-object-has-a-measured-test-wc3-race-test-coverage).
+- **Why:** A test map built on a normal game, or one that tested only the latest changes, left custom objects untested, and a hardcoded pass hid real faults.
+- **Verify:** Checks: `check_race_test_coverage`. The generator runs it before writing the map. The measured assertions and the in-game results are reviewed manually.
+- **Enforcement:** partial
+
+### WC3-NO-OPAQUE-AUTOTEST: No opaque observer autotest maps
+
+- **Rule:** Do not ship opaque observer autotest maps in which the user cannot see what is being tested. Capture AI behaviour through the normal game logs of the main map. Deliver the main map and the visible unit or race test map.
+- **Why:** A separate observer autotest map gave the user nothing visible to inspect while duplicating information that normal game logs can record.
+- **Verify:** Manual review of the delivered maps; AI decisions are checked in a normal game log of the main map.
+- **Enforcement:** manual

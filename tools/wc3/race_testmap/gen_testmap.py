@@ -65,6 +65,8 @@ def main():
     for e in plan.ERRORS: print('ERROR',e)
     if any(w.startswith('ORDER MISMATCH') for w in plan.WARN): sys.exit('order_check failed: fix the hint order strings')
     if plan.ERRORS: sys.exit('active_never_silent_passive failed: %d active ability(ies) would be tested as PASSIVE; give each a cast mode hint'%len(plan.ERRORS))
+    import check_race_test_coverage
+    check_race_test_coverage.gate(race,a.pack,T,hints)
     import lanes as LN
     LAY=LN.plan_lanes(T,race,A,U,a.lanes,a.excl_reach)
     hall=a.hall or next(u['id'] for u in race['units'] if 'town hall' in u.get('role',''))

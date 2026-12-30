@@ -59,3 +59,6 @@ Tick every line before you hand a map over. The gate checks some lines itself; t
 - [ ] The race varies its effect types and avoids redundant abilities and upgrades; deliberate repetitions are documented (WC3-RACE-VARIED-EFFECTS).
 - [ ] **BLOCKING:** Every effect and condition promised by a tooltip exists in the data or script (WC3-TOOLTIP-PROMISES).
 - [ ] The race regeneration model is consistent across data and tooltips (WC3-CUSTOM-RACE-PACKAGE); ability power was compared with stock equivalents at every level (WC3-ABILITY-BALANCE).
+
+- [ ] **BLOCKING:** The race or unit test map is an isolated arena and measures every custom unit, hero, building and ability; `check_race_test_coverage` passes, no result is a hardcoded PASS, and known bugs show as FAIL (WC3-RACE-TEST-COVERAGE).
+- [ ] **BLOCKING:** No opaque observer autotest map is shipped; AI behaviour is captured by the main map's normal game logs (WC3-NO-OPAQUE-AUTOTEST).

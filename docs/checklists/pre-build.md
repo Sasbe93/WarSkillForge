@@ -54,3 +54,5 @@ Tick every line before you build a map. Each line points to the rule docs in `do
 - [ ] Planned: the race varies its effect types and avoids redundant abilities and upgrades; deliberate repetitions are documented (WC3-RACE-VARIED-EFFECTS).
 - [ ] Planned: every effect and condition promised by a tooltip exists in the data or script (WC3-TOOLTIP-PROMISES).
 - [ ] Planned: the race regeneration model is defined and consistent (WC3-CUSTOM-RACE-PACKAGE); ability power is compared with stock equivalents at every level (WC3-ABILITY-BALANCE).
+
+- [ ] The isolated race or unit test map is planned to measure every custom unit, hero, building and ability; AI behaviour will be read from the main map's normal game logs (WC3-RACE-TEST-COVERAGE, WC3-NO-OPAQUE-AUTOTEST).
