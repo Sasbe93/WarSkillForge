@@ -45,6 +45,7 @@ Tick every line before you hand a map over. The gate checks some lines itself; t
 - [ ] **BLOCKING:** Every building morph, upgrade and scripted replacement keeps all production, research and tech unlocks of the previous building; in-game unit tests assert these unlocks after each actual transition and at every stage of a chain (WC3-MORPH-KEEPS-UNLOCKS).
 - [ ] **BLOCKING:** For every custom race, the custom-race inheritance and icon checks ran with the race JSON and passed; a WARN about missing race JSON was resolved before delivery (WC3-CUSTOM-RACE-PACKAGE, WC3-CUSTOM-RACE-ICONS).
 - [ ] **BLOCKING:** Upgrade tooltips name the units that actually have the upgrade (WC3-UPGRADE-TOOLTIP-RECIPIENTS). Review every upgrade level for generic or scripted recipients.
+- [ ] **BLOCKING:** Every custom combat unit and intended alternate form shows and receives its attack and armor upgrades at every level; each upgrade level has a fitting icon (WC3-COMBAT-UPGRADE-LINES).
 - [ ] **BLOCKING:** Hotkey colour codes preserve the name (WC3-HOTKEY-COLOUR-TEXT). Read the visible tooltip titles.
 - [ ] Every imported model and icon is used (WC3-IMPORTS-USED).
 - [ ] Decorative attachments also reach later units (WC3-ATTACHMENTS-LATER-UNITS).

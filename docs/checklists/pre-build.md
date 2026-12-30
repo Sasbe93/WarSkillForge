@@ -42,6 +42,7 @@ Tick every line before you build a map. Each line points to the rule docs in `do
 - [ ] Every building morph, upgrade and scripted replacement is planned to keep the previous building's production, research and tech unlocks, with Dependency Equivalents (udep) and shared equivalents such as TWN1 (WC3-MORPH-KEEPS-UNLOCKS).
 - [ ] Every custom race has its race_*.json planned beside the map for the inheritance and icon checks (WC3-CUSTOM-RACE-PACKAGE, WC3-CUSTOM-RACE-ICONS).
 - [ ] Planned: upgrade tooltips name the units that actually have the upgrade (WC3-UPGRADE-TOOLTIP-RECIPIENTS).
+- [ ] Planned: custom combat units and their alternate forms receive the intended attack and armor upgrades (upgr), and those upgrades have matching effects, classes and per-level icons (WC3-COMBAT-UPGRADE-LINES).
 - [ ] Planned: hotkey colour codes preserve the name (WC3-HOTKEY-COLOUR-TEXT).
 - [ ] Planned: every imported model and icon is used (WC3-IMPORTS-USED).
 - [ ] Planned: decorative attachments also reach later units (WC3-ATTACHMENTS-LATER-UNITS).

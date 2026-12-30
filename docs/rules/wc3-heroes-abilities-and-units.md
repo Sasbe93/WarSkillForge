@@ -326,6 +326,13 @@ table is `docs/rules/traceability.md`; `python3 tools/check_rule_traceability.py
 - **Verify:** Manual review: compare the allowed attack targets of every custom attacking unit with its stock base unit and run the force-attack test.
 - **Enforcement:** manual
 
+### WC3-COMBAT-UPGRADE-LINES: Custom units show and receive their attack and armor upgrades
+
+- **Rule:** In a map that offers attack or armor upgrades, every custom combat unit lists the intended attack and armor upgrades of its faction in Techtree - Upgrades Used (upgr). Check the effective list, including inherited values, and repeat this for custom upgraded forms, morphs and replacements that should benefit in that form. Each attack upgrade has an actual damage effect (ratd Attack Dice or ratx Attack Damage) and an attack class (gcls melee, ranged or artillery); each armor upgrade has the armor effect rarm and the armor class, and its recipients have a positive Armor Upgrade Bonus (udup). The class only controls where the unit info panel displays the upgrade level; it does not apply the bonus. Give every level up to Stats - Levels (glvl) a fitting Art - Icon (gar1) that distinguishes the upgrade line and its level. Heroes follow stock by normally receiving no such upgrades; record other intentional omissions in the design note.
+- **Why:** A custom unit can inherit the wrong upgrades from its base unit or lose them when its upgrade list is replaced. An upgrade can also display a level in the unit info panel without changing the corresponding stat.
+- **Verify:** Manual review of the effective unit and upgrade data in the final map. On the unit test map, check every custom combat unit and its alternate forms before and after each upgrade level: attack damage, armor, the level shown in the unit info panel, and the icon of each research level.
+- **Enforcement:** manual
+
 ### WC3-UPGRADE-TOOLTIP-RECIPIENTS: Upgrade tooltips name the units that actually have the upgrade
 
 - **Rule:** Every level of an upgrade tooltip names only units, heroes or groups that actually receive that upgrade (upgr) or receive it through a verified script. A tooltip that lists specific recipients covers every recipient or uses an accurate group description. Do not say that all units or all heroes benefit when some of them do not.
