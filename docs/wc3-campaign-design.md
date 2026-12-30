@@ -235,7 +235,7 @@ declared in the later chapter: `START_POSITION_REPEAT_OK: <later chapter> :: rea
 keep fairness-driven starts; test and showcase maps are exempt.
 
 Check: `tools/wc3/check_start_position.py` (GEN-VARY-START-POSITION), run automatically by
-`tools/wc3/run_all_checks.sh`. It measures `DefineStartLocation(0, x, y)` against the playable bounds, requires the
+`tools/wc3/run_all_checks.sh`. It measures the human player's `DefineStartLocation` position against the playable bounds, requires the
 declared sector or clock position and its reason to match the map, and compares consecutive chapters in play order
 (the same ordering as the visual identity check). Whether the reason is a real design reason and whether the layout
 follows the start stays a manual judgement: answer Self-Review Q13.

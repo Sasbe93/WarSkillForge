@@ -120,6 +120,64 @@ def main():
         write_map(p, script=script)
         run('conflicting start locations', ['--auto', p], 1, 'start_position_unreadable')
 
+        # The measured start belongs to the human player, not necessarily to index 0.
+        def script_of(calls):
+            return 'function config takes nothing returns nothing' + chr(10) + ''.join(
+                '    call ' + c + chr(10) for c in calls) + 'endfunction' + chr(10)
+
+        def human_case(k, label, calls, want, expect, declared='top-left', text=None):
+            d = os.path.join(tmp, 'human%d' % k)
+            os.makedirs(d)
+            p = write_map(os.path.join(d, 'M01.w3x'), script=script_of(calls))
+            note_text = note(declared) if text is None else text
+            save(os.path.join(d, 'Design_Note_M01.md'), note_text)
+            run(label, [d], want, expect)
+            run(label + ' (delivery)', ['--auto', p], want, expect)
+
+        nonzero = ['SetPlayerController(Player(0), MAP_CONTROL_COMPUTER)',
+                   'SetPlayerStartLocation(Player(0), 0)',
+                   'DefineStartLocation(0, 3000.0, -3000.0)',
+                   'SetPlayerController(Player(2), MAP_CONTROL_USER)',
+                   'SetPlayerStartLocation(Player(2), 2)',
+                   'DefineStartLocation(2, -3000.0, 3000.0)']
+        human_case(0, 'human player 2 start matches declaration', nonzero, 0, 'top-left')
+        human_case(1, 'human player 2 start overrides computer player 0', nonzero, 1,
+                   'start_position_mismatch', declared='bottom-right')
+        remapped = ['SetPlayerController(Player(0), MAP_CONTROL_USER)',
+                    'SetPlayerStartLocation(Player(0), 3)',
+                    'DefineStartLocation(0, 3000.0, -3000.0)',
+                    'DefineStartLocation(3, -3000.0, 3000.0)']
+        human_case(2, 'human player remapped to another start location', remapped, 0, 'top-left')
+        human_case(3, 'human player without start definition does not fall back to player 0',
+                   nonzero[:-1], 1, 'start_position_unreadable')
+        human_case(4, 'human player index is default start location',
+                   [c for c in nonzero if not c.startswith('SetPlayerStartLocation(Player(2)')], 0, 'top-left')
+        human_case(5, 'conflicting human start mapping', remapped + ['SetPlayerStartLocation(Player(0), 0)'],
+                   1, 'start_position_unreadable')
+        human_case(6, 'cooperative start uses first human player',
+                   nonzero + ['SetPlayerController(Player(3), MAP_CONTROL_USER)',
+                              'SetPlayerStartLocation(Player(3), 3)',
+                              'DefineStartLocation(3, 3000.0, 3000.0)'], 0, 'top-left')
+        human_case(7, 'human player declared through available slot',
+                   ['SetPlayerSlotAvailable(Player(1), MAP_CONTROL_USER)',
+                    'DefineStartLocation(1, -3000.0, 3000.0)'], 0, 'top-left')
+
+        for j, form in enumerate(['melee', 'competitive', 'melee :: two players on mirrored starts',
+                                  'Competitive :: two human players']):
+            human_case(20 + j, 'exact game form exempt: ' + form, nonzero, 0, 'out of scope',
+                       text=note(label=None, game_form=form))
+        for j, form in enumerate(['singleplayer :: not a melee map',
+                                  'coop :: players cooperate against competitive enemies',
+                                  'singleplayer non-competitive',
+                                  'melee-like :: story mission',
+                                  'hybrid :: melee and coop phases',
+                                  'not competitive']):
+            human_case(30 + j, 'non-exact game form remains checked: ' + form, nonzero, 1,
+                       'start_position_missing', text=note(label=None, game_form=form))
+        human_case(40, 'conflicting duplicate game forms remain checked', nonzero, 1,
+                   'start_position_missing',
+                   text=note(label=None, game_form='melee', extra='GAME_FORM: singleplayer :: story mission'))
+
         # Test maps are out of scope; a stand-alone mission still declares its start.
         d = os.path.join(tmp, 'scope')
         os.makedirs(d)

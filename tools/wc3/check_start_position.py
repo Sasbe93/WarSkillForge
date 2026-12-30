@@ -12,13 +12,16 @@ Every single-player or cooperative mission declares in its own Design_Note_<map>
 Sectors are the nine map areas (bottom-left, bottom-centre, bottom-right, middle-left, centre,
 middle-right, top-left, top-centre, top-right; compass synonyms such as north-east and clock
 positions such as 11 o'clock are accepted). The declared position must match the measured
-DefineStartLocation(0, x, y) inside the playable bounds, so the note cannot claim a varied start
+start location of the human player inside the playable bounds, so the note cannot claim a varied start
 the map does not have. Bottom and bottom-left starts stay legal; what fails is an undeclared or
 unjustified start, two consecutive chapters starting in the same sector, and three consecutive
 chapters starting on the same edge band (bottom, top, left or right), unless the later chapter
 declares an intentional repeat:
   START_POSITION_REPEAT_OK: <later chapter stem> :: <concrete reason of at least four words>
-Competitive and melee maps (fairness-driven starts), test maps and showcases are out of scope.
+Competitive and melee maps (GAME_FORM exactly competitive or melee; fairness-driven starts), test maps and showcases are out of scope.
+The human player is the lowest-numbered player with MAP_CONTROL_USER; SetPlayerStartLocation maps
+that player to its DefineStartLocation index (default: the same index). Scripts without controller
+declarations fall back to player 0.
 Chapter order, PREVIOUS_CHAPTER links and packed campaigns follow check_chapter_identity.
 Exit 0 = pass, 1 = FAIL, 2 = usage error. Static check; whether the reason is a real design
 reason and whether enemies, expansions and objectives follow the start stays a manual review.
@@ -53,7 +56,10 @@ SYNONYMS = {
     'north-east': 'top-right', 'northeast': 'top-right', 'north east': 'top-right',
 }
 TOKEN = re.compile(r'"(?:[^"\\]|\\.)*"|//[^\n]*|/\*.*?\*/', re.S)
-START = re.compile(r'\bDefineStartLocation\s*\(\s*0\s*,\s*(-?\s*[\d.]+)\s*,\s*(-?\s*[\d.]+)\s*\)')
+START = re.compile(r'\bDefineStartLocation\s*\(\s*(\d+)\s*,\s*(-?\s*[\d.]+)\s*,\s*(-?\s*[\d.]+)\s*\)')
+CONTROLLER = re.compile(r'\bSetPlayerController\s*\(\s*Player\(\s*(\d+)\s*\)\s*,\s*(\w+(?:\(\s*\d+\s*\))?)\s*\)')
+SLOT = re.compile(r'\bSetPlayerSlotAvailable\s*\(\s*Player\(\s*(\d+)\s*\)\s*,\s*(\w+)\s*\)')
+PLAYER_START = re.compile(r'\bSetPlayerStartLocation\s*\(\s*Player\(\s*(\d+)\s*\)\s*,\s*([^)]*?)\s*\)')
 CLOCK = re.compile(r"^(1[0-2]|[1-9])\s*(?:o'clock|oclock|o’clock)?$")
 
 
@@ -89,13 +95,28 @@ def start_point(archive):
         raise ValueError('no map script (war3map.j) in the archive')
     code = TOKEN.sub(lambda m: '' if m.group(0).startswith('/') else '""',
                      raw.decode('utf8', 'replace'))
+    controllers = {int(pl): ctrl for pl, ctrl in CONTROLLER.findall(code)}
+    if not controllers:
+        controllers = {int(pl): ctrl for pl, ctrl in SLOT.findall(code)}
+    humans = sorted(pl for pl, ctrl in controllers.items() if ctrl == 'MAP_CONTROL_USER')
+    if controllers and not humans:
+        raise ValueError('no human player (MAP_CONTROL_USER) found in the map script')
+    # The lowest-numbered human player is the primary player; legacy scripts without controllers use player 0.
+    player = humans[0] if humans else 0
+    mappings = {value.strip() for pl, value in PLAYER_START.findall(code) if int(pl) == player}
+    if len(mappings) > 1:
+        raise ValueError('conflicting SetPlayerStartLocation assignments for human Player(%d)' % player)
+    location = mappings.pop() if mappings else str(player)
+    if not re.fullmatch(r'\d+', location):
+        raise ValueError('cannot resolve start location for human Player(%d): %r' % (player, location))
+    index = int(location)
     points = {(float(x.replace(' ', '')), float(y.replace(' ', '')))
-              for x, y in START.findall(code)}
+              for idx, x, y in START.findall(code) if int(idx) == index}
     if not points:
-        raise ValueError('no DefineStartLocation(0, x, y) for the player')
+        raise ValueError('no DefineStartLocation(%d, x, y) for human Player(%d)' % (index, player))
     if len(points) > 1:
-        raise ValueError('conflicting DefineStartLocation(0, ...) positions: '
-                         + ', '.join('(%g,%g)' % p for p in sorted(points)))
+        raise ValueError('conflicting DefineStartLocation(%d, ...) positions for human Player(%d): ' % (index, player)
+                         + ', '.join('(%g,%g)' % pt for pt in sorted(points)))
     return points.pop()
 
 
@@ -159,7 +180,8 @@ def out_of_scope(ch, note):
     if kinds and kinds[0].strip().lower() in ('showcase', 'test'):
         return kinds[0].strip().lower() + ' map'
     forms = CI.line_values(note, 'GAME_FORM')
-    if forms and re.search(r'\b(competitive|melee)\b', forms[0], re.I):
+    declared_forms = {f.split('::', 1)[0].strip().lower() for f in forms}
+    if declared_forms and declared_forms <= {'competitive', 'melee'}:
         return 'competitive/melee map (fairness-driven starts)'
     return None
 
@@ -197,7 +219,7 @@ def measure(ch, note, out):
         bounds = playable_bounds(archive)
     except Exception as ex:
         out.append('FAIL start_position_unreadable: %s: cannot measure the player start: %s; '
-                   'define exactly one DefineStartLocation(0, x, y) in the map script' % (ch.name, ex))
+                   'define exactly one DefineStartLocation for the human player in the map script' % (ch.name, ex))
         return None
     x0, y0, x1, y1 = bounds
     if not (x0 <= x <= x1 and y0 <= y <= y1):
