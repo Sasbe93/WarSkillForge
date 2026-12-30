@@ -126,6 +126,7 @@ PHASES: base, explore, combat, defense, boss
 
 ## Mechanics Reasoning
 ## Model & Voice
+- If a custom model changes form or mode: symmetry of the transitions and held poses, and any designed asymmetry with the affected parts, sequences and reason (WC3-CUSTOM-MODEL-MODE-SYMMETRY).
 ## Difficulty
 ## Campaign rules
 ## Mission design deviations

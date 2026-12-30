@@ -341,7 +341,7 @@ def world_bounds(objects):
 ## 10. Animation review, turntables and video
 
 - Review every sequence from its first to its last frame, at least from front, side and three-quarter views, using a
-  contact sheet across the full timeline. Look for intersections, collapsing joints, inverted left/right motion,
+- For form and mode changes of a symmetric custom model, add a top-down view and check that paired parts mirror each other throughout the transitions and held poses, unless the design documents an intentional asymmetry (`WC3-CUSTOM-MODEL-MODE-SYMMETRY`).  contact sheet across the full timeline. Look for intersections, collapsing joints, inverted left/right motion,
   sliding or floating feet, and pops between sequences. Measure loop closure as the largest vertex distance between the
   first and last frame.
 - Keep one fixed camera over a whole clip, framed from the bounds of all frames, so the model does not drift out of view.

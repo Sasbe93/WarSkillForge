@@ -116,6 +116,7 @@ the design note) > campaign rules (optional, chosen per campaign) > classic stan
   `ICON_FIT <ability> :: <icon> :: what the icon shows`. [check: check_icons (presence); fit is judgement]
 - **Every temporary effect shows as a buff** and can be dispelled where it should be. [judgement; test map]
 - **"New models" means imported models**; a retinted or rescaled stock model is not new. [judgement]
+- **Symmetric custom models change form symmetrically**: burrowing, morphing, uprooting and other form changes, and their held poses, keep left and right mirrored unless the design explains and documents the asymmetry (WC3-CUSTOM-MODEL-MODE-SYMMETRY). [judgement]
 - **Detection is not a hero skill** by default; detection comes from towers, units and items like Blizzard's.
   [judgement]
 - **New abilities must really be new**, not a stock ability with other numbers. [check: check_ability_novelty]

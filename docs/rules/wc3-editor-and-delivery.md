@@ -192,6 +192,13 @@ Maps with zero placed doodads can render as a flat fog-coloured screen in Warcra
 - **Verify:** Manual: inspect the exported MDX files and the final map archive against the guide.
 - **Enforcement:** manual
 
+### WC3-CUSTOM-MODEL-MODE-SYMMETRY: Symmetric custom models change form symmetrically
+
+- **Rule:** **Blocking, manual:** A custom Warcraft III model with a left/right symmetric body changes only symmetrically when it switches form or mode. This covers burrowing and unburrowing, morphing into an alternate form and back, transformations, uprooting and rooting, takeoff and landing, and similar switches. Both transitions and every held pose of the alternate form, such as `Stand Alternate`, `Stand Alternate Uprooted` or a burrowed pose, keep paired limbs, wings, armour and other parts mirrored across the body's centre plane. Parts that are shown or hidden during the switch follow the same rule. For a winged body that burrows, both wings fold symmetrically against the back; neither wing bends away from the body or sticks out on its own. A one-sided change is allowed only where the design explains it, for example a mutation, damage or a deliberately one-sided limb; record the affected model, parts, sequences and the specific reason in that map's Design Note. Alternating locomotion, attacks, spell casts and death reactions are outside this rule. Guide: `docs/wc3-custom-models.md`, section 6.
+- **Why:** A symmetric rig does not guarantee symmetric animations. Copied keyframes with the wrong local axes, or an unmirrored track, can leave one side folded and the other spread out in a pose the player sees for a long time.
+- **Verify:** Manual: renders of the re-imported, exported MDX from the front and from above (top-down), plus a side view, at the start, middle and end of each transition and throughout each held alternate pose; fix any unexplained asymmetry before delivery.
+- **Enforcement:** manual
+
 ### WC3-CUSTOM-MODEL-VALIDATION: Validate the exported custom model itself
 
 - **Rule:** Parse the final unit and portrait MDX with two independent parsers (mdx-m3-viewer and war3-model), render the re-imported MDX instead of the authoring scene, check several player colours and the exported portrait camera, and compare against a real stock unit. Report static checks as such; they are not in-game proof. Guide: `docs/wc3-custom-models.md`, section 8.

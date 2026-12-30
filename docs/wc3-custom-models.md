@@ -3,7 +3,7 @@
 For Blender viewing, texture inspection, previews, measurements, import and export, follow the [Blender workflow](blender-workflow.md).
 
 Use this guide to convert an own-made or clearly licensed 3D model into an animated Warcraft III unit.
-Rules: `WC3-CUSTOM-MODEL-BRIEFING`, `WC3-CUSTOM-MODEL-RIG`, `WC3-CUSTOM-MODEL-ANIMATION` and
+Rules: `WC3-CUSTOM-MODEL-BRIEFING`, `WC3-CUSTOM-MODEL-RIG`, `WC3-CUSTOM-MODEL-ANIMATION`, `WC3-CUSTOM-MODEL-MODE-SYMMETRY` and
 `WC3-CUSTOM-MODEL-VALIDATION` in [docs/rules/wc3-editor-and-delivery.md](rules/wc3-editor-and-delivery.md).
 Credits and licensing: `WC3-MODELS-RATED-AND-CREDITED`. The workflows below were checked with parsers and offline
 renders; test every exported model in the game before relying on it.
@@ -173,6 +173,19 @@ must end in the same pose in which they start.
 - **Boundaries:** put sequences in separate, non-overlapping time intervals. Write explicit keys at the exact start
   and end millisecond of every sequence for each animated track, so the game does not interpolate across the gaps
   between sequences.
+
+### Form and mode changes
+
+A symmetric body must stay symmetric throughout burrowing, morphing, transformations, uprooting, rooting, takeoff,
+landing and the reverse transitions, including the poses held in the other form (`WC3-CUSTOM-MODEL-MODE-SYMMETRY`).
+Warcraft III models face +X, so mirror left and right across the XZ plane. Do not assume that copying the same local
+rotation values mirrors a bone: check the resulting positions and orientations of the deformed mesh. Wings of a
+burrowing model fold against the back on both sides, with neither wing bending away or sticking out.
+
+Review front, top-down and side renders of the re-imported MDX at the beginning, middle and end of each transition
+and during the held poses. Check geoset visibility too: paired parts appear and disappear together. Only a designed
+asymmetry, such as a mutation, damage or a deliberately one-sided limb, permits a one-sided change; document that
+specific exception and its reason in the map's Design Note.
 
 ## 7. Required model parts
 

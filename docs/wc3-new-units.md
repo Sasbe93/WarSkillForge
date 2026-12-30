@@ -64,6 +64,8 @@ Use only own-made or clearly licensed models; never ripped assets from other gam
 
 To build or convert an animated custom unit model, follow `docs/wc3-custom-models.md` (WC3-CUSTOM-MODEL-BRIEFING, WC3-CUSTOM-MODEL-RIG, WC3-CUSTOM-MODEL-ANIMATION, WC3-CUSTOM-MODEL-VALIDATION).
 
+For a symmetric custom model, keep burrowing, morphing, transformation, uprooting and other form changes symmetric, including transitions back and held poses. Document only asymmetries that the design explains, such as mutation, damage or a deliberately one-sided limb (WC3-CUSTOM-MODEL-MODE-SYMMETRY).
+
 ## Tech tree for new units of an existing race
 - New units or spells for an existing race in a mission or campaign come with a matching **extended tech tree**: every requirement (research or building) must be reachable for that race in that mission. Never reference another race's research.
 - Watch inheritance: a spell based on another race's caster spell inherits its requirement (e.g. Cripple `Acri` -> `Rune` level 2, the Undead Necromancer Master Training). Always set `areq`/`arqa` explicitly; `objdata.write` warns about inherited requirements.
