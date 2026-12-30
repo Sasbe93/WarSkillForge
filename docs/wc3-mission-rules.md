@@ -32,6 +32,11 @@ the design note) > campaign rules (optional, chosen per campaign) > classic stan
   [check: check_enemy_roster]
 - **Every player has its own colour**, also after a script sets colours (copied `SetPlayerColor` lines gave the enemy
   the player's colour). [check: check_player_color_unique]
+- **Vary the player start position** (GEN-VARY-START-POSITION): the start follows the mission design (top, middle
+  and clock positions are as valid as bottom), is declared as `START_POSITION: <sector or clock position> :: reason`,
+  and consecutive chapters never repeat a start sector or put three starts on the same edge band without a declared
+  `START_POSITION_REPEAT_OK`. Enemy bases, expansions and objectives are placed relative to the chosen start.
+  [check: check_start_position]
 
 - **Pre-placed units (WC3-PREPLACED-UNITS):** create every placed unit at startup and assign script variables only from created units. Checked by `tools/wc3/check_preplaced_units.py` (FAIL).
 

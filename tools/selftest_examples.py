@@ -75,6 +75,8 @@ def docs():
     need(rc.returncode == 0, 'docs/tools-overview.md is current (python3 tools/gen_tools_overview.py --write)')
     rc = subprocess.run([sys.executable, os.path.join(ROOT, 'tools', 'lint_blender_addons.py'), '--selftest'], capture_output=True, text=True, cwd=ROOT)
     need(rc.returncode == 0, 'Blender add-on lint (tools/lint_blender_addons.py --selftest)' + ('' if rc.returncode == 0 else ': ' + (rc.stdout + rc.stderr).strip()[-2000:]))
+    rc = subprocess.run([sys.executable, os.path.join(ROOT, 'tools', 'wc3', 'selftest_start_position.py')], capture_output=True, text=True, cwd=ROOT)
+    need(rc.returncode == 0, 'start position check selftest (tools/wc3/selftest_start_position.py)' + ('' if rc.returncode == 0 else ': ' + (rc.stdout + rc.stderr).strip()[-2000:]))
     rc = subprocess.run([sys.executable, os.path.join(ROOT, 'tools', 'check_rule_traceability.py')], capture_output=True, text=True)
     need(rc.returncode == 0, 'rule traceability: ' + rc.stdout.strip().splitlines()[-1])
 

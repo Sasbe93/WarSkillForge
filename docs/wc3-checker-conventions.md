@@ -28,6 +28,7 @@ How the WC3 checks in `tools/wc3/` find their inputs. Run every check from the r
 - `Tone:` line per speaking character (check_characters).
 - `RUNNING_GAG: <what> :: reason` (optional, cutscene kills).
 - `FENCE_ENCLOSURE: area=x1,y1,x2,y2 :: owner=<owner> :: purpose=<purpose> :: opening=x,y <entrance>` and, for ranked or custom town maps, `FENCE_THEME: town :: <description>` (check_fence_budget; `docs/rules/wc3-fences.md`).
+- `START_POSITION: <sector or clock position> :: <design reason>` in each mission's `Design_Note_<map>.md` (check_start_position); a repeated start sector or third same-edge start needs `START_POSITION_REPEAT_OK: <later chapter> :: reason` in the later chapter's note.
 - Campaign visual identity: `VISUAL_TILESET`, `VISUAL_GROUND`, `VISUAL_DOODADS`, `VISUAL_LIGHT`, `VISUAL_WEATHER`, `VISUAL_CHANGES` in each chapter's `Design_Note_<map>.md` (check_chapter_identity); optional ordering: `CAMPAIGN_CHAPTER: <number>`, `PREVIOUS_CHAPTER: <path>`.
 
 - `START_SCRIPT_UNIT <carryover|arrival|spawn> <function> <unit id|*> :: <reason of four or more words>` (optional, `check_preplaced_start`): a unit that script is allowed to create at map start. Everything else that exists at start is pre-placed in `war3mapUnits.doo`.
@@ -76,6 +77,7 @@ in the design note or as a `//` comment in war3map.j.
 | `SPEAKER_OK` | check_dead_speaker.py |
 | `STEALTH_OK` | check_phases.py |
 | `SAME_PLACE_OK` | check_chapter_identity.py (declared return passes with INFO; requires a reason) |
+| `START_POSITION_REPEAT_OK` | check_start_position.py (declared repeat passes with INFO; requires a reason) |
 | `STEALTH_VARIED_OK` | check_phases.py |
 | `TECH_SAME_OK` | check_tech_progression.py |
 | `TOOLTIP_STYLE_OK` | check_unit_tooltips.py |

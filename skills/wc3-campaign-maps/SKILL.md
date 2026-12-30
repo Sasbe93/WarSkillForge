@@ -19,6 +19,7 @@ Entry point and mandatory order: `AGENTS.md` ("Mandatory" and "Campaign mission"
 
 ## Rules that decide most reviews
 - Every campaign chapter declares its visual identity and the changes from the previous chapter in its design note before building (`VISUAL_TILESET`, `VISUAL_GROUND`, `VISUAL_DOODADS`, `VISUAL_LIGHT`, `VISUAL_WEATHER`, `VISUAL_CHANGES`). Run `python3 tools/wc3/check_chapter_identity.py <campaign folder>` and compare previews side by side. Only an intentional return to the same place uses `SAME_PLACE_OK: <returning chapter> :: reason` (`docs/wc3-campaign-design.md`).
+- Vary the player start position between chapters (GEN-VARY-START-POSITION): choose it from the mission design (top, middle or a clock position are as valid as bottom), declare `START_POSITION: <sector or clock position> :: reason` in the design note, place enemies, expansions and objectives relative to it, and run `python3 tools/wc3/check_start_position.py <campaign folder>`. Only an intentional repeat uses `START_POSITION_REPEAT_OK: <later chapter> :: reason`.
 - Pre-place the complete start state in `war3mapUnits.doo`. Only carryover, arrival and spawn units declared in the design note may be created by script at start (WC3-PREPLACED-START).
 - When regenerating startup unit creation, include every tagged pre-placed unit and bind mission variables to the created units, never to placeholder globals (WC3-PREPLACED-UNITS, `tools/wc3/check_preplaced_units.py`).
 - Four rule levels: fixed rules > mission design > campaign rules > classic standards (`GEN-RULE-LEVELS`).

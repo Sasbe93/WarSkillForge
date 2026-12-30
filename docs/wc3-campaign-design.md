@@ -219,6 +219,27 @@ changed at that place, for example damage, a different time of day or weather. T
 of that one transition; it never waives a missing identity declaration. Passing the check is a static measurement and
 does not replace the visual comparison or an in-game test.
 
+## Player start position across campaign chapters (fixed rule)
+Choose each chapter's player start from the mission design, not from a bottom or bottom-left template: top-left,
+top-centre, top-right, middle-left, centre, middle-right and clock positions such as 11, 1 or 2 o'clock are all
+valid starts, and a bottom start stays legal when the design wants it (for example a harbour landing in the south
+with the enemy holding the north). Decide from the approach direction, enemy placement, expansion layout and story
+entry point, declare it in the chapter's design note, and place enemy bases, expansions and objectives relative to
+the chosen start instead of copying a bottom-start layout:
+
+    START_POSITION: top-left :: the army enters through the northern pass and the enemy holds the southern shore
+
+Consecutive chapters never start in the same sector, and three consecutive chapters never start on the same edge
+band (bottom, top, left or right). An intentional repeat, for example returning to defend the same town, is
+declared in the later chapter: `START_POSITION_REPEAT_OK: <later chapter> :: reason`. Competitive and melee maps
+keep fairness-driven starts; test and showcase maps are exempt.
+
+Check: `tools/wc3/check_start_position.py` (GEN-VARY-START-POSITION), run automatically by
+`tools/wc3/run_all_checks.sh`. It measures `DefineStartLocation(0, x, y)` against the playable bounds, requires the
+declared sector or clock position and its reason to match the map, and compares consecutive chapters in play order
+(the same ordering as the visual identity check). Whether the reason is a real design reason and whether the layout
+follows the start stays a manual judgement: answer Self-Review Q13.
+
 ## Emotional key scene
 - Each story mission may carry one particularly important emotional scene (loss, sacrifice, farewell, betrayal, reunion) with real character stakes. It must be set up earlier in the mission (the player knows the character and what is at stake, e.g. the character was a defeat condition the player protected), staged as a proper cinematic (cuts between fixed shots with clear sightlines, one slow orbit at most, no pans; music change and a silent beat where it hurts; lines short enough to breathe), and it changes the mission afterwards (lost ally, inherited ability, closed route, failed side quest, changed enemy tactics).
 - Staged deaths in a frozen cutscene use the cinematic staging helpers (CinematicStageDie) so death sounds play and volume groups reopen.

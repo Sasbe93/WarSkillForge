@@ -1,0 +1,389 @@
+{
+  "_comment": "Synthetic start-position fixtures. Playable bounds are -3584..3584 on both axes; x/y are the player 0 start. Each case is a folder of maps in play order with a design note per map.",
+  "cases": [
+    {
+      "chapters": [
+        {
+          "label": "top-left",
+          "name": "M01",
+          "x": -3000,
+          "y": 3000
+        }
+      ],
+      "exit": 0,
+      "expect": "top-left",
+      "name": "top-left start declared"
+    },
+    {
+      "chapters": [
+        {
+          "label": "bottom-left",
+          "name": "M01",
+          "x": -3000,
+          "y": -3000
+        }
+      ],
+      "exit": 0,
+      "expect": "bottom-left",
+      "name": "bottom-left start is allowed when declared"
+    },
+    {
+      "chapters": [
+        {
+          "label": "middle",
+          "name": "M01",
+          "x": 0,
+          "y": 0
+        }
+      ],
+      "exit": 0,
+      "expect": "centre",
+      "name": "centre start declared as middle"
+    },
+    {
+      "chapters": [
+        {
+          "label": "11 o'clock",
+          "name": "M01",
+          "x": -1500,
+          "y": 3000
+        }
+      ],
+      "exit": 0,
+      "expect": "top-left",
+      "name": "clock position declared"
+    },
+    {
+      "chapters": [
+        {
+          "label": "north-east",
+          "name": "M01",
+          "x": 3000,
+          "y": 3000
+        }
+      ],
+      "exit": 0,
+      "expect": "top-right",
+      "name": "compass synonym declared"
+    },
+    {
+      "chapters": [
+        {
+          "name": "M01",
+          "note": false,
+          "x": -3000,
+          "y": 3000
+        }
+      ],
+      "exit": 1,
+      "expect": "start_position_missing",
+      "name": "missing declaration"
+    },
+    {
+      "chapters": [
+        {
+          "label": "<corner>",
+          "name": "M01",
+          "x": -3000,
+          "y": 3000
+        }
+      ],
+      "exit": 1,
+      "expect": "start_position_missing",
+      "name": "placeholder declaration"
+    },
+    {
+      "chapters": [
+        {
+          "label": "top-left",
+          "name": "M01",
+          "x": -3000,
+          "y": -3000
+        }
+      ],
+      "exit": 1,
+      "expect": "start_position_mismatch",
+      "name": "declared corner does not match the map"
+    },
+    {
+      "chapters": [
+        {
+          "label": "top-left",
+          "name": "M01",
+          "reason": "looks nice",
+          "x": -3000,
+          "y": 3000
+        }
+      ],
+      "exit": 1,
+      "expect": "start_position_reason",
+      "name": "reason too short"
+    },
+    {
+      "chapters": [
+        {
+          "label": "somewhere scenic",
+          "name": "M01",
+          "x": -3000,
+          "y": 3000
+        }
+      ],
+      "exit": 1,
+      "expect": "start_position_label",
+      "name": "unknown label"
+    },
+    {
+      "chapters": [
+        {
+          "extra": "START_POSITION: top-left :: the road enters from the northern pass",
+          "label": "top-left",
+          "name": "M01",
+          "x": -3000,
+          "y": 3000
+        }
+      ],
+      "exit": 1,
+      "expect": "start_position_missing",
+      "name": "duplicate declaration"
+    },
+    {
+      "chapters": [
+        {
+          "label": "bottom-left",
+          "name": "M01",
+          "x": -3000,
+          "y": -3000
+        },
+        {
+          "label": "top-left",
+          "name": "M02",
+          "x": -3000,
+          "y": 3000
+        },
+        {
+          "label": "centre",
+          "name": "M03",
+          "x": 0,
+          "y": 0
+        }
+      ],
+      "exit": 0,
+      "expect": "M02.w3x top-left",
+      "name": "varied consecutive starts"
+    },
+    {
+      "chapters": [
+        {
+          "label": "bottom-left",
+          "name": "M01",
+          "x": -3000,
+          "y": -3000
+        },
+        {
+          "label": "bottom-left",
+          "name": "M02",
+          "x": -2800,
+          "y": -2900
+        }
+      ],
+      "exit": 1,
+      "expect": "start_position_repeated",
+      "name": "repeated start corner"
+    },
+    {
+      "chapters": [
+        {
+          "label": "bottom-left",
+          "name": "M01",
+          "x": -3000,
+          "y": -3000
+        },
+        {
+          "extra": "START_POSITION_REPEAT_OK: M02 :: the army returns to defend the same harbour town",
+          "label": "bottom-left",
+          "name": "M02",
+          "x": -2800,
+          "y": -2900
+        }
+      ],
+      "exit": 0,
+      "expect": "intentional repeat declared",
+      "name": "declared repeat with reason"
+    },
+    {
+      "chapters": [
+        {
+          "label": "bottom-left",
+          "name": "M01",
+          "x": -3000,
+          "y": -3000
+        },
+        {
+          "extra": "START_POSITION_REPEAT_OK: M03 :: the army returns to defend the same harbour town",
+          "label": "bottom-left",
+          "name": "M02",
+          "x": -2800,
+          "y": -2900
+        }
+      ],
+      "exit": 1,
+      "expect": "start_position_repeated",
+      "name": "repeat exception for another chapter"
+    },
+    {
+      "chapters": [
+        {
+          "label": "bottom-left",
+          "name": "M01",
+          "x": -3000,
+          "y": -3000
+        },
+        {
+          "extra": "START_POSITION_REPEAT_OK: M02 :: same place",
+          "label": "bottom-left",
+          "name": "M02",
+          "x": -2800,
+          "y": -2900
+        }
+      ],
+      "exit": 1,
+      "expect": "start_position_repeated",
+      "name": "repeat exception without reason"
+    },
+    {
+      "chapters": [
+        {
+          "label": "bottom-left",
+          "name": "M01",
+          "x": -3000,
+          "y": -3000
+        },
+        {
+          "extra": "START_POSITION_REPEAT_OK: M02 :: the army returns to defend the same harbour town",
+          "label": "bottom-left",
+          "name": "M02",
+          "x": -2800,
+          "y": -2900
+        },
+        {
+          "label": "bottom-left",
+          "name": "M03",
+          "x": -2600,
+          "y": -2700
+        }
+      ],
+      "exit": 1,
+      "expect": "start_position_repeated: M02.w3x -> M03.w3x",
+      "name": "repeat exception does not cover the next transition"
+    },
+    {
+      "chapters": [
+        {
+          "label": "bottom-left",
+          "name": "M01",
+          "x": -3000,
+          "y": -3000
+        },
+        {
+          "label": "bottom-centre",
+          "name": "M02",
+          "x": 0,
+          "y": -3000
+        }
+      ],
+      "exit": 0,
+      "expect": "bottom-centre",
+      "name": "two bottom starts in different sectors pass"
+    },
+    {
+      "chapters": [
+        {
+          "label": "bottom-left",
+          "name": "M01",
+          "x": -3000,
+          "y": -3000
+        },
+        {
+          "label": "bottom-centre",
+          "name": "M02",
+          "x": 0,
+          "y": -3000
+        },
+        {
+          "label": "bottom-right",
+          "name": "M03",
+          "x": 3000,
+          "y": -3000
+        }
+      ],
+      "exit": 1,
+      "expect": "start_position_edge_run",
+      "name": "three bottom-edge starts in a row"
+    },
+    {
+      "chapters": [
+        {
+          "label": "bottom-left",
+          "name": "M01",
+          "x": -3000,
+          "y": -3000
+        },
+        {
+          "label": "middle-left",
+          "name": "M02",
+          "x": -3000,
+          "y": 0
+        },
+        {
+          "label": "top-left",
+          "name": "M03",
+          "x": -3000,
+          "y": 3000
+        }
+      ],
+      "exit": 1,
+      "expect": "start_position_edge_run",
+      "name": "three left-edge starts in a row"
+    },
+    {
+      "chapters": [
+        {
+          "label": null,
+          "name": "Arena",
+          "x": -3000,
+          "y": -3000,
+          "game_form": "competitive :: two human players on mirrored starts"
+        }
+      ],
+      "exit": 0,
+      "expect": "out of scope",
+      "name": "competitive map is out of scope"
+    },
+    {
+      "chapters": [
+        {
+          "label": "top-left",
+          "name": "M01",
+          "x": null,
+          "y": null
+        }
+      ],
+      "exit": 1,
+      "expect": "start_position_unreadable",
+      "name": "no player start location"
+    },
+    {
+      "chapters": [
+        {
+          "label": "top-left",
+          "name": "M01",
+          "x": -6000,
+          "y": 3000
+        }
+      ],
+      "exit": 1,
+      "expect": "start_position_outside",
+      "name": "start outside the playable area"
+    }
+  ]
+}

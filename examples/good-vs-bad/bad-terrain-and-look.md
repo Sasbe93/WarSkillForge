@@ -68,3 +68,15 @@ reusing a few general ideas is fine. Own text only: no Blizzard data, no maps.
 - **Correct pattern:** Solid-looking doodads block pathing; count reachable choppable trees near the base on foot.
 - **Caught by:** `solid_doodad_pathing`, `check_doodad_pathing`
 - **Rules:** `WC3-SOLID-DOODADS-BLOCK`, `WC3-TREES-HARVESTABLE`, `WC3-PLENTY-OF-TREES-NEAR-BASE`
+
+### BAD-WC3-ALWAYS-BOTTOM-LEFT-START: Every chapter starts in the same corner
+- **Bad pattern:** Chapter after chapter placed the player base bottom-left and the enemy top-right, because the
+  layout was copied from the previous mission instead of chosen for this one.
+- **Why it is bad:** The campaign becomes predictable and samey, and layout possibilities the mission design could
+  use (a northern entry, a centre defence, a clock-position landing) are wasted.
+- **Correct pattern:** Choose the start sector or clock position from the approach direction, enemy placement,
+  expansion layout and story entry point, declare `START_POSITION: <sector or clock position> :: reason`, and place
+  enemy bases, expansions and objectives relative to that start. A bottom start is fine when the design wants it;
+  consecutive chapters do not repeat a sector without a declared reason.
+- **Caught by:** `check_start_position`
+- **Rules:** `GEN-VARY-START-POSITION`

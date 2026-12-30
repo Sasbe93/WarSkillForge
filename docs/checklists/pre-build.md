@@ -11,6 +11,9 @@ Tick every line before you build a map. Each line points to the rule docs in `do
 - [ ] Characters have traits, goals and flaws; a recurring antagonist where the campaign has one.
 - [ ] Terrain plan: several height levels with ramps, varied organic edges, landmarks, no large empty areas, a tileset
       that differs from the previous mission.
+- [ ] Player start position chosen from the mission design (top, middle or a clock position are as valid as bottom),
+      declared as `START_POSITION: <sector or clock position> :: <design reason>`, different from the previous
+      chapter's sector, with enemy bases, expansions and objectives placed relative to it (GEN-VARY-START-POSITION).
 - [ ] Every objective, timer, hazard and special building is introduced in the story before the player meets it.
 - [ ] Voice lines are planned for every spoken line, with delivery notes; dialogue never overlaps.
 - [ ] Difficulty levels are planned with concrete wave sizes per level; the hardest level is winnable.

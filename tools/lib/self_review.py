@@ -36,6 +36,8 @@ QUESTIONS = [
      'for every phase transition or completed objective set: what the player sees and hears in the next 60 s (dialogue, timer window, quest update, camera, spawn or ending), proving there is no silent dead pause'),
     ('Q12', 'How non-obvious mechanics are signalled',
      'every non-obvious interaction (zone-stay, channelling, escorting, conditional drop or cap) and the concrete in-game effect, progress indicator, tooltip line or spoken hint that teaches it'),
+    ('Q13', 'Start position variety across the campaign',
+     "this chapter's start sector or clock position and its design reason, the previous chapter's start sector, and whether enemy bases, expansions and objectives were placed relative to this start instead of copied from a bottom-start layout; flag a repeated start corner or edge here even when an exception line covers it"),
 ]
 SHORTCUTS = {
     'bw': 'lift-off, flyers, transports (Dropship, Shuttle, Overlord), Recall, Nydus, cloak, burrow, Mind Control',

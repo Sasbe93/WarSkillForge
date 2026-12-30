@@ -126,6 +126,7 @@ python3 tools/wc3/selftest_level_story_spine.py
 python3 tools/wc3/selftest_bounded_area_form.py
 python3 tools/wc3/selftest_campaign_motifs_lore.py
 python3 tools/wc3/selftest_chapter_identity.py
+python3 tools/wc3/selftest_start_position.py
 python3 tools/wc3/selftest_hero_identity.py
 python3 tools/wc3/selftest_quest_status_label.py
 python3 tools/wc3/selftest_credits_quest.py

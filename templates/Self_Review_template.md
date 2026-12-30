@@ -43,3 +43,6 @@ Lines starting with '>' are hints and are ignored. Write "none" only with the re
 
 ## Q12 How non-obvious mechanics are signalled
 > every non-obvious interaction (zone-stay, channelling, escorting, conditional drop or cap) and the concrete in-game effect, progress indicator, tooltip line or spoken hint that teaches it
+
+## Q13 Start position variety across the campaign
+> this chapter's start sector or clock position and its design reason, the previous chapter's start sector, and whether enemy bases, expansions and objectives were placed relative to this start instead of copied from a bottom-start layout; flag a repeated start corner or edge here even when an exception line covers it

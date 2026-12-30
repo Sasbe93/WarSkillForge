@@ -16,6 +16,7 @@ Tick every line before you hand a map over. The gate checks some lines itself; t
       doodad clusters, edges look like landscape.
 - [ ] The map opens in the World Editor with everything visible.
 - [ ] Campaigns: `python3 tools/wc3/check_chapter_identity.py <campaign folder>` passes; every chapter declares its visual identity and the consecutive previews look distinct (WC3-OWN-VISUAL-IDENTITY).
+- [ ] `python3 tools/wc3/check_start_position.py <campaign folder>` passes: every chapter declares its start sector or clock position with a design reason, consecutive chapters do not repeat a start sector, and no three chapters in a row start on the same edge band without a declared repeat (GEN-VARY-START-POSITION).
 - [ ] `python3 tools/wc3/check_doodads_present.py output/<map>.w3x` passes for the map and every bundled test map: `war3map.doo` contains placed doodads. Without them Reforged can show only a flat fog-coloured screen (WC3-DOODADS-PRESENT).
 - [ ] `python3 tools/wc3/check_imports_registered.py output/<map>.w3x` passes for the map and every bundled test map; models and decorative attachments were inspected in a viewer or on an inspection sheet (WC3-IMPORTS-REGISTERED, WC3-ATTACHMENT-PLACEMENT).
 - [ ] `python3 tools/wc3/check_map_author.py output/<map>.w3x` passes for the map and every bundled test map: the author matches the logged agent and model, derived maps have their own headers, and showcase maps (add `--showcase` if not detected) are preplaced and fully lit.
@@ -28,7 +29,7 @@ Tick every line before you hand a map over. The gate checks some lines itself; t
 - [ ] `Self_Review_<map>.md` answers every question with concrete names, places and times of this map, and admits no shortcut.
 - [ ] My report says honestly what was not tested in game.
 - [ ] Design-coherence checks pass: hero name/archetype, ability target flags vs tooltips, script caps/lifetimes vs tooltips, effect cleanup, item drop usefulness/variety, enemy answers, co-located placements, altar vs hero defeat, named target identity, unexplained gates/dead pauses, and non-obvious interaction signals.
-- [ ] Self-Review Q9-Q12 are answered from the player's perspective with concrete in-game places, dialogue lines, quest texts, and the first 60 s after each phase transition.
+- [ ] Self-Review Q9-Q13 are answered from the player's perspective with concrete in-game places, dialogue lines, quest texts, and the first 60 s after each phase transition.
 - [ ] If the map has new or changed units, heroes or abilities (campaign or multiplayer custom map), the delivery includes the unit/ability test map built with `tools/wc3/race_testmap/gen_testmap.py`, not only the mission trigger test (issue #13).
 - [ ] `check_obj_base_ids` passed (every custom/modified object `orig` id exists in stock WC3 data; no level-0 broken abilities).
 - [ ] When building unit/ability test maps, `--hints` was passed to `gen_testmap.py` and the printed `PLANNED TESTS` mode/order/metrics table was reviewed (WC3-TESTMAP-HINTS-AND-STAGE-DRIVE).

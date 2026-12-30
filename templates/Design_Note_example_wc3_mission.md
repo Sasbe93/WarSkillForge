@@ -5,6 +5,7 @@ destroys the enemy keep that overlooks it.
 
 ## Game form and start state
 GAME_FORM: singleplayer :: 1 human player (Player 0) vs. 1 computer enemy (Player 1) and neutral hostile creep camps
+START_POSITION: bottom-left :: the roadside town hall is the story entry point and the enemy keep holds the far north-east
 START_STATE: Player starts at the south-west roadside town hall with a Paladin hero and peasants; neutral creeps guard the nearby mine, enemy keep holds the north-east, and destroying the keep wins the mission.
 
 ## Campaign outline

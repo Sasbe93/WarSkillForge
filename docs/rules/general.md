@@ -268,10 +268,10 @@ table is `docs/rules/traceability.md`; `python3 tools/check_rule_traceability.py
 
 ### GEN-VARY-START-POSITION: Vary the player start position between missions
 
-- **Rule:** The player does not always start at the bottom of the map; vary start positions across a campaign.
-- **Why:** Every mission started bottom-left.
-- **Verify:** Manual, compare with previous missions.
-- **Enforcement:** manual
+- **Rule:** In single-player and cooperative missions the player start position follows the mission design, not a bottom or bottom-left template: top-left, top-centre, top-right, middle-left, centre, middle-right and clock positions such as 11, 1 or 2 o'clock are all valid starts, and a bottom start stays legal when the design wants it. Declare the choice in the design note as `START_POSITION: <sector or clock position> :: <design reason>` (approach direction, enemy placement, expansion layout or story entry point), and place enemy bases, expansions and objectives relative to the chosen start instead of copying a bottom-start layout. Consecutive campaign chapters never start in the same sector, and three consecutive chapters never start on the same edge band (bottom, top, left or right), unless the later chapter declares an intentional repeat with `START_POSITION_REPEAT_OK: <later chapter> :: reason`. Competitive and melee maps keep fairness-driven starts; test and showcase maps are exempt.
+- **Why:** Player starts ended up almost always at the bottom, often bottom-left, so a campaign became predictable and samey and wasted the layout possibilities the mission design could have used.
+- **Verify:** Checks: `check_start_position`. It measures `DefineStartLocation(0, x, y)` against the playable bounds, requires the declared sector or clock position and reason to match, and fails repeated sectors and three-in-a-row edge bands across consecutive chapters. Whether the reason is a real design reason and whether enemies, expansions and objectives follow the start is manual: answer Self-Review Q13.
+- **Enforcement:** partial
 
 ### GEN-MAP-LOOKS-DIFFERENT: Each mission looks clearly different from the previous one
 
