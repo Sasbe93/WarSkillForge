@@ -38,6 +38,7 @@ The ten parts of an exportable agent and where they live in this repository:
 | `wc3-new-units.md`, `wc3-modifying-units.md` | New and changed units, buildings, heroes, abilities |
 | `wc3-custom-races.md`, `custom-race-techtree.md`, `race-test-harness.md` | Custom races, tech tree, test harness |
 | [`wc3-attachment-dressing.md`](wc3-attachment-dressing.md) | Decorate units, heroes and buildings with attachments; attachment points and comparison showcase |
+| [`wc3-hybrid-models.md`](wc3-hybrid-models.md) | Combine imported or stock models with other models, attachments and tint; inspect every model before delivery (`WC3-HYBRID-MODELS`) |
 | `wc3-ranked-maps.md` | Ranked and melee maps |
 | `mission-trigger-test.md` | Trigger test map |
 | `campaign-design-catalog.md` | Gameplay and story pattern catalogue (inspiration only) |
