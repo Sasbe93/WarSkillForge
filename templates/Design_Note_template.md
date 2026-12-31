@@ -138,6 +138,7 @@ SPEAKER: <name> | unit <id> | fate <post-scene fate> | purpose <mission purpose>
 ## Mechanics Reasoning
 ## Model & Voice
 - If a custom model changes form or mode: symmetry of the transitions and held poses, and any designed asymmetry with the affected parts, sequences and reason (WC3-CUSTOM-MODEL-MODE-SYMMETRY).
+- Modelling approach per object (hybrid combination, attachment dressing only, or custom model) and, before delivery, one review line per inspected object in this map's own design note: use the template printed by `python3 tools/wc3/check_model_visual_review.py <map> --list` (WC3-HYBRID-MODELS, `docs/wc3-hybrid-models.md`).
 ## Difficulty
 ## Campaign rules
 ## Mission design deviations

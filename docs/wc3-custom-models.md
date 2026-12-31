@@ -8,6 +8,9 @@ Rules: `WC3-CUSTOM-MODEL-BRIEFING`, `WC3-CUSTOM-MODEL-RIG`, `WC3-CUSTOM-MODEL-AN
 Credits and licensing: `WC3-MODELS-RATED-AND-CREDITED`. The workflows below were checked with parsers and offline
 renders; test every exported model in the game before relying on it.
 
+For adapting an imported or stock model by combining it with other models, attachments and tint, see
+[hybrid models](wc3-hybrid-models.md) (WC3-HYBRID-MODELS).
+
 ## 1. Tell the user the limits before building
 
 First tell the user which format you will use, how much the mesh must be reduced, what detail will be lost, the

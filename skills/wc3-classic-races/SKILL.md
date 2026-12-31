@@ -26,3 +26,10 @@ Guides: `docs/wc3-custom-races.md`, `docs/custom-race-techtree.md`, `docs/race-t
 ## Attachment dressing
 
 - Attachment dressing (WC3-ATTACHMENT-DRESSING): use `objdata.attachment_ability()` with one ability per attachment, on units, heroes and every stock-model building of a dressed race. Look up the model's points and compare candidates with `tools/wc3/derive_showcase.py --attachments`; see `docs/wc3-attachment-dressing.md`. Run `python3 tools/wc3/check_attachment_dressing.py <map>`.
+
+## Hybrid models and visual review
+
+Choose per object between hybrid modelling (an imported or stock model combined with other models, attachments and
+tint), attachment dressing only and a custom model. Differentiate the dressing of each building and unit. Before
+delivery, inspect every model with all of its attachments in a 3D viewer, compare it with the concept and record the
+review (WC3-HYBRID-MODELS, `docs/wc3-hybrid-models.md`, `tools/wc3/check_model_visual_review.py`).

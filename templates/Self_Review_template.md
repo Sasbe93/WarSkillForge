@@ -49,3 +49,6 @@ Lines starting with '>' are hints and are ignored. Write "none" only with the re
 
 ## Q14 Characters, stakes and the blind-speaker test
 > cover the speaker names in one scene and say which lines still identify their speaker by voice and motivation alone, and which had to be rewritten; who speaks in each scene and whether the same pair carries every scene; the named character's personal stake in this chapter and the beat where it changes; and how an earlier chapter's event (a grudge, debt or changed trust) visibly affects dialogue here, or why this stand-alone mission has none
+
+## Model inspection (WC3-HYBRID-MODELS)
+> Name the render sheets on which every custom, hybrid, tinted or dressed model was inspected with all of its attachments, how the dressing differs between buildings and units, and anything a bind-pose or untextured render could not show.

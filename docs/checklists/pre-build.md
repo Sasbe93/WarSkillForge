@@ -32,6 +32,7 @@ Tick every line before you build a map. Each line points to the rule docs in `do
 - [ ] Named character models match age, humanity, silhouette, clothing and held items; imports planned if stock models fail (WC3-CHARACTER-MODEL-FIT).
 - [ ] Every custom or modified attacking unit has a planned launch or swing sound and a separate fitting impact sound for each enabled attack; replacement models preserve attack sound events (WC3-ATTACK-SOUNDS).
 - [ ] Decorative attachments use points that each unit, hero and building model has, include every stock-model building of a dressed race, and were compared side by side before adoption (WC3-ATTACHMENT-DRESSING).
+- [ ] Each custom unit, hero and building has a planned appearance: hybrid (imported or stock model combined with other models, attachments and tint), attachment dressing only, or a custom model; the dressing differs per object (WC3-HYBRID-MODELS).
 - [ ] Story maps with distinct areas/phases plan original, seamless, size-mindful music loops ducked under voices (WC3-STORY-MUSIC-LOOPS).
 - [ ] Mixed habitat ground tiles (if any) are declared with `MIXED_TILE_OK <TILE_ID> :: <reason>` within the 16-tile cap; cliffs remain main-tileset stock (WC3-MIXED-HABITAT-TILESET).
 - [ ] For strictly separated level-based maps, each level defines distinct ground, water, buildings and a recognizable landmark silhouette matching its story place (no uniform brown discs) (WC3-DISTINCT-LEVEL-BIOMES).

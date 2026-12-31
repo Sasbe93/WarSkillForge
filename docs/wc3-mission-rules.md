@@ -165,3 +165,9 @@ the design note) > campaign rules (optional, chosen per campaign) > classic stan
   `docs/quality-bar.md` "Anti-gaming". [check: jass_norm in the checks]
 - **Never deliver an existing or foreign map** (test titles, the ModSkillForge author, the example, no recorded
   build). [check: deliver.py foreign_map]
+
+## Custom, hybrid and dressed models
+- **Custom models may be hybrid.** Combine an imported or stock model with other models, attachments and tint, or use
+  attachment dressing only, or build a custom model. Give each building and unit its own dressing. Render and compare
+  every model with all of its attachments in a 3D viewer before delivery (WC3-HYBRID-MODELS).
+  [check: check_model_visual_review; visual match: judgement]

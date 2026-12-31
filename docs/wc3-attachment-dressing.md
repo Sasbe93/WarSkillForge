@@ -87,6 +87,8 @@ When a custom race dresses stock-model objects, dress **every** building of that
 halls of every tier, the altar, production buildings, supply buildings, towers, shops, research buildings and alternate
 forms such as uprooted trees. Use the same materials or motifs as the building's custom icon. A hero glow does not count
 as building dressing. Give each upgrade tier and alternate form its own attachment abilities and check each form's model.
+A common motif may recur, but vary the attachments per building and unit; `tools/wc3/check_model_visual_review.py`
+fails when three or more buildings, or three or more units and heroes, use the same set (WC3-HYBRID-MODELS).
 
 Put `race_<name>.json` next to the map. If any object of that race uses a dressing ability, the checker audits every
 building in the race. Set `"attachment_dressing": true` in the race JSON to require the audit even when no dressing has

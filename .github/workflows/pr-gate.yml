@@ -91,6 +91,7 @@ jobs:
           python3 tools/wc3/selftest_techtree_lines.py
           python3 tools/wc3/selftest_attack_sounds.py
           python3 tools/wc3/selftest_attachment_dressing.py
+          python3 tools/wc3/selftest_model_visual_review.py
           python3 tools/wc3/selftest_race_content.py
           python3 tools/wc3/selftest_race_test_coverage.py
           python3 tools/lint_blender_addons.py --selftest
