@@ -4,6 +4,7 @@ All notable changes to WarSkillForge. Versions follow `VERSION`; older history i
 
 ## Unreleased
 
+- Ask which model sources are acceptable (GEN-MODEL-SOURCE, issue #145). Problem: the rule told the agent to choose the model source itself and ask only exceptionally, although source carries cost, quality, licence and look consequences. Fix: when asked to create its own campaign or mission (or other own custom content), the agent asks before building as a multi-select naming every fitting option - in-game (stock) models, reimported composed/assembled models, reimported optimized/adapted stock models, externally imported web-published models (rated and credited), newly self-made models, "all of them", and a delegation ("your choice") option; the answer is recorded as `MODEL_SOURCE:` in the Design Note (template values updated) and the delivery report names the source used per custom entity.
 - Agent capability limits stated to the user (issue #143). Problem: an agent without reference, generation, viewing or research capability could silently ship a lower-quality substitute, making a forge feature look worse than the forge requires. Fix: `docs/quality-bar.md` requires naming the missing capability, the quality limit and the alternative used, stating it is an agent/environment limitation and not a forge defect, for every feature.
 
 ### Fixed

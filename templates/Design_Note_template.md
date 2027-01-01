@@ -17,7 +17,7 @@ creates at start, add a separate exception line; see docs/rules/wc3-editor-and-d
 LEVEL_CAP_OK: <reason>      (only when MaxHeroLevel < 10 is deliberate, e.g. early campaign chapter)
 INVULN_OK :: <unit or id> :: <reason>      (only when a non-critter unit stays invulnerable on purpose)
 BOT_LEVEL: <simple|standard|advanced> :: <what the bots do>      (when computer player slots are scripted as bots)
-MODEL_SOURCE: <stock|imported|new> :: <reason>      (when the map defines custom units or heroes)
+MODEL_SOURCE: <stock|reimported-composed|reimported-optimized|external|new|all|your-choice, comma-separated> :: <reason>      (allowed sources the user picked in the multi-select question; when the map defines custom units, heroes or buildings)
 TARGET_VERSION: <version> :: <reason>      (only when the map deliberately targets a newer game/editor version than TFT 1.31)
 Fences (optional declarations): when the map needs more fences than its budget, add one line per enclosure using FENCE_ENCLOSURE with area, owner, purpose and opening; see docs/rules/wc3-fences.md.
 
