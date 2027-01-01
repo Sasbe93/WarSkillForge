@@ -128,6 +128,8 @@ New units/races: `docs/wc3-new-units.md`, `docs/wc3-custom-races.md`, test map v
 Gate: `python3 tools/deliver.py MAP --ranked`.
 
 ## Feedback (keep the quality in the repository)
+**Confirmed-good feedback is feedback too:** when the user says something works (a playtest pass, a confirmed stage, a design that landed), build that into this forge in the same turn as a proven-good example, rule or check fixture - record what exactly was confirmed, in which form, and protect it with a known-good fixture beside the known-bad ones, so a later change cannot silently regress a confirmed-working behaviour. A confirmed pass is evidence with the same standing as a reported failure.
+
 When a short user instruction is ambiguous between keeping and removing something (e.g. German 'lass X' can mean 'keep X' or 'leave X out'), choose the reading that matches the direction of the user's correction or ask, and restate the resulting state before building.
 
 The rules in this repository exist because a human playtester rejected earlier maps. Quality only carries over to the
