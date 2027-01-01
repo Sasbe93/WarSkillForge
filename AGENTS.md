@@ -7,6 +7,9 @@ Frozen Throne content. For a short copy-paste setup prompt for a new agent (it p
 `.cursor/rules/warskillforge.mdc` and `.github/copilot-instructions.md` only point here. Open the **repository root**
 as your workspace (agents read this file from the workspace root), and run every tool from the repository root.
 
+
+**Capability limits:** if your environment lacks a capability a feature needs (references, generation, viewing, research, a tool), tell the user the limitation and that it is not a forge defect; never silently downgrade quality. See `docs/quality-bar.md`.
+
 ## Changing this repository (mandatory for every agent, including those with push rights)
 Every agent changing rules, checks, tools or docs must load and follow `skills/skillforge-updates/SKILL.md` before changing anything.
 

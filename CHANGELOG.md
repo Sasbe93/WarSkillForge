@@ -4,6 +4,8 @@ All notable changes to WarSkillForge. Versions follow `VERSION`; older history i
 
 ## Unreleased
 
+- Agent capability limits stated to the user (issue #143). Problem: an agent without reference, generation, viewing or research capability could silently ship a lower-quality substitute, making a forge feature look worse than the forge requires. Fix: `docs/quality-bar.md` requires naming the missing capability, the quality limit and the alternative used, stating it is an agent/environment limitation and not a forge defect, for every feature.
+
 ### Fixed
 - Human player start position (GEN-VARY-START-POSITION, issue #140). Problem: `check_start_position` always measured start location 0, even when the human player used another slot or start location, and it exempted a map whenever GAME_FORM merely mentioned competitive or melee. Fix: the check measures the start location assigned to the first human player (MAP_CONTROL_USER, following SetPlayerStartLocation) and exempts a map only when the GAME_FORM value itself is exactly competitive or melee.
 - Missing custom-race JSON (WC3-CUSTOM-RACE-PACKAGE, WC3-CUSTOM-RACE-ICONS). Problem: the inheritance and icon checks reported PASS when no race JSON existed. Fix: both report WARN, or FAIL when custom-race documentation declares a race.
