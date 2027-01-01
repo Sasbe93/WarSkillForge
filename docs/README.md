@@ -37,6 +37,8 @@ The ten parts of an exportable agent and where they live in this repository:
 | `wc3-mission-checks-hollowdeep.md` | Mission check notes of one reference review |
 | `wc3-new-units.md`, `wc3-modifying-units.md` | New and changed units, buildings, heroes, abilities |
 | `wc3-custom-races.md`, `custom-race-techtree.md`, `race-test-harness.md` | Custom races, tech tree, test harness |
+| [`knowledge/stock-model-export.md`](knowledge/stock-model-export.md) | Exporting stock models without a game installation: CASC online storage from Blizzard's CDN, tools, steps, licence limits |
+| [`knowledge/tech-references/`](knowledge/tech-references/README.md) | Internal per-race tech lists (producer, requires, T1/T2/T3, ability/upgrade links) and the custom-race internal-list rule |
 | [`wc3-attachment-dressing.md`](wc3-attachment-dressing.md) | Decorate units, heroes and buildings with attachments; attachment points and comparison showcase |
 | [`wc3-hybrid-models.md`](wc3-hybrid-models.md) | Combine imported or stock models with other models, attachments and tint; inspect every model before delivery (`WC3-HYBRID-MODELS`) |
 | `wc3-ranked-maps.md` | Ranked and melee maps |
