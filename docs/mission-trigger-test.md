@@ -42,15 +42,18 @@ While the test runs, the screen is black: a black cine filter is re-applied ever
 
 **On-screen status:** after every test, the screen always shows the result and running counters, for example `step 3 / 24: OK     OK 3  FAIL 0  WATCH 0`. Spoiler protection hides only the test names (and the map).
 
-Chat commands (protection is the default state):
-- `-spoiler on` makes spoilers visible: no black screen, and the test name is added to the status line, for example `step 3 / 24: OK - prox gBLit[2] (Tick) #2`.
-- `-spoiler off` returns to protection: black screen, no test names.
+Chat command (protection is the default state): the exact command `-spoiler` is a toggle, with no argument form.
+The first use makes spoilers visible: no black screen, and the test name is added to the status line, for example
+`step 3 / 24: OK - prox gBLit[2] (Tick) #2`. The second use returns to protection: black screen, no test names.
+The AI observation test uses the same exact `-spoiler` toggle from its protected default. Generated test scripts
+that still contain an old argument form, or a handler that does not toggle both ways, FAIL `spoiler_command` in
+`tools/wc3/check_stall_watchdog.py` (and, for trigger tests, `tools/wc3/check_test_results.py`).
 
 Results, counters and the results path are shown in both states.
 
-**Spoiler minimap cover during cinematics (issue #130):** the question-mark cover and its black backdrop are custom frames on the game UI root, so `ShowInterface(false)` in cinematic mode does not hide them. While spoiler protection is on, the cover is visible only outside cinematics: `TT_CineMode` hides it when a scene starts and restores it when the scene ends, `TT_SceneRecover` restores it after ESC skip or recovery, `TT_Counter` re-applies it every second only while no cinematic is open, and `TT_MiniCover` never shows the cover frames while `gTTCine` is true (the minimap itself stays hidden while protected). Check: `tools/wc3/check_spoiler_cover_cinematic.py` (run_all_checks on ChapterTest/TriggerTest maps) FAILs when the cover can be visible during a cinematic or is not restored afterwards.
+**Spoiler minimap cover during cinematics (issue #130):** the question-mark cover and its black backdrop are custom frames on the game UI root, so `ShowInterface(false)` in cinematic mode does not hide them. While spoiler protection is active, the cover is visible only outside cinematics: `TT_CineMode` hides it when a scene starts and restores it when the scene ends, `TT_SceneRecover` restores it after ESC skip or recovery, `TT_Counter` re-applies it every second only while no cinematic is open, and `TT_MiniCover` never shows the cover frames while `gTTCine` is true (the minimap itself stays hidden while protected). Check: `tools/wc3/check_spoiler_cover_cinematic.py` (run_all_checks on ChapterTest/TriggerTest maps) FAILs when the cover can be visible during a cinematic or is not restored afterwards.
 
-**Results path always on screen:** every test map built by `gen_trigger_test.py` and `race_testmap/gen_testmap.py` shows where results are written, at the start and at the finish, whether spoiler protection is on or off. The message is either `Results saved to: Documents\Warcraft III\CustomMapData\<Project>\<kind>_results.txt (start|finish, verified by reading back)` or a red `WARNING: results NOT confirmed written ...`. The check works like this: a marker line in the Preload log sets a player name when the file is loaded back with `Preloader`, so a missing write or a blocked read (e.g. 'Allow Local Files' off) shows up as the warning. The marker line also appears in `results.txt`.
+**Results path always on screen:** every test map built by `gen_trigger_test.py` and `race_testmap/gen_testmap.py` shows where results are written, at the start and at the finish, whether spoiler protection is active or spoilers are visible. The message is either `Results saved to: Documents\Warcraft III\CustomMapData\<Project>\<kind>_results.txt (start|finish, verified by reading back)` or a red `WARNING: results NOT confirmed written ...`. The check works like this: a marker line in the Preload log sets a player name when the file is loaded back with `Preloader`, so a missing write or a blocked read (e.g. 'Allow Local Files' off) shows up as the warning. The marker line also appears in `results.txt`.
 
 **No player control:** the player cannot control any unit during the test. Selection, drag-select and pre-select are switched off and the selection is cleared. This is re-applied every 0.03 s because scenes may switch selection back on; without a selection, no order can be given. `EnableUserControl(false)` is deliberately not used because it can block chat input, and `-spoiler` must keep working. There is also no order-event blocker: JASS cannot tell player orders from script orders, so a blocker would stop scene walks and gate casts. Whether chat input works in-game is still a WATCH item until the first real run.
 
@@ -108,7 +111,7 @@ Fixes:
 - The probe is kept at full life by its own 0.1 s timer, not only inside visits.
 
 **Watchdog (both generators):**
-- Mission and chapter tests: every phase announces itself with `TT_Stage(name, maxWait)`, and every result resets the clock. If no test advances for `maxWait + 10 s` (maxWait itself at most 10 s), the stuck test becomes `FAIL STALLED at step X: <name>`, the remaining tests are logged as `NOT RUN`, and a `SUMMARY ... NOT RUN n -- RUN ABORTED: STALLED at step X: <name>` line is written. The screen shows "TEST RUN STALLED at step X / N" (the name only with `-spoiler on`), plus counters and the results path. The map ends 20 s later.
+- Mission and chapter tests: every phase announces itself with `TT_Stage(name, maxWait)`, and every result resets the clock. If no test advances for `maxWait + 10 s` (maxWait itself at most 10 s), the stuck test becomes `FAIL STALLED at step X: <name>`, the remaining tests are logged as `NOT RUN`, and a `SUMMARY ... NOT RUN n -- RUN ABORTED: STALLED at step X: <name>` line is written. The screen shows "TEST RUN STALLED at step X / N" (the name only while spoilers are visible), plus counters and the results path. The map ends 20 s later.
 - Race harness: each lane ticks in its own thread (`ExecuteFunc("RT_LaneX")`), so a crash in one lane cannot stop the others. A lane that keeps the same test and stage longer than its limit is `STALLED`; the limit is window + announce + timeout + debuff wait + pause + build start + 20 s. That test becomes FAIL and the lane continues with its next test. A second stall retires the lane: its remaining tests are `NOT RUN` and the other lanes continue. If `RT_Tick` itself stops for 60 s, or every lane is retired, the run ends with all open tests `NOT RUN`, a summary note, an on-screen message, and the map ends after 20 s.
 - Static check: `tools/wc3/check_stall_watchdog.py`. It runs in `gen_trigger_test.py --check`, in `gen_testmap.py`, and in `run_all_checks.sh`.
 
@@ -134,13 +137,13 @@ Side effect: a multiplexed callback runs N times per tick (e.g. resource drain t
 
 ## Quiet status and covered minimap
 
-- No status is printed from a periodic timer any more (the 1 s re-print filled the message log). One status line per result: while protected, a single persistent line is cleared and replaced; with `-spoiler on`, one short line per step, nothing cleared.
-- The results path is shown at start and at the end (with the final counters); the spoiler hint at start and on each `-spoiler on/off`.
-- While spoiler protection is active the minimap is hidden and covered by the WC3 "unknown map" question mark (`UI\Widgets\Glues\Minimap-Unknown.blp`) over a black backdrop (`Textures\Black32.blp`) as fallback; `-spoiler on` restores it.
+- No status is printed from a periodic timer any more (the 1 s re-print filled the message log). One status line per result: while protected, a single persistent line is cleared and replaced; while spoilers are visible, one short line per step, nothing cleared.
+- The results path is shown at start and at the end (with the final counters); the spoiler hint at start and on each `-spoiler` toggle.
+- While spoiler protection is active the minimap is hidden and covered by the WC3 "unknown map" question mark (`UI\Widgets\Glues\Minimap-Unknown.blp`) over a black backdrop (`Textures\Black32.blp`) as fallback; revealing with `-spoiler` restores it.
 - `check_stall_watchdog.py` fails if TT_Counter/TT_Black print text or if the minimap cover/restore is missing.
 - The race harness needed no change: it prints only on events (test start/result, stall, end) and keeps counters in its multiboard.
 
-## fail fast, visible tests with spoilers on
+## fail fast, visible tests with spoilers visible
 
 Long idle phases came from: three sequential passes per unflipped target with growing waits (0.5 / 2.0 / 3.5 s plus scene budget each), the hold zone waiting up to 120 s of real mission time, death tests sleeping 3 s plus up to 90 s for scenes, a 90 s scene wait before the final report, and scenes running at 5 % speed (invisible).
 
@@ -149,16 +152,16 @@ Long idle phases came from: three sequential passes per unflipped target with gr
 - Multiplex window `TT_MUXMAX` 3 s; defeat path cap 60 s; final-report scene wait `TT_SCENEMAX`.
 - Hold zones: the mission's own timer callback runs `TT_HOLDBOOST` (12) extra times per tick at the hold spot (wrapper `gTTBoost`), so a 90 s hold takes about 7 s; `--holdmax` default and cap 10 s.
 - Death tests poll 0.1 s, stop at the first reaction, max `TT_FAILFAST`.
-- `-spoiler on`: each test prints `Testing: <description> (max N s)` once and the camera jumps to the spot; a single `waiting for the scene to end` line; scene sleeps use `TT_SCALEVIS` (0.35) instead of 0.05, and no black cine filter is drawn, so cutscenes are watchable.
+- While spoilers are visible, each test prints `Testing: <description> (max N s)` once and the camera jumps to the spot; a single `waiting for the scene to end` line; scene sleeps use `TT_SCALEVIS` (0.35) instead of 0.05, and no black cine filter is drawn, so cutscenes are watchable.
 - results.txt: every OK/WATCH/FAIL line ends with `[N.N s]`; more than `TT_TESTCAP` (45 s) is marked `SLOW`.
-- `check_stall_watchdog.py` fails test maps whose caps exceed FAILFAST 3 / MUXMAX 4 / HOLDMAX 40 / SCENEMAX 30 / TESTCAP 45 s, or that lack NOT RUN skips, hold boost, durations or the spoiler-on view. `cam_sightline.py` ignores harness (`TT_`/`RT_`) camera calls.
+- `check_stall_watchdog.py` fails test maps whose caps exceed FAILFAST 3 / MUXMAX 4 / HOLDMAX 40 / SCENEMAX 30 / TESTCAP 45 s, or that lack NOT RUN skips, hold boost, durations, the visible view or the exact `-spoiler` toggle. `cam_sightline.py` ignores harness (`TT_`/`RT_`) camera calls.
 
 ## ESC skip and scene recovery
 
 Root cause of the run that "stood still" at a cutscene: the harness intercepts CustomVictoryBJ so the game goes on, but a mission outro typically ends with a fade to black and never leaves cinematic mode (the real map ends at the victory dialog). The screen stayed black/letterboxed, the UI and all harness text were hidden, and `gTTCine` stayed true, so every later scene wait burned its full budget again. A scene budget that ran out had the same effect (WATCH was logged, but the scene state was never cleared).
 
 - `TT_EscSkip`: own `EVENT_PLAYER_END_CINEMATIC` trigger for Player(0) (works with the selection lock and `EnableUserControl(false)`), next to the mission's StorySkipped handler; ends the transmission at once and, if the scene is still open 2 s later, calls `TT_SceneRecover`.
-- `TT_SceneRecover`: EndCinematicScene, CinematicModeBJ(false) (unhooked), fade reset, cine filter off when spoilers are on (TT_Black redraws it while protected), game camera, user control, interface.
+- `TT_SceneRecover`: EndCinematicScene, CinematicModeBJ(false) (unhooked), fade reset, cine filter off while spoilers are visible (TT_Black redraws it while protected), game camera, user control, interface.
 - Called when a scene budget is spent (`TT_WaitScenes`) and 1 s after an intercepted victory/defeat.
 - `check_stall_watchdog.py` fails test maps without ESC registration, a complete recovery, budget recovery, or recovery after ESC/victory.
 
@@ -189,8 +192,8 @@ The test variants never see either (`--difficulty` replaces `DS_Show`, results a
 ## One results folder per project, no voice-over while spoilers are hidden
 
 - All test results of one project go into ONE folder `CustomMapData\<Project>\` with distinct files: `unit_results.txt` (`race_testmap/gen_testmap.py --project X`), `trigger_main_results.txt` and `trigger_defeat_results.txt` (`gen_trigger_test.py --project X`, default project = the map name). Only one folder level is used: that Preload path is proven in game; deeper subfolders were not verified, so the project folder holds prefixed file names instead. The on-screen results line is built from the same constant (`TT_FILE` / `RT_FILE`).
-- With spoiler protection on (the default) the player hears no voice-over, dialogue or story sound: the transmission hooks only check and log the line (`TT_Line`), and the mission's `StartSound`, `PlaySoundBJ`, `PlaySoundOnUnitBJ`, `PlaySoundAtPointBJ`, `PlayDialogueFromSpeakerEx` and `PlayDialogueFromSpeakerTypeEx` calls go through `TT_` wrappers that play nothing while `gTTSpoiler` is set. After `-spoiler on` the following lines play normally. Root cause before: the protected branch of the transmission hook started the voice sound itself.
-- Check: `tools/wc3/check_test_results.py TESTMAP.w3x [...]` (pass all test maps of a project together): `results_path` (one folder level, allowed file names, trigger variant matches its file), `results_shown`, `same_project` (one folder, no shared file), `muted_sounds` (no direct sound call in mission code, wrappers honour `gTTSpoiler`). `run_all_checks.sh` runs it for test maps.
+- With spoiler protection active (the default) the player hears no voice-over, dialogue or story sound: the transmission hooks only check and log the line (`TT_Line`), and the mission's `StartSound`, `PlaySoundBJ`, `PlaySoundOnUnitBJ`, `PlaySoundAtPointBJ`, `PlayDialogueFromSpeakerEx` and `PlayDialogueFromSpeakerTypeEx` calls go through `TT_` wrappers that play nothing while `gTTSpoiler` is set. After revealing with `-spoiler`, the following lines play normally; toggling back re-mutes them. Root cause before: the protected branch of the transmission hook started the voice sound itself.
+- Check: `tools/wc3/check_test_results.py TESTMAP.w3x [...]` (pass all test maps of a project together): `results_path` (one folder level, allowed file names, trigger variant matches its file), `results_shown`, `same_project` (one folder, no shared file), `spoiler_command` (exact `-spoiler` toggle only), `muted_sounds` (no direct sound call in mission code, wrappers honour `gTTSpoiler`). `run_all_checks.sh` runs it for test maps.
 
 ## Guard response
 Objectives with their own EVENT_UNIT_DAMAGED/ATTACKED trigger are damaged from 1100 away by a temporary unit of the probe owner.
@@ -346,6 +349,6 @@ unit-test steps (< 10 s each, on-screen PASS/FAIL). See tools/wc3/mission_testma
 defeat-run rules.
 
 ## Observer inspection, stage-drive budget and post-victory safety (issues #53, #55, #58)
-- **Unit inspection (#53):** While spoiler protection is active (`gTTSpoiler == true`), selection stays disabled behind the black screen. In visible mode (`fullvis` or after `-spoiler on`), `TT_NoControl` enables selection once and stops clearing selection every 0.03 s so the observer can click units to inspect stats, abilities and buffs. (Because JASS cannot distinguish player orders from script orders on Player 0's own units without risking breaking mission triggers, visible mode asks the observer not to issue orders.)
+- **Unit inspection (#53):** While spoiler protection is active (`gTTSpoiler == true`), selection stays disabled behind the black screen. In visible mode (`fullvis` or after revealing with `-spoiler`), `TT_NoControl` enables selection once and stops clearing selection every 0.03 s so the observer can click units to inspect stats, abilities and buffs. (Because JASS cannot distinguish player orders from script orders on Player 0's own units without risking breaking mission triggers, visible mode asks the observer not to issue orders.)
 - **Stage-drive budget (#55):** `TT_DRIVESTEPS` is auto-sized from the `.ttdrive.j` file (minimum 32, capped at 128; override with `--drive-steps N`). If the drive exhausts its budget before reaching `gTTDriveDone`, victory or defeat, the harness emits a distinct `FAIL stage drive :: BUDGET EXHAUSTED` instead of silently falling through to late-quest failures.
 - **Post-victory watchdog, elapsed hold, `TT_STEPS` and log collapse (#58):** The first intercepted victory/defeat resets `gTTLastT`, raises `gTTLimit` to cover `TT_SCENEMAX + TT_STALLGRACE`, and renames the phase to `outro / report (after victory/defeat)`. Hold loops track real elapsed time via `gTTClock`, stage-drive wait loops exit on `gTTVictory > 0`, `TT_STEPS` includes the stage-drive budget and final report headroom, and consecutive identical `TT_Log` lines collapse with a repeat count (flushed via `TT_LogFlushRepeat()`).

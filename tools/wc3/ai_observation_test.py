@@ -16,7 +16,8 @@ inject(J, cfg) adds JASS to a mission's war3map.j that, from the AI start on:
   - group cohesion per wave: join spread (last unit leaving the base - first, OK <= COH_JOIN s) and arrival
     spread (last unit at the target - first, OK <= COH_ARRIVE s, logged as COHESION lines). A trickle attack (units
     walking out one by one, reinforcements joining an attack already at the target) FAILs here,
-  - spoiler off by default (black cine filter, fog and black mask stay); chat -status, -end, -spoiler on/off.
+  - spoiler-protected by default (black cine filter, fog and black mask stay); chat -status, -end and the exact
+    command -spoiler, which toggles visibility (first use reveals, second use re-hides; no argument form).
 Game speed: Fastest; WC3 cannot run a single-player game faster, so the test takes real minutes (self-explaining
 on screen, rule campaign_ai).
 cfg: ai (JASS player expr), passive [player exprs], hall (x, y), target (x, y), target_name, cps [(name, x, y)],
@@ -64,6 +65,7 @@ GLOBALS = """    timer gAITClk = null
     real array gAITCY
     string array gAITCN
     fogmodifier gAITReveal = null
+    boolean gAITProtected = true
     boolean gAITDone = false
     boolean gAITW1 = false
     quest gAITQ = null
@@ -358,8 +360,11 @@ function AIT_Sample takes nothing returns nothing
     set u = null
 endfunction
 function AIT_Chat takes nothing returns nothing
-    local string s = GetEventPlayerChatString()
-    if s == "-spoiler on" then
+    local string s = StringCase(GetEventPlayerChatString(), false)
+    // Exact `-spoiler` only, as a toggle: protected (default) -> visible -> protected. Argument forms do not match.
+    if s == "-spoiler" then
+      if gAITProtected then
+        set gAITProtected = false
         call DisplayCineFilter(false)
         call FogMaskEnable(false)
         call FogEnable(false)
@@ -367,8 +372,9 @@ function AIT_Chat takes nothing returns nothing
             set gAITReveal = CreateFogModifierRect(Player(0), FOG_OF_WAR_VISIBLE, GetPlayableMapRect(), true, false)
         endif
         call FogModifierStart(gAITReveal)
-        call AIT_Msg("spoiler ON: map visible")
-    elseif s == "-spoiler off" then
+        call AIT_Msg("Spoilers visible: map shown (-spoiler again hides it)")
+      else
+        set gAITProtected = true
         call FogMaskEnable(true)
         call FogEnable(true)
         if gAITReveal != null then
@@ -377,7 +383,8 @@ function AIT_Chat takes nothing returns nothing
             set gAITReveal = null
         endif
         call CinematicFadeBJ(bj_CINEFADETYPE_FADEOUT, 0.0, "ReplaceableTextures\\CameraMasks\\Black_mask.blp", 0, 0, 0, 0)
-        call AIT_Msg("spoiler OFF: screen black")
+        call AIT_Msg("Spoiler protection active: screen black (-spoiler again shows the map)")
+      endif
     elseif s == "-status" then
         call AIT_Summary(false)
     elseif s == "-end" then
@@ -417,7 +424,7 @@ BLOCK3 = r'''    set gAITEnd = gAITPT[gAITPW] + 30 + CROSS + 150 + ATTACK_WIN * 
     call TriggerAddAction(t, function AIT_Chat)
     set t = null
     call TimerStart(CreateTimer(), 1.0, true, function AIT_Sample)
-    // spoiler off by default: black screen, fog and black mask stay; only the results are shown as text
+    // spoiler-protected by default: black screen, fog and black mask stay; only the results are shown as text
     call CinematicFadeBJ(bj_CINEFADETYPE_FADEOUT, 0.0, "ReplaceableTextures\\CameraMasks\\Black_mask.blp", 0, 0, 0, 0)
     set gAITQ = CreateQuest()
     call QuestSetTitle(gAITQ, "AI test (@DIFF@): results")
@@ -428,7 +435,7 @@ BLOCK3 = r'''    set gAITEnd = gAITPT[gAITPW] + 30 + CROSS + 150 + ATTACK_WIN * 
     call AIT_Msg("@MISSIONUP@ AI OBSERVATION TEST - @DIFF@ AI (@SCRIPT@), started now (no intro).")
     call AIT_Msg("Your base is paused so it does not fight back, stays vulnerable so the AI can attack it, and is healed so it cannot die. Attacks are logged. Attackers are removed ATTACK_WIN s after they reach @TARGET@.")
     call AIT_Msg("Watch nothing: the screen stays black (no spoilers). Results come as text at " + AIT_Fmt(gAITEnd) + " game time.")
-    call AIT_Msg("Chat: -status (interim results)  -end (evaluate now)  -spoiler on/off. Speed: Fastest (WC3 cannot go faster).")
+    call AIT_Msg("Chat: -status (interim results)  -end (evaluate now)  -spoiler (toggle map visibility). Speed: Fastest (WC3 cannot go faster).")
     call AIT_Msg("Planned (@DIFF@): " + I2S(gAITPW) + " waves, first at " + AIT_Fmt(gAITPT[1]) + ", then every " + I2S(gAITPD[2]) + " s. OK = launch <= plan + 30 s, size >= 75 %, all 3 route checkpoints and @TARGET@ reached, and at least one attack on the player base.")
     @START_AI@
     call AIT_Log("AI started: @SCRIPT@@DIFFVAR@")

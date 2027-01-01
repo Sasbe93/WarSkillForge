@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """spoiler_cover_cinematic (issue #130): in generated trigger-test scripts the spoiler minimap cover (question mark +
-black backdrop) must be hidden while a cinematic is open and restored afterwards when spoiler protection is on.
+black backdrop) must be hidden while a cinematic is open and restored afterwards while spoiler protection is active.
 
 CinematicModeExBJ/CinematicModeBJ hide the interface with ShowInterface(false), which does not hide custom frames
 parented to ORIGIN_FRAME_GAME_UI, so the cover has to be toggled explicitly.
@@ -70,7 +70,7 @@ def check(j):
         k = b.rfind('TT_MiniCover')
         last_cine = max(b.rfind('set gTTCine = true'), b.rfind('set gTTCine = false'))
         if k < 0:
-            fails.append('%s does not update the spoiler minimap cover (%s): it must hide the cover when a scene opens and restore it when spoiler protection is on' % (fn, what))
+            fails.append('%s does not update the spoiler minimap cover (%s): it must hide the cover when a scene opens and restore it while spoiler protection is active' % (fn, what))
         elif last_cine > k:
             fails.append('%s updates the spoiler minimap cover before it changes gTTCine (%s)' % (fn, what))
         elif 'gTTSpoiler' not in b[max(0, b.rfind('if', 0, k)):k] and 'gTTSpoiler' not in b:

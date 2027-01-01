@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
-"""every generated test map (mission/chapter trigger test or race test harness) must carry the stall watchdog.
+"""every generated test map must carry its stall watchdog and, where spoiler-protected, the exact -spoiler toggle.
 Mission test (TT_*): TT_Watchdog on its own periodic timer, every test phase announced by TT_Stage, STALLED/NOT RUN/SUMMARY
 note, map end; no unbounded scene wait inside the per-tick visit loop; periodic mission timers not scaled.
 Race test (RT_*): per-lane threads (ExecuteFunc RT_LaneX), per-lane stall (RT_LaneStall, lane retire, NOT RUN), global
 watchdog timer (RT_Watchdog -> RT_StallEnd -> EndGame).
+AI observation test (AIT_*): spoiler-protected by default; exact -spoiler toggles visibility. Old argument forms
+anywhere in a generated test script FAIL (spoiler_command).
 Usage: check_stall_watchdog.py MAP.w3x|war3map.j [...]"""
 import sys, os, re
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'lib', 'wc3'))
@@ -11,6 +13,61 @@ from mpqread import MPQ
 
 def fn(J, name):
     m = re.search(r'^function %s takes.*?^endfunction' % name, J, re.S | re.M); return m.group(0) if m else ''
+
+
+# The black-screen command is exactly `-spoiler`, a toggle: protected by default, first use reveals, second
+# use re-hides. Any argument form anywhere in a generated test script (handler, hint, log or comment) is a FAIL,
+# so a stale generated map cannot teach or accept a command the current harness does not have.
+OLD_SPOILER_ARGUMENT = re.compile(r'-spoiler[ \t]+(?:on|off)(?:[ \t]*/[ \t]*(?:on|off))?\b', re.I)
+EXACT_SPOILER_HINT = re.compile(r'-spoiler(?![ \t]+(?:on|off)\b)', re.I)
+
+def _toggle_errors(J, chat_name, state):
+    """The chat handler must match the exact command and flip `state` protected -> visible -> protected."""
+    bad = []
+    chat = fn(J, chat_name)
+    if not chat:
+        return ['spoiler_command: %s missing (exact -spoiler toggle)' % chat_name]
+    if 's == "-spoiler"' not in chat:
+        bad.append('spoiler_command: %s does not accept the exact -spoiler toggle command' % chat_name)
+    toggle = re.search(
+        r'if\s+(?:udg_)?%s\s+then.*?set\s+(?:udg_)?%s\s*=\s*false.*?\belse\b.*?set\s+(?:udg_)?%s\s*=\s*true'
+        % (state, state, state), chat, re.S)
+    if not toggle:
+        bad.append('spoiler_command: %s -spoiler is not a protected -> visible -> protected toggle '
+                   '(first use must reveal, second use must re-hide)' % chat_name)
+    for tok in ('FogEnable(false)', 'FogMaskEnable(false)', 'FogEnable(true)', 'FogMaskEnable(true)'):
+        if tok not in chat:
+            bad.append('spoiler_command: %s lacks %s (-spoiler toggle must switch fog of war and black mask both ways)'
+                       % (chat_name, tok))
+    return bad
+
+def spoiler_command_errors(J):
+    """FAIL old argument forms and non-toggle handlers in generated trigger-test / AI-observation scripts."""
+    bad = []
+    seen = set()
+    for m in OLD_SPOILER_ARGUMENT.finditer(J):
+        form = m.group(0)
+        if form.lower() not in seen:
+            seen.add(form.lower())
+            bad.append('spoiler_command: old argument form %r in generated test script; '
+                       'the only black-screen command is exact -spoiler (toggle)' % form)
+    if 'function TT_Chat ' in J:
+        bad += _toggle_errors(J, 'TT_Chat', 'gTTSpoiler')
+        fullvis = re.search(r'boolean\s+(?:udg_)?gTTFullVis\s*=\s*(true|false)', J)
+        protected = re.search(r'boolean\s+(?:udg_)?gTTSpoiler\s*=\s*(true|false)', J)
+        if fullvis and protected and (fullvis.group(1) == 'true') == (protected.group(1) == 'true'):
+            bad.append('spoiler_command: trigger test default must be protected/black unless fully visible '
+                       '(gTTSpoiler/gTTFullVis defaults disagree)')
+        if not EXACT_SPOILER_HINT.search(fn(J, 'TT_ShowHint')):
+            bad.append('spoiler_command: TT_ShowHint lacks the on-screen exact -spoiler toggle hint')
+    if 'function AIT_Chat ' in J:
+        bad += _toggle_errors(J, 'AIT_Chat', 'gAITProtected')
+        if not re.search(r'boolean\s+(?:udg_)?gAITProtected\s*=\s*true', J):
+            bad.append('spoiler_command: AI observation test must start spoiler-protected/black '
+                       '(gAITProtected default true)')
+        if not EXACT_SPOILER_HINT.search(fn(J, 'AIT_Begin')):
+            bad.append('spoiler_command: AIT_Begin lacks the on-screen exact -spoiler toggle hint')
+    return bad
 
 def check(J):
     bad = []
@@ -51,12 +108,10 @@ def check(J):
         if re.search(r'TT_ShowStatus|Display\w*Text', fn(J, 'TT_Counter') + fn(J, 'TT_Black') + re.split(r'set\s+(?:udg_)?gTTStalled\s*=\s*true', fn(J, 'TT_Watchdog'))[0]): bad.append('status printed from a periodic timer (chat spam)')
         if 'Minimap-Unknown.blp' not in fn(J, 'TT_MiniCover') or 'call TT_MiniCover(false)' not in fn(J, 'TT_Chat'): bad.append('minimap not covered/restored for spoiler protection')
         chat_fn = fn(J, 'TT_Chat')
-        for tok in ('FogEnable(false)', 'FogMaskEnable(false)', 'FogEnable(true)', 'FogMaskEnable(true)'):
-            if tok not in chat_fn:
-                bad.append('TT_Chat lacks %s (-spoiler on/off must toggle fog of war and black mask both ways)' % tok)
-        if '-spoiler on' not in fn(J, 'TT_ShowHint') or 'call TT_ShowHint()' not in fn(J, 'TT_Start') or 'call TT_ShowHint()' not in chat_fn:
-            bad.append('test map lacks on-screen -spoiler on command hint (TT_ShowHint in TT_Start and TT_Chat)')
-        # fail fast - no single test may idle longer than a small cap; per-test durations in results; spoiler-on view
+        bad += spoiler_command_errors(J)
+        if 'call TT_ShowHint()' not in fn(J, 'TT_Start') or 'call TT_ShowHint()' not in chat_fn:
+            bad.append('test map lacks on-screen -spoiler toggle hint (TT_ShowHint in TT_Start and TT_Chat)')
+        # fail fast - no single test may idle longer than a small cap; per-test durations in results; visible view
         def const(n):
             m = re.search(r'(?:constant\s+)?(?:real|integer)\s+(?:udg_)?%s\s*=\s*([\d.]+)' % n, J); return float(m.group(1)) if m else None
         caps = {'TT_FAILFAST': 3.0, 'TT_MUXMAX': 4.0, 'TT_HOLDMAX': 10.0, 'TT_SCENEMAX': 10.0, 'TT_TESTCAP': 10.0}   # no test step waits longer than 10 s
@@ -69,8 +124,8 @@ def check(J):
         if not re.search(r'(?:udg_)?gTTBoost\s*=\s*(?:udg_)?TT_HOLDBOOST', r): bad.append('hold zone waits instead of speeding up the mission tick')
         if re.search(r'TriggerSleepAction\(3\.0\)|TT_WaitScenes\(90', J): bad.append('death test sleeps 3 s / waits 90 s for scenes')
         if 'gTTDur' not in fn(J, 'TT_Res'): bad.append('results lack per-test durations')
-        if 'Testing:' not in fn(J, 'TT_Announce') or 'PanCameraTo' not in fn(J, 'TT_Announce') or 'call TT_Announce(' not in fn(J, 'TT_Visit'): bad.append('spoiler-on view does not announce/show the test')
-        if 'TT_SCALEVIS' not in fn(J, 'TT_Sleep'): bad.append('scenes not watchable with spoilers on')
+        if 'Testing:' not in fn(J, 'TT_Announce') or 'PanCameraTo' not in fn(J, 'TT_Announce') or 'call TT_Announce(' not in fn(J, 'TT_Visit'): bad.append('visible view does not announce/show the test')
+        if 'TT_SCALEVIS' not in fn(J, 'TT_Sleep'): bad.append('scenes not watchable with spoilers visible')
         # ESC must skip scenes in test runs and the screen/test must recover afterwards
         st = fn(J, 'TT_Start')
         if not re.search(r'TriggerRegisterPlayerEvent\(\w+, Player\(0\), EVENT_PLAYER_END_CINEMATIC\)', st) or 'function TT_EscSkip' not in st: bad.append('test map does not register ESC scene skip')
@@ -86,9 +141,13 @@ def check(J):
         bad += ['missing ' + n for n in need if n not in J]
         if 'EndGame(true)' not in fn(J, 'RT_EndRun'): bad.append('RT_EndRun does not end the game')
         if 'call RT_LaneTick(l)' in fn(J, 'RT_Tick'): bad.append('RT_Tick runs lanes in its own thread (one crash stops all lanes)')
+        bad += spoiler_command_errors(J)
         kind = 'race'
+    elif 'function AIT_Chat ' in J or 'function AIT_Begin ' in J:
+        bad += spoiler_command_errors(J)
+        kind = 'ai-observation'
     else:
-        return None, ['not a generated test map (no TT_Run / RT_Tick)']
+        return None, ['not a generated test map (no TT_Run / RT_Tick / AIT_Chat)']
     return kind, bad
 
 if __name__ == '__main__':
@@ -98,5 +157,5 @@ if __name__ == '__main__':
         kind, bad = check(J)
         for b in bad: print('FAIL', os.path.basename(f), b)
         rc |= bool(bad)
-        print('RESULT %s %s (%s test map, stall watchdog)' % ('FAIL' if bad else 'OK', os.path.basename(f), kind))
+        print('RESULT %s %s (%s test map, %s)' % ('FAIL' if bad else 'OK', os.path.basename(f), kind, 'spoiler toggle' if kind == 'ai-observation' else 'stall watchdog'))
     sys.exit(rc)

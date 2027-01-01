@@ -6,7 +6,7 @@ Verifies each fix against synthetic bad and good fixtures:
   #2 check_map_design_wc3 / area_incentive_b: trigger/chapter test maps are excluded from comparison
   #3 check_difficulty: recognises DS_Count/DS_Scale and fixes branch-table else mapping
   #4 voice_tts: // VO: comments with commas and parentheses never corrupt rewritten JASS arguments
-  #5/#6 check_stall_watchdog + gen_trigger_test + deliver: -spoiler on/off toggles FogEnable/FogMaskEnable
+  #5/#6 check_stall_watchdog + gen_trigger_test + deliver: exact -spoiler toggle switches FogEnable/FogMaskEnable
         both ways, on-screen hint is required, and deliver packs Tests/README.txt
   #7/#8 check_game_form: GAME_FORM, START_STATE, INVULN_OK, and LEVEL_CAP_OK checks
 """
@@ -144,10 +144,15 @@ endfunction"""
     for tok in ('call FogEnable(false)', 'call FogMaskEnable(false)', 'call FogEnable(true)', 'call FogMaskEnable(true)'):
         assert tok in gen_src, f'gen_trigger_test.py missing {tok}'
 
-    # deliver.build_tests_readme must name the test map and commands
+    # Generator accepts only the exact toggle command, flipping the protected state both ways
+    assert 's == "-spoiler"' in gen_src, 'gen_trigger_test.py must accept the exact -spoiler toggle'
+    assert 'if gTTSpoiler then' in gen_src and 'set gTTSpoiler = false' in gen_src and 'set gTTSpoiler = true' in gen_src
+
+    # deliver.build_tests_readme must name the test map and the one toggle command
     readme = deliver.build_tests_readme(['/tmp/MyMap_TriggerTest.w3x'])
-    for tok in ('MyMap_TriggerTest.w3x', '-spoiler on', '-spoiler off', 'Esc'):
+    for tok in ('MyMap_TriggerTest.w3x', '-spoiler', 'Toggle visibility', 'first use', 'second use', 'Esc'):
         assert tok in readme, f'Tests/README.txt missing {tok}'
+    assert readme.count('-spoiler') == 1, f'Tests/README.txt must name only the exact toggle: {readme}'
 
 
 def test_issue_7_and_8_check_game_form():

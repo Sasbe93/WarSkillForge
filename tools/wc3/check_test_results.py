@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""check_test_results: results location and spoiler sound rules of generated WC3 test maps.
+"""check_test_results: results location, spoiler command and spoiler sound rules of generated WC3 test maps.
 
 Usage: python3 tools/wc3/check_test_results.py TESTMAP.w3x [TESTMAP2.w3x ...]
   Run from the repository root. Pass all test maps of one project (unit test + trigger tests) to check them together.
@@ -9,7 +9,9 @@ Rules:
                  (trigger test, TT_FILE, matching its variant). Folder name: letters, digits, underscore.
   results_shown  the on-screen results line is built from that constant ("CustomMapData\\" + TT_FILE / RT_FILE)
   same_project   maps checked together share the folder and never share a file name
-  muted_sounds   trigger tests: no voice-over / dialogue / story sound while spoiler protection is on - mission code calls
+  spoiler_command trigger tests: exact -spoiler toggle only (protected by default, first use reveals, second
+                 re-hides); old argument forms anywhere in the generated script FAIL
+  muted_sounds   trigger tests: no voice-over / dialogue / story sound while spoiler protection is active - mission code calls
                  only the TT_ sound wrappers (StartSound, PlaySoundBJ, PlaySoundOnUnitBJ, PlaySoundAtPointBJ,
                  PlayDialogueFromSpeaker(Type)Ex), the wrappers and TT_Trans/TT_TransType play nothing while gTTSpoiler
   victory_gate   trigger tests: the victory kills wait for gated (invulnerable/paused) victory units first - TT_GateWait runs
@@ -22,7 +24,9 @@ Exit 1 on any FAIL."""
 import sys, os, re, subprocess, tempfile
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
 sys.path.insert(0, os.path.join(ROOT, 'tools', 'lib', 'wc3'))
+sys.path.insert(0, os.path.join(ROOT, 'tools', 'wc3'))
 from mpqread import MPQ
+import check_stall_watchdog as SW
 FILES = {'unit_results.txt', 'trigger_main_results.txt', 'trigger_defeat_results.txt'}
 RAW = ('StartSound', 'PlaySoundBJ', 'PlaySoundOnUnitBJ', 'PlaySoundAtPointBJ', 'PlayDialogueFromSpeakerEx', 'PlayDialogueFromSpeakerTypeEx')
 
@@ -53,14 +57,15 @@ def check(path):
     if not re.search(r'"[^"]*CustomMapData\\\\"\s*\+\s*%s' % kind, J):
         F.append('results_shown: the on-screen results line does not use %s (shown path may differ from the written one)' % kind)
     if base == 'TT_FILE':
+        F += SW.spoiler_command_errors(J)
         for name, body in funcs(J):
             if name.startswith('TT_'):
                 if name in ('TT_Trans', 'TT_TransType') and re.search(r'\bcall\s+StartSound\s*\(', body):
-                    F.append('muted_sounds: %s starts the voice sound itself (plays while spoiler protection is on)' % name)
+                    F.append('muted_sounds: %s starts the voice sound itself (plays while spoiler protection is active)' % name)
                 continue
             for r in RAW:
                 if re.search(r'(?<![\w.])%s\s*\(' % r, body):
-                    F.append('muted_sounds: %s calls %s directly (voice/sound plays while spoiler protection is on; use TT_%s)' % (name, r, r)); break
+                    F.append('muted_sounds: %s calls %s directly (voice/sound plays while spoiler protection is active; use TT_%s)' % (name, r, r)); break
         for w in ('TT_StartSound', 'TT_PlayDialogueFromSpeakerEx'):
             b = dict(funcs(J)).get(w)
             if b is None: F.append('muted_sounds: wrapper %s missing' % w)

@@ -30,9 +30,9 @@ What the variant does (static analysis of war3map.j + injected driver):
     an allied (IsUnitAlly) or any non-player-side unit is a FAIL with names and owners - main variant only.
   * quests: titles registered, discovered/completed/failed logged; required quest not completed at victory = FAIL.
 Spoiler protection: the screen stays black (cine filter re-applied), mission text/transmissions are not shown, the
-multiboard is suppressed; only a neutral counter "step x / y" is shown. Default = protected; chat `-spoiler on` shows spoilers, `-spoiler off` protects again.
-While protected no voice-over, dialogue or story sound is played for the player (StartSound/PlaySoundBJ/PlayDialogue*
-hooked, transmissions only logged); after -spoiler on the following lines play normally.
+multiboard is suppressed; only a neutral counter "step x / y" is shown. Default = protected; the exact chat command `-spoiler` toggles visibility (first use reveals, second use re-hides;
+no argument form is accepted). While protected no voice-over, dialogue or story sound is played for the player
+(StartSound/PlaySoundBJ/PlayDialogue* hooked, transmissions only logged); once revealed, following lines play normally.
 The results path is always shown on screen with a read-back write check.
 The map never ends (ending functions intercepted) -> check_game_end_at_start must pass.
 
@@ -95,7 +95,7 @@ HOOKS = {'TriggerSleepAction': 'TT_Sleep', 'PolledWait': 'TT_Sleep', 'TimerStart
          'QuestItemSetCompleted': 'TT_QuestItemSetCompleted', 'CinematicModeBJ': 'TT_CineMode', 'CreateUnit': 'TT_CreateUnit',
          'DisplayTimedTextToPlayer': 'TT_DisplayTimedTextToPlayer', 'DisplayTextToPlayer': 'TT_DisplayTextToPlayer',
          'DisplayTimedTextToForce': 'TT_DisplayTimedTextToForce', 'DisplayTextToForce': 'TT_DisplayTextToForce', 'QuestMessageBJ': 'TT_QuestMessageBJ',
-         # no voice-overs / dialogue sounds for the player while spoiler protection is on (check_test_results.py: muted_sounds)
+         # no voice-overs / dialogue sounds for the player while spoiler protection is active (check_test_results.py: muted_sounds)
          'StartSound': 'TT_StartSound', 'PlaySoundBJ': 'TT_PlaySoundBJ', 'PlaySoundOnUnitBJ': 'TT_PlaySoundOnUnitBJ', 'PlaySoundAtPointBJ': 'TT_PlaySoundAtPointBJ',
          'PlayDialogueFromSpeakerEx': 'TT_PlayDialogueFromSpeakerEx', 'PlayDialogueFromSpeakerTypeEx': 'TT_PlayDialogueFromSpeakerTypeEx',
 }
@@ -1825,7 +1825,7 @@ function TT_MiniCover takes boolean on returns nothing
         call BlzFrameSetLevel(gTTMiniQ, 10)
     endif
     // spoiler_cover_cinematic (#130): the cover is visible only when requested and no cinematic is open.
-    // While a scene is open and protection is on, the minimap itself stays hidden too.
+    // While a scene is open and protection is active, the minimap itself stays hidden too.
     set cover = on and not gTTCine
     call BlzFrameSetVisible(mm, not cover and not (on and gTTCine))
     call BlzFrameSetVisible(gTTMiniBlack, cover)
@@ -1961,10 +1961,12 @@ function TT_ShowStatus takes nothing returns nothing
     endif
 endfunction
 function TT_ShowHint takes nothing returns nothing
-    if gTTSpoiler then
-        call DisplayTimedTextToPlayer(Player(0), 0.0, 0.0, 10.0, "Spoiler protection active.  -spoiler on  shows the map and test names")
+    if gTTFullVis then
+        call DisplayTimedTextToPlayer(Player(0), 0.0, 0.0, 10.0, "Everything visible (no spoiler protection in this test).  Esc skips a scene")
+    elseif gTTSpoiler then
+        call DisplayTimedTextToPlayer(Player(0), 0.0, 0.0, 10.0, "Spoiler protection active.  -spoiler  shows the map and test names")
     else
-        call DisplayTimedTextToPlayer(Player(0), 0.0, 0.0, 10.0, "Spoilers visible.  -spoiler off  hides them again.  Esc skips a scene")
+        call DisplayTimedTextToPlayer(Player(0), 0.0, 0.0, 10.0, "Spoilers visible.  -spoiler  hides them again.  Esc skips a scene")
     endif
 endfunction
 function TT_ShowFinal takes nothing returns nothing
@@ -2042,7 +2044,7 @@ function TT_Res takes integer res, string s returns nothing
         call TT_Log("FAIL " + s + gTTDur)
     endif
     set gTTStep = gTTStep + 1
-    // the per-test result is always shown; the test name only with -spoiler on
+    // the per-test result is always shown; the test name only while spoilers are visible
     if res == 1 then
         set gTTLastRes = "|cff00ff00OK|r"
     elseif res == 2 then
@@ -2064,7 +2066,7 @@ function TT_Sleep takes real d returns nothing
     if gTTSpoiler then
         call TriggerSleepAction(RMaxBJ(0.0, d * TT_SCALE))
     else
-        // -spoiler on: scenes run slow enough to be watched
+        // spoilers visible: scenes run slow enough to be watched
         call TriggerSleepAction(RMaxBJ(0.0, d * TT_SCALEVIS))
     endif
 endfunction
@@ -2317,12 +2319,12 @@ function TT_Trans takes force f, unit u, string n, sound s, string m, integer tt
         set gTTTransEnd = te
     endif
     call TT_Line(s, n)
-    // spoiler protection: no voice-over for the player (the line is only checked and logged); -spoiler on plays later lines
+    // spoiler protection: no voice-over for the player (the line is only checked and logged); revealing plays later lines
     if not gTTSpoiler then
         call TransmissionFromUnitWithNameBJ(f, u, n, s, m, tt, d, false)
     endif
 endfunction
-// ---- sounds: muted while spoiler protection is on (voice-overs, dialogue and story sounds of the mission)
+// ---- sounds: muted while spoiler protection is active (voice-overs, dialogue and story sounds of the mission)
 function TT_StartSound takes sound s returns nothing
     if s != null and gTTSpoiler then
         set gTTMuted = gTTMuted + 1
@@ -2544,7 +2546,7 @@ function TT_KeepProbe takes nothing returns nothing
 endfunction
 function TT_NoControl takes nothing returns nothing
     // observer_inspect (issue #53): while spoiler protection hides the screen, keep selection off so stray clicks do nothing;
-    // when the map is visible (fullvis or -spoiler on), allow clicking/selecting units to inspect stats/abilities/buffs and
+    // when the map is visible (fullvis or revealed with -spoiler), allow clicking/selecting units to inspect stats/abilities/buffs and
     // do NOT clear the observer's selection every 0.03 s. No EnableUserControl(false): it can block chat input (-spoiler).
     // No blanket order blocker: JASS cannot tell player orders from script orders (scenes, gate casts).
     if gTTSpoiler then
@@ -2587,8 +2589,9 @@ function TT_Counter takes nothing returns nothing
 endfunction
 function TT_Chat takes nothing returns nothing
     local string s = StringCase(GetEventPlayerChatString(), false)
-    // -spoiler on = spoilers visible, -spoiler off = protected (default)
-    if s == "-spoiler on" then
+    // Exact `-spoiler` only, as a toggle: protected (default) -> visible -> protected. Argument forms do not match.
+    if s == "-spoiler" then
+      if gTTSpoiler then
         set gTTSpoiler = false
         call DisplayCineFilter(false)
         call FogEnable(false)
@@ -2605,9 +2608,9 @@ function TT_Chat takes nothing returns nothing
         set gTTSelOn = true
         call ClearTextMessages()
         call TT_ShowHint()
-        call TT_Log("spoilers visible (-spoiler on; clicking units to inspect is enabled - do not issue orders)")
-    elseif s == "-spoiler off" then
-        call TT_Log("spoiler protection active again (-spoiler off)")
+        call TT_Log("spoilers visible (-spoiler; clicking units to inspect is enabled - do not issue orders; -spoiler again re-hides)")
+      else
+        call TT_Log("spoiler protection active again (-spoiler)")
         set gTTSpoiler = true
         call FogEnable(true)
         call FogMaskEnable(true)
@@ -2622,6 +2625,7 @@ function TT_Chat takes nothing returns nothing
         call ClearTextMessages()
         call TT_ShowHint()
         call TT_ShowStatus()
+      endif
     endif
 endfunction
 // ---- helpers ----
@@ -2705,7 +2709,7 @@ function TT_FindCaster takes integer ab returns unit
     return r
 endfunction
 // visit target i; returns true when its guard flipped (or it reacted)
-// -spoiler on: say once what is tested, how long at most, and look at it
+// spoilers visible: say once what is tested, how long at most, and look at it
 function TT_Announce takes integer i, real maxw returns nothing
     if gTTSpoiler then
         return
@@ -3302,7 +3306,7 @@ def check_test_name(path):
     return n, bad
 
 def describe(t):
-    """readable one-line description for the 'Testing:' line (spoiler on)."""
+    """readable one-line description for the 'Testing:' line (spoilers visible)."""
     g = ', '.join(t['guards']) or 'any reaction'
     pre = (' (needs ' + ' and '.join(t['pre']) + ')') if t['pre'] else ''
     if t['kind'] == 'gate':
@@ -4229,7 +4233,7 @@ def main():
     ap.add_argument('--drive', help='JASS file with TestStageDrive/TestStageRead that fast-forwards the mission stage chain (default: <map>.ttdrive.j next to the map)')
     ap.add_argument('--drive-steps', type=int, default=0, help='max stage-drive steps (0 = auto-size from the .ttdrive.j file, minimum 32)')
     ap.add_argument('--unit-covered', action='append', default=[], help='timer callback name prefix whose effect the unit test covers (e.g. FF_): not fired = info, not WATCH')
-    ap.add_argument('--visibility', default='auto', choices=['auto', 'protected', 'full'], help='spoiler protection: protected (campaign default, -spoiler on/off), full (multiplayer custom map: visible from the start, no spoiler command), auto (full when the Design Note GAME_FORM is multiplayer)')
+    ap.add_argument('--visibility', default='auto', choices=['auto', 'protected', 'full'], help='spoiler protection: protected (campaign default, exact -spoiler toggles visibility), full (multiplayer custom map: visible from the start, no spoiler command), auto (full when the Design Note GAME_FORM is multiplayer)')
     a = ap.parse_args()
     fullvis = a.visibility == 'full' or (a.visibility == 'auto' and multiplayer_form(a.map))
     if fullvis: print('  visibility: full from the start (multiplayer custom map test, no spoiler protection)')

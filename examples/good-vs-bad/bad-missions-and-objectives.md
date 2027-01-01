@@ -130,7 +130,9 @@
 - **Bad pattern:** An AI observation test made the player's units invulnerable; invulnerable units cannot be targeted, so the AI
   had nothing to attack and the test measured nothing.
 - **Why it is bad:** The setup changed the property under test.
-- **Correct pattern:** Keep units vulnerable and targetable; heal them so they cannot die and log the hits.
+- **Correct pattern:** Keep units vulnerable and targetable; heal them so they cannot die and log the hits. A
+  spoiler-protected trigger or AI observation test starts black; the exact chat command `-spoiler` toggles
+  visibility (first use reveals, second use re-hides), with no argument form.
 - **Caught by:** `check_test_player_invulnerable`
 - **Rules:** `WC3-NO-INVULNERABLE-BY-ACCIDENT`, `WC3-TRIGGER-TESTS-ARE-SILENT`
 

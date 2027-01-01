@@ -516,10 +516,9 @@ def build_tests_readme(tmaps):
         'Included test map(s):\n' + names + '\n\n'
         'How to run:\n'
         '  1. Copy the test map(s) into your Warcraft III Maps folder and launch one in-game.\n'
-        '  2. By default, spoiler protection keeps the screen black and hides the minimap, fog, and test names.\n'
-        '  3. Chat commands during the run:\n'
-        '       -spoiler on    Show everything (removes black filter, fog of war, black mask, and minimap cover; prints test names).\n'
-        '       -spoiler off   Restore spoiler protection (re-enables black filter, fog of war, black mask, and minimap cover).\n'
+        '  2. On a spoiler-protected test map the screen starts black and the minimap, fog, and test names are hidden.\n'
+        '  3. Chat command during the run:\n'
+        '       -spoiler       Toggle visibility: first use shows everything (removes black filter, fog of war, black mask, and minimap cover; prints test names), second use restores spoiler protection.\n'
         '       Esc            Skip the current cutscene.\n'
         '  4. When the run finishes, check the on-screen summary and the results log written under CustomMapData/.\n'
     )
@@ -614,7 +613,7 @@ def main():
         print('  Read OPENING_REVIEW.txt in the ZIP as the player (first minutes: order of intro, quests, dialogue, attacks).')
         print('  Tell the user what was NOT tested in-game (the checks are static or simulated).')
         if rep.get('test_map_bindings'):
-            print('  Tell the tester about the bundled test map(s) in Tests/ (Tests/README.txt) and chat command: -spoiler on (shows full map & test names) / -spoiler off / Esc.')
+            print('  Tell the tester about the bundled test map(s) in Tests/ (Tests/README.txt) and chat command: -spoiler (toggle: first use shows full map & test names, second use re-hides) / Esc.')
         if rep.get('exceptions'): print(f'  {len(rep["exceptions"])} exception line(s) (*_OK) are listed in GATE_REPORT.json: name them in your report.')
         print('  Recommended before you hand it over: an independent review by a fresh agent (docs/review-prompt.md).')
     sys.exit(rc)

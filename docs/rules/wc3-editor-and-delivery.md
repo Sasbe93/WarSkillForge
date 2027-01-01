@@ -229,9 +229,9 @@ Maps with zero placed doodads can render as a flat fog-coloured screen in Warcra
 
 ### WC3-TRIGGER-TESTS-ARE-SILENT: Trigger tests do not spoil the story
 
-- **Rule:** Automatic trigger-test maps mute dialogue and voice unless the spoiler option is on; the player's test units must not be made invulnerable in an AI observation test.
-- **Why:** A test map played the whole story to the owner before he had played the mission.
-- **Verify:** Checks: `check_test_player_invulnerable`, `check_test_map_name`. Test-map checks.
+- **Rule:** Automatic trigger-test maps and AI observation tests start spoiler-protected/black where spoiler protection applies and mute dialogue and voice while protected. The only black-screen command is the exact chat command `-spoiler`, a toggle: the first use reveals the map and test names, the second use re-hides them; no argument form is accepted or documented. Fully visible multiplayer and unit/race tests need no such command. The player's test units must not be made invulnerable in an AI observation test.
+- **Why:** A test map played the whole story to the owner before he had played the mission, and two argument forms for one visibility state made the command harder to remember and document than a single toggle.
+- **Verify:** Checks: `check_stall_watchdog`, `check_test_results`, `check_test_player_invulnerable`, `check_test_map_name`. The first two FAIL old argument forms anywhere in a generated test script and require the protected default plus the reveal/re-hide toggle; self-test `tools/wc3/selftest_spoiler_toggle.py`.
 - **Enforcement:** automated
 
 ### WC3-HOTKEY-SCHEME-IS-A-CAMPAIGN-RULE: Hotkey scheme is a campaign rule
@@ -287,7 +287,7 @@ Maps with zero placed doodads can render as a flat fog-coloured screen in Warcra
 
 - **Rule:** Generated auto trigger tests and unit/ability test maps must let the observer click and select units to inspect name, stats, abilities and buffs when the map is visible. Do not disable selection or wipe the observer's selection every tick in visible mode; in race test maps remove only the single checked unit (`SelectUnitRemoveForPlayer`) when ending a selection check rather than calling `ClearSelectionForPlayer`. Keep spoiler-protected black screens non-selectable while hidden. Note honestly that JASS cannot tell player orders from script orders on Player 0's own units without risking breaking mission triggers, so the visible-mode hint asks the observer to inspect without issuing orders.
 - **Why:** Repeated `EnableSelect(false)` and `ClearSelectionForPlayer` every 0.03 s prevented observers from inspecting any unit in trigger tests, and race tests wiped manual clicks after each check.
-- **Verify:** Manual check in game when running `-spoiler on` / visible unit test maps, plus static assertions in `tools/wc3/selftest_audit_fixes.py`.
+- **Verify:** Manual check in game after revealing with `-spoiler` (and re-hiding with a second `-spoiler`) / visible unit test maps, plus static assertions in `tools/wc3/selftest_audit_fixes.py` and `tools/wc3/selftest_spoiler_toggle.py`.
 - **Enforcement:** manual
 
 ### WC3-FASTFORWARD-DEFEAT-TIMERS: Fast-forward distinguishes phase timers from defeat deadlines

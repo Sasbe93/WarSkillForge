@@ -213,7 +213,7 @@ def parse_shots(j):
         if s.startswith('function '):
             fn = s.split()[1]
         if fn.startswith('TT_') or fn.startswith('RT_'):
-            continue  # trigger-test harness camera (spoiler-on 'look at the test'), not a cutscene shot
+            continue  # trigger-test harness camera (visible-view 'look at the test'), not a cutscene shot
         if fn in ('Shot', 'ShotClear', 'Shot_Move', 'StoryCut', 'StoryPan') or fn in CINE_LIB_FUNCS:
             continue  # shared camera libraries (Shot, jass_cine_camera.j) are vetted helpers, not raw cutscene calls
         if s.startswith('call ShotClear('):
