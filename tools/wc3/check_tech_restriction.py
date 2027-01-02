@@ -14,7 +14,7 @@ import mission_model as W
 TT=W.TT
 
 def parse_level(text):
-    m=re.search(r'TECH_LEVEL:\s*(early|mid|late|full)\b\s*(?:::\s*([^:\n]*?))?\s*(?:::\s*(.+))?$',text,re.M|re.I)
+    m=re.search(r'TECH_LEVEL:[ \t\r]*(early|mid|late|full)\b[ \t\r]*(?:::[ \t\r]*([^:\n]*?)[ \t\r]*(?:::[ \t\r]*(.*))?)?$',text,re.M|re.I)
     if not m: return None
     return dict(level=m.group(1).lower(),chapter=(m.group(2) or '').strip(),why=(m.group(3) or '').strip(),raw=m.group(0).strip())
 

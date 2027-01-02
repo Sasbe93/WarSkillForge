@@ -222,6 +222,18 @@ def main():
         [unit("ohun", "o010", upgr="")], ["o010", "ohun"],
         present=["[Rome]", "[Rora]", "[Roar]"])
 
+    # GEN-TECH-GROWS: a tech reason belongs to its own declaration line
+    sys.path.insert(0, str(ROOT.joinpath('tools', 'wc3')))
+    import check_tech_restriction as TR
+    for _ending in ('\n', '\r\n'):
+        _empty = TR.parse_level('TECH_LEVEL: full :: finale ::' + _ending + 'NEXT: unrelated following declaration')
+        assert _empty is not None and _empty['why'] == '' and _empty['chapter'] == 'finale', _empty
+        _good = TR.parse_level('TECH_LEVEL: full :: finale :: everything for the last stand' + _ending + 'NEXT: unrelated following declaration')
+        assert _good is not None and _good['why'] == 'everything for the last stand' and _good['chapter'] == 'finale', _good
+        _bare = TR.parse_level('TECH_LEVEL: early' + _ending + 'NEXT: unrelated following declaration')
+        assert _bare is not None and _bare['level'] == 'early' and _bare['why'] == '', _bare
+    print('PASS tech: reasons end with their TECH_LEVEL line')
+
     print("SELFTEST PASS")
 
 

@@ -4,6 +4,8 @@ All notable changes to WarSkillForge. Versions follow `VERSION`; older history i
 
 ## Unreleased
 
+- Tech reasons stay on their declaration line (GEN-TECH-GROWS). Problem: an empty TECH_LEVEL reason could take the next line of the design note as its reason, allowing an unexplained full tech tree. Fix: check_tech_restriction reads each TECH_LEVEL declaration only to the end of its own line; regression tests cover empty, present and Windows-style declarations.
+
 - Clarify ambiguous requests (GEN-CLARIFY-REFERENT-SCOPE, issue #149). Problem: an ambiguous referent or scope could be guessed, applying work to the wrong map, variant or set of items. Fix: workflow and decision documents require one focused question before acting, and delivery checks recorded CLARIFIED_SCOPE entries.
 
 - Optional sketch offer (GEN-SKETCH-OFFER, issue #148). Problem: users were not consistently offered a layout sketch before building. Fix: every new map starts with an offer of a sketch, a direct build or delegation; the choice and any chosen sketch are recorded and checked, while a missing sketch itself never blocks delivery.
