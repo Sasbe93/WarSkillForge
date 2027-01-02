@@ -4,6 +4,8 @@ description: Use when designing the layout and flow of a Warcraft III map or mis
 ---
 # Warcraft III classic map design
 
+**Before any action, clarify an ambiguous request (GEN-CLARIFY-REFERENT-SCOPE):** if it is unclear which variant, map, mission, sketch, build, file or scope the user means, ask one focused question naming the plausible options, plus "your choice" where delegation is appropriate, and wait; record the answer as CLARIFIED_SCOPE. Decide ordinary design details yourself. **Before building a new map or mission, offer a sketch (GEN-SKETCH-OFFER):** sketch first for approval, build directly, or "your choice". Record SKETCH_CHOICE; proceed without a sketch when the user declines or chooses direct build, and decide from layout risk without asking again when the user delegates.
+
 Guide: `docs/wc3-map-design.md` (general, campaign, multiplayer, fun maps). Rules: `docs/rules/wc3-terrain-and-doodads.md`, `wc3-bases-and-resources.md`, `wc3-enemies-ai-and-difficulty.md`.
 
 > **Examples are for learning, never for copying.** Do not copy layout, terrain, story, names, numbers or triggers from any example mission, note or case (good or bad). Take only the principle. Accidentally reusing a few general ideas is fine.

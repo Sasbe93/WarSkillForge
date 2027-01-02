@@ -41,6 +41,7 @@ jobs:
         run: |
           python3 tools/selftest_agent_setup.py
           python3 tools/selftest_examples.py
+          python3 tools/selftest_planning_choices.py
           python3 tools/selftest_provenance.py
           python3 tools/wc3/selftest_map_author.py
           python3 tools/wc3/selftest_showcase_control.py

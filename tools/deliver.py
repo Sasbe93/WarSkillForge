@@ -151,6 +151,7 @@ def gate(mp, ranked=False, note=None, no_tests=None, require_tests=None):
     except Exception: rep['dirty'] = None
     if ranked:
         rep['mode'] = 'ranked'
+        planning_choices(mp, note, rep, ranked=True)
         provenance(mp, rep)
         rep['problems'] += preflight(game)
         doodad_rc, doodad_out = run([sys.executable, 'tools/wc3/check_doodads_present.py', os.path.abspath(mp)])
@@ -205,6 +206,7 @@ def gate(mp, ranked=False, note=None, no_tests=None, require_tests=None):
         rep['note'] = os.path.basename(nf); text = open(nf, encoding='utf8', errors='replace').read()
         for p in note_problems(game, text): rep['problems'].append('design note lacks ' + p)
         design_brief(text, rep)
+        planning_choices(mp, note, rep)
         for p in english_problems(nf)[:5]: rep['problems'].append(p)
     for vs in glob.glob(os.path.join(os.path.dirname(os.path.abspath(mp)), 'Voice_Script*.md')):
         for p in english_problems(vs)[:3]: rep['problems'].append(p)
@@ -246,6 +248,26 @@ def gate(mp, ranked=False, note=None, no_tests=None, require_tests=None):
     rep['verification_scope'] = build_verification_scope(rep)
     return rep
 
+
+
+def planning_choices(mp, note, rep, ranked=False):   # gate:planning_choices
+    """Recorded sketch choice and clarifications; a sketch itself is never required."""
+    try:
+        sys.path.insert(0, os.path.join(ROOT, 'tools'))
+        import planning_choices as PC
+        nf = find_note(mp, note)
+        pr = []
+        if nf and ranked and not note:
+            base = os.path.splitext(os.path.basename(mp))[0].lower()
+            if os.path.basename(nf).lower() not in ('design_note_' + base + '.md', base + '_design_note.md'):
+                nf = None
+        if nf:
+            with open(nf, encoding='utf-8-sig', errors='replace') as f:
+                pr = PC.problems(f.read(), required=True)
+    except Exception as e:
+        pr = ['planning_choices crashed: %s: %s' % (type(e).__name__, e)]
+    rep['checks']['planning_choices'] = {'status': 'FAIL' if pr else 'OK', 'fails': pr[:10]}
+    rep['problems'] += pr
 
 
 def design_brief(text, rep):   # gate:design_brief

@@ -4,6 +4,10 @@ All notable changes to WarSkillForge. Versions follow `VERSION`; older history i
 
 ## Unreleased
 
+- Clarify ambiguous requests (GEN-CLARIFY-REFERENT-SCOPE, issue #149). Problem: an ambiguous referent or scope could be guessed, applying work to the wrong map, variant or set of items. Fix: workflow and decision documents require one focused question before acting, and delivery checks recorded CLARIFIED_SCOPE entries.
+
+- Optional sketch offer (GEN-SKETCH-OFFER, issue #148). Problem: users were not consistently offered a layout sketch before building. Fix: every new map starts with an offer of a sketch, a direct build or delegation; the choice and any chosen sketch are recorded and checked, while a missing sketch itself never blocks delivery.
+
 - Single spoiler toggle (WC3-TRIGGER-TESTS-ARE-SILENT). Problem: the black-screen command had two argument forms for the two visibility states, so hints, delivery instructions and generated handlers all had to name both. Fix: spoiler-protected trigger tests and AI observation tests start protected/black and accept only the exact chat command `-spoiler` as a toggle (first use reveals, second use re-hides); generators, on-screen hints, delivery README, rules and docs use that one command, and `check_stall_watchdog` / `check_test_results` FAIL old argument forms anywhere in a generated test script (`spoiler_command`, self-test `tools/wc3/selftest_spoiler_toggle.py`).
 
 - Stock-model export without installation (GEN-MODEL-SOURCE, issue #147). Problem: reimported-composed custom models were free-built because no local game installation meant no stock geometry to export, although the CASC online storage on Blizzard's CDN serves the same files to any TACT client. Fix: `docs/knowledge/stock-model-export.md` documents the verified CASC online-storage route (TACT product `w3`, CascLib, parameter separator, proxy/forwarder note, licence limits: local fragment material only, never commit/redistribute Blizzard files) and GEN-MODEL-SOURCE points to it.

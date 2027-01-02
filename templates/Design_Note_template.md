@@ -180,3 +180,13 @@ Coherence exception/justification lines (only when needed; 4+ concrete words eac
 OBJECTIVE_PATHS, TECH_LEVEL, ## Characters, ## Design Review, REQUIRED_WHY, PHASES or ## Flow), if it is not
 English, or if any check FAILs. It also measures the map against docs/quality-bar.md:
 QUALITY_BAND_OK: <reason>     (only when the map is deliberately far below docs/quality-bar.md, e.g. a small interior map)
+
+## Decisions before building
+SKETCH_CHOICE: <direct|sketch|delegated-direct|delegated-sketch|existing> :: <user decision, or layout risk for a delegated decision; for a sketch also how the user approved it>
+> Only for an ambiguous request, record each clarification:
+> CLARIFIED_SCOPE: <ambiguous request> :: <chosen referent and scope> :: <user answer or your choice>
+> Only when a sketch was chosen, add the following lines. Use the actual legend entries of the drawn sketch.
+> SKETCH_LEGEND: walls = <symbol>; elevation = <symbols>; impassable water = <symbol>; shallow walkable water = <symbol>; gorges = <symbol>; ramps = <symbol>
+> SKETCH_LAYOUT: main route = <places>; choices and shortcuts = <alternatives or none>; chambers = <places>; objectives and gates = <positions>
+> SKETCH_EXTRAS: <mission-design extras, or none>
+> SKETCH_ROUTE: <route name> :: <terrain> > <terrain> > <terrain>

@@ -1,5 +1,8 @@
 # Warcraft III mission rules (index)
 
+## Decisions before building
+See [general rules](rules/general.md): GEN-CLARIFY-REFERENT-SCOPE (clarify ambiguous referents and scope) and GEN-SKETCH-OFFER (offer an optional sketch). [check: planning_choices]
+
 These rules come from playtests and map reviews. The guides (`wc3-campaign-design.md`, `wc3-map-design.md`,
 `wc3-world-editor-technical.md`, `wc3-new-units.md`, `wc3-modifying-units.md`, `wc3-custom-races.md`) explain them
 in detail. This file lists the ones that were missing from the guides, in short form.

@@ -2,6 +2,7 @@
 
 Tick every line before you hand a map over. The gate checks some lines itself; the rest is your judgement.
 
+- [ ] The design note records SKETCH_CHOICE and any CLARIFIED_SCOPE; any chosen sketch was approved (GEN-SKETCH-OFFER, GEN-CLARIFY-REFERENT-SCOPE).
 - [ ] `python3 tools/deliver.py output/<map>.w3x` ends with 0 problems. Deliver only the ZIP it writes, and never edit a check to pass.
 - [ ] `python3 tools/check_rule_traceability.py` passes (the gate runs it too).
 - [ ] I played the opening in my head from the opening review: nothing is done before the first fight, nobody stands
