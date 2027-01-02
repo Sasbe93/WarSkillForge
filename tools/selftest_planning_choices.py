@@ -75,30 +75,6 @@ def main():
         mp = os.path.join(d, 'Fixture.' + ('scx' if os.path.isdir(os.path.join(ROOT, 'tools', 'bw')) else 'w3x'))
         note = os.path.join(d, 'Design_Note_Fixture.md')
         other = os.path.join(d, 'Alternate.md')
-        if os.path.isfile(os.path.join(ROOT, 'tools', 'checks', 'checks_planning.py')):
-            sys.path.insert(0, os.path.join(ROOT, 'tools', 'checks'))
-            import checks_planning as CP
-            class Context:
-                kind = 'mission'
-                def text(self, name):
-                    path = os.path.join(d, name)
-                    return open(path, encoding='utf8').read() if os.path.isfile(path) else None
-            def run(sketch_text, clarify_text=None):
-                with open(os.path.join(d, 'Design_Brief.md'), 'w', encoding='utf8') as f:
-                    f.write(sketch_text + ('\n' + clarify_text if clarify_text else ''))
-            for label, content, want in [
-                ('StarCraft delivery accepts direct build', direct, []),
-                ('StarCraft delivery rejects missing choice', '', ['sketch_choice']),
-                ('StarCraft delivery rejects guessed scope', direct + '\nCLARIFIED_SCOPE: fix it :: all maps :: guessed', ['clarified_scope']),
-            ]:
-                run(content)
-                failed = [n for n in ('sketch_choice', 'clarified_scope') if any(s == 'FAIL' for s, _ in getattr(CP, n)(Context()))]
-                good = failed == want
-                print(('ok   ' if good else 'FAIL ') + label)
-                if not good:
-                    print('     ', failed)
-                    FAILS.append(label)
-            return
         import deliver
         cases = [
             ('delivery accepts direct build', direct, None, False, False),
